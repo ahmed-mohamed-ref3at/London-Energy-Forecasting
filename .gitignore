@@ -17,6 +17,35 @@
 !/requirements.txt
 !/.gitignore
 !/README.md
+# V2 project
+!/v2/
+!/v2/**
+
+# Large and private artifacts
+/data/
+/artifacts_private/
+/v2/release/demo.mp4
+/v2/legacy/private/
+
+# Database files
+**/*.sqlite
+**/*.sqlite-wal
+**/*.sqlite-shm
+
+# Credentials
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.pfx
+**/*.key
+
+# Generated files
+**/node_modules/
+**/dist/
+**/build/
+*.crc
+
 
 # Python temporary files
 __pycache__/
