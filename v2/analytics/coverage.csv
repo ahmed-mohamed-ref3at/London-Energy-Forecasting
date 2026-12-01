@@ -1,0 +1,409 @@
+period,count_band,stat,value,n_hours,n_days,unit
+all,all,median_homes_reporting,5127.0,19864,829,homes
+all,all,median_homes_complete,5126.0,19864,829,homes
+all,all,pooled_coverage_pct,99.72861288120775,19864,829,percent
+all,all,median_y,0.4184541557584792,19863,828,kWh per complete home-hour
+all,Q1,median_homes_reporting,1421.0,6769,296,homes
+all,Q1,median_homes_complete,1415.0,6769,296,homes
+all,Q1,pooled_coverage_pct,99.28650727453378,6769,296,percent
+all,Q1,median_y,0.41896174061383223,6769,296,kWh per complete home-hour
+all,Q2,median_homes_reporting,5116.0,5805,262,homes
+all,Q2,median_homes_complete,5114.0,5805,262,homes
+all,Q2,pooled_coverage_pct,99.7861806135281,5805,262,percent
+all,Q2,median_y,0.41371559468233404,5805,262,kWh per complete home-hour
+all,Q3,median_homes_reporting,5384.0,6021,275,homes
+all,Q3,median_homes_complete,5383.0,6021,275,homes
+all,Q3,pooled_coverage_pct,99.8361795969059,6021,275,percent
+all,Q3,median_y,0.4071166979737337,6021,275,kWh per complete home-hour
+all,Q4,median_homes_reporting,5526.0,1268,56,homes
+all,Q4,median_homes_complete,5525.0,1268,56,homes
+all,Q4,pooled_coverage_pct,99.92685523521135,1268,56,percent
+all,Q4,median_y,0.48276842390123664,1268,56,kWh per complete home-hour
+all,missing,median_homes_reporting,4987.0,1,1,homes
+all,missing,median_homes_complete,0.0,1,1,homes
+all,missing,pooled_coverage_pct,100.0,1,1,percent
+all,missing,median_y,,0,0,kWh per complete home-hour
+train,all,median_homes_reporting,5380.0,8760,365,homes
+train,all,median_homes_complete,5378.0,8760,365,homes
+train,all,pooled_coverage_pct,99.84085663497834,8760,365,percent
+train,all,median_y,0.410686543927274,8760,365,kWh per complete home-hour
+train,Q1,median_homes_reporting,4747.0,1449,73,homes
+train,Q1,median_homes_complete,4746.0,1449,73,homes
+train,Q1,pooled_coverage_pct,99.81385044519014,1449,73,percent
+train,Q1,median_y,0.3465811693265779,1449,73,kWh per complete home-hour
+train,Q2,median_homes_reporting,4884.0,1132,54,homes
+train,Q2,median_homes_complete,4883.0,1132,54,homes
+train,Q2,pooled_coverage_pct,99.72510646935747,1132,54,percent
+train,Q2,median_y,0.3682839298696993,1132,54,kWh per complete home-hour
+train,Q3,median_homes_reporting,5407.0,4911,228,homes
+train,Q3,median_homes_complete,5404.0,4911,228,homes
+train,Q3,pooled_coverage_pct,99.84945587329794,4911,228,percent
+train,Q3,median_y,0.43693713662976175,4911,228,kWh per complete home-hour
+train,Q4,median_homes_reporting,5526.0,1268,56,homes
+train,Q4,median_homes_complete,5525.0,1268,56,homes
+train,Q4,pooled_coverage_pct,99.92685523521135,1268,56,percent
+train,Q4,median_y,0.48276842390123664,1268,56,kWh per complete home-hour
+cv,all,median_homes_reporting,5385.0,3600,150,homes
+cv,all,median_homes_complete,5384.0,3600,150,homes
+cv,all,pooled_coverage_pct,99.84333074793287,3600,150,percent
+cv,all,median_y,0.41875328857015826,3600,150,kWh per complete home-hour
+cv,Q2,median_homes_reporting,5333.0,1,1,homes
+cv,Q2,median_homes_complete,5258.0,1,1,homes
+cv,Q2,pooled_coverage_pct,99.12953949831524,1,1,percent
+cv,Q2,median_y,0.32834176477748195,1,1,kWh per complete home-hour
+cv,Q3,median_homes_reporting,5385.0,3599,150,homes
+cv,Q3,median_homes_complete,5384.0,3599,150,homes
+cv,Q3,pooled_coverage_pct,99.8435268767317,3599,150,percent
+cv,Q3,median_y,0.4187590045488304,3599,150,kWh per complete home-hour
+validation,all,median_homes_reporting,5287.0,1488,62,homes
+validation,all,median_homes_complete,5284.0,1488,62,homes
+validation,all,pooled_coverage_pct,99.77104163427458,1488,62,percent
+validation,all,median_y,0.3333867754524741,1488,62,kWh per complete home-hour
+validation,Q2,median_homes_reporting,5247.0,378,29,homes
+validation,Q2,median_homes_complete,5246.0,378,29,homes
+validation,Q2,pooled_coverage_pct,99.75596845510866,378,29,percent
+validation,Q2,median_y,0.3327154468098197,378,29,kWh per complete home-hour
+validation,Q3,median_homes_reporting,5295.0,1110,47,homes
+validation,Q3,median_homes_complete,5292.5,1110,47,homes
+validation,Q3,pooled_coverage_pct,99.77613294862171,1110,47,percent
+validation,Q3,median_y,0.33348596220549975,1110,47,kWh per complete home-hour
+test,all,median_homes_reporting,5125.0,4320,180,homes
+test,all,median_homes_complete,5124.0,4320,180,homes
+test,all,pooled_coverage_pct,99.7426702674444,4320,180,percent
+test,all,median_y,0.434465096773925,4320,180,kWh per complete home-hour
+test,Q1,median_homes_reporting,4499.0,25,2,homes
+test,Q1,median_homes_complete,4499.0,25,2,homes
+test,Q1,pooled_coverage_pct,89.00802917121155,25,2,percent
+test,Q1,median_y,0.5234888886222223,25,2,kWh per complete home-hour
+test,Q2,median_homes_reporting,5125.0,4295,179,homes
+test,Q2,median_homes_complete,5125.0,4295,179,homes
+test,Q2,pooled_coverage_pct,99.80439351665412,4295,179,percent
+test,Q2,median_y,0.4341165066771099,4295,179,kWh per complete home-hour
+2011,all,median_homes_reporting,215.0,927,39,homes
+2011,all,median_homes_complete,214.0,927,39,homes
+2011,all,pooled_coverage_pct,99.8987279733342,927,39,percent
+2011,all,median_y,0.49254858840125393,927,39,kWh per complete home-hour
+2011,Q1,median_homes_reporting,215.0,927,39,homes
+2011,Q1,median_homes_complete,214.0,927,39,homes
+2011,Q1,pooled_coverage_pct,99.8987279733342,927,39,percent
+2011,Q1,median_y,0.49254858840125393,927,39,kWh per complete home-hour
+2012,all,median_homes_reporting,4204.0,8784,366,homes
+2012,all,median_homes_complete,4204.0,8784,366,homes
+2012,all,pooled_coverage_pct,99.6123263014414,8784,366,percent
+2012,all,median_y,0.41672662213501144,8784,366,kWh per complete home-hour
+2012,Q1,median_homes_reporting,2111.0,5817,255,homes
+2012,Q1,median_homes_complete,2111.0,5817,255,homes
+2012,Q1,pooled_coverage_pct,99.36753896296739,5817,255,percent
+2012,Q1,median_y,0.4121894212871287,5817,255,kWh per complete home-hour
+2012,Q2,median_homes_reporting,4884.0,1131,53,homes
+2012,Q2,median_homes_complete,4883.0,1131,53,homes
+2012,Q2,pooled_coverage_pct,99.72567501218522,1131,53,percent
+2012,Q2,median_y,0.36830174525162335,1131,53,kWh per complete home-hour
+2012,Q3,median_homes_reporting,5503.0,568,47,homes
+2012,Q3,median_homes_complete,5494.0,568,47,homes
+2012,Q3,pooled_coverage_pct,99.8491736017331,568,47,percent
+2012,Q3,median_y,0.4497069662099114,568,47,kWh per complete home-hour
+2012,Q4,median_homes_reporting,5526.0,1268,56,homes
+2012,Q4,median_homes_complete,5525.0,1268,56,homes
+2012,Q4,pooled_coverage_pct,99.92685523521135,1268,56,percent
+2012,Q4,median_y,0.48276842390123664,1268,56,kWh per complete home-hour
+2013,all,median_homes_reporting,5325.0,8760,365,homes
+2013,all,median_homes_complete,5322.0,8760,365,homes
+2013,all,pooled_coverage_pct,99.82173689009251,8760,365,percent
+2013,all,median_y,0.40423099210117963,8760,365,kWh per complete home-hour
+2013,Q2,median_homes_reporting,5189.0,3307,152,homes
+2013,Q2,median_homes_complete,5188.0,3307,152,homes
+2013,Q2,pooled_coverage_pct,99.79932382906911,3307,152,percent
+2013,Q2,median_y,0.4054429283820138,3307,152,kWh per complete home-hour
+2013,Q3,median_homes_reporting,5379.0,5453,228,homes
+2013,Q3,median_homes_complete,5378.0,5453,228,homes
+2013,Q3,pooled_coverage_pct,99.83481156065577,5453,228,percent
+2013,Q3,median_y,0.40246492353157803,5453,228,kWh per complete home-hour
+2014,all,median_homes_reporting,5056.0,1393,59,homes
+2014,all,median_homes_complete,5052.0,1393,59,homes
+2014,all,pooled_coverage_pct,99.60790471815476,1393,59,percent
+2014,all,median_y,0.4617959045434036,1392,58,kWh per complete home-hour
+2014,Q1,median_homes_reporting,4499.0,25,2,homes
+2014,Q1,median_homes_complete,4499.0,25,2,homes
+2014,Q1,pooled_coverage_pct,89.00802917121155,25,2,percent
+2014,Q1,median_y,0.5234888886222223,25,2,kWh per complete home-hour
+2014,Q2,median_homes_reporting,5058.0,1367,57,homes
+2014,Q2,median_homes_complete,5055.0,1367,57,homes
+2014,Q2,pooled_coverage_pct,99.80252600017654,1367,57,percent
+2014,Q2,median_y,0.46149410123975193,1367,57,kWh per complete home-hour
+2014,missing,median_homes_reporting,4987.0,1,1,homes
+2014,missing,median_homes_complete,0.0,1,1,homes
+2014,missing,pooled_coverage_pct,100.0,1,1,percent
+2014,missing,median_y,,0,0,kWh per complete home-hour
+2011-11,all,median_homes_reporting,41.0,183,8,homes
+2011-11,all,median_homes_complete,41.0,183,8,homes
+2011-11,all,pooled_coverage_pct,99.9798441279226,183,8,percent
+2011-11,all,median_y,0.4019454545454546,183,8,kWh per complete home-hour
+2011-11,Q1,median_homes_reporting,41.0,183,8,homes
+2011-11,Q1,median_homes_complete,41.0,183,8,homes
+2011-11,Q1,pooled_coverage_pct,99.9798441279226,183,8,percent
+2011-11,Q1,median_y,0.4019454545454546,183,8,kWh per complete home-hour
+2011-12,all,median_homes_reporting,261.5,744,31,homes
+2011-12,all,median_homes_complete,260.0,744,31,homes
+2011-12,all,pooled_coverage_pct,99.89559228006202,744,31,percent
+2011-12,all,median_y,0.5043224686516001,744,31,kWh per complete home-hour
+2011-12,Q1,median_homes_reporting,261.5,744,31,homes
+2011-12,Q1,median_homes_complete,260.0,744,31,homes
+2011-12,Q1,pooled_coverage_pct,99.89559228006202,744,31,percent
+2011-12,Q1,median_y,0.5043224686516001,744,31,kWh per complete home-hour
+2012-01,all,median_homes_reporting,443.5,744,31,homes
+2012-01,all,median_homes_complete,441.5,744,31,homes
+2012-01,all,pooled_coverage_pct,99.9064369910712,744,31,percent
+2012-01,all,median_y,0.5148585308066959,744,31,kWh per complete home-hour
+2012-01,Q1,median_homes_reporting,443.5,744,31,homes
+2012-01,Q1,median_homes_complete,441.5,744,31,homes
+2012-01,Q1,pooled_coverage_pct,99.9064369910712,744,31,percent
+2012-01,Q1,median_y,0.5148585308066959,744,31,kWh per complete home-hour
+2012-02,all,median_homes_reporting,719.5,696,29,homes
+2012-02,all,median_homes_complete,719.0,696,29,homes
+2012-02,all,pooled_coverage_pct,99.92675971784482,696,29,percent
+2012-02,all,median_y,0.5410408227228369,696,29,kWh per complete home-hour
+2012-02,Q1,median_homes_reporting,719.5,696,29,homes
+2012-02,Q1,median_homes_complete,719.0,696,29,homes
+2012-02,Q1,pooled_coverage_pct,99.92675971784482,696,29,percent
+2012-02,Q1,median_y,0.5410408227228369,696,29,kWh per complete home-hour
+2012-03,all,median_homes_reporting,1024.0,744,31,homes
+2012-03,all,median_homes_complete,1021.0,744,31,homes
+2012-03,all,pooled_coverage_pct,99.93130904861401,744,31,percent
+2012-03,all,median_y,0.45324295732248365,744,31,kWh per complete home-hour
+2012-03,Q1,median_homes_reporting,1024.0,744,31,homes
+2012-03,Q1,median_homes_complete,1021.0,744,31,homes
+2012-03,Q1,pooled_coverage_pct,99.93130904861401,744,31,percent
+2012-03,Q1,median_y,0.45324295732248365,744,31,kWh per complete home-hour
+2012-04,all,median_homes_reporting,1498.0,720,30,homes
+2012-04,all,median_homes_complete,1498.0,720,30,homes
+2012-04,all,pooled_coverage_pct,99.84858521399417,720,30,percent
+2012-04,all,median_y,0.4251048029777107,720,30,kWh per complete home-hour
+2012-04,Q1,median_homes_reporting,1498.0,720,30,homes
+2012-04,Q1,median_homes_complete,1498.0,720,30,homes
+2012-04,Q1,pooled_coverage_pct,99.84858521399417,720,30,percent
+2012-04,Q1,median_y,0.4251048029777107,720,30,kWh per complete home-hour
+2012-05,all,median_homes_reporting,2836.0,744,31,homes
+2012-05,all,median_homes_complete,2807.0,744,31,homes
+2012-05,all,pooled_coverage_pct,99.51186234949108,744,31,percent
+2012-05,all,median_y,0.37507458875708666,744,31,kWh per complete home-hour
+2012-05,Q1,median_homes_reporting,2836.0,744,31,homes
+2012-05,Q1,median_homes_complete,2807.0,744,31,homes
+2012-05,Q1,pooled_coverage_pct,99.51186234949108,744,31,percent
+2012-05,Q1,median_y,0.37507458875708666,744,31,kWh per complete home-hour
+2012-06,all,median_homes_reporting,3942.0,720,30,homes
+2012-06,all,median_homes_complete,3940.0,720,30,homes
+2012-06,all,pooled_coverage_pct,97.70596181958926,720,30,percent
+2012-06,all,median_y,0.36317718659943676,720,30,kWh per complete home-hour
+2012-06,Q1,median_homes_reporting,3942.0,720,30,homes
+2012-06,Q1,median_homes_complete,3940.0,720,30,homes
+2012-06,Q1,pooled_coverage_pct,97.70596181958926,720,30,percent
+2012-06,Q1,median_y,0.36317718659943676,720,30,kWh per complete home-hour
+2012-07,all,median_homes_reporting,4736.0,744,31,homes
+2012-07,all,median_homes_complete,4735.0,744,31,homes
+2012-07,all,pooled_coverage_pct,99.77438144342642,744,31,percent
+2012-07,all,median_y,0.3509578464109487,744,31,kWh per complete home-hour
+2012-07,Q1,median_homes_reporting,4736.0,744,31,homes
+2012-07,Q1,median_homes_complete,4735.0,744,31,homes
+2012-07,Q1,pooled_coverage_pct,99.77438144342642,744,31,percent
+2012-07,Q1,median_y,0.3509578464109487,744,31,kWh per complete home-hour
+2012-08,all,median_homes_reporting,4757.0,744,31,homes
+2012-08,all,median_homes_complete,4757.0,744,31,homes
+2012-08,all,pooled_coverage_pct,99.87671210837819,744,31,percent
+2012-08,all,median_y,0.33997196366284427,744,31,kWh per complete home-hour
+2012-08,Q1,median_homes_reporting,4757.0,604,31,homes
+2012-08,Q1,median_homes_complete,4756.0,604,31,homes
+2012-08,Q1,pooled_coverage_pct,99.86007559985481,604,31,percent
+2012-08,Q1,median_y,0.34012521015559294,604,31,kWh per complete home-hour
+2012-08,Q2,median_homes_reporting,4760.0,140,7,homes
+2012-08,Q2,median_homes_complete,4760.0,140,7,homes
+2012-08,Q2,pooled_coverage_pct,99.94847997168273,140,7,percent
+2012-08,Q2,median_y,0.33974244363993644,140,7,kWh per complete home-hour
+2012-09,all,median_homes_reporting,4800.0,720,30,homes
+2012-09,all,median_homes_complete,4800.0,720,30,homes
+2012-09,all,pooled_coverage_pct,99.90162913912796,720,30,percent
+2012-09,all,median_y,0.3560351430153457,720,30,kWh per complete home-hour
+2012-09,Q1,median_homes_reporting,4757.0,101,11,homes
+2012-09,Q1,median_homes_complete,4757.0,101,11,homes
+2012-09,Q1,pooled_coverage_pct,99.8195202792916,101,11,percent
+2012-09,Q1,median_y,0.35720559167542565,101,11,kWh per complete home-hour
+2012-09,Q2,median_homes_reporting,4831.0,619,27,homes
+2012-09,Q2,median_homes_complete,4830.0,619,27,homes
+2012-09,Q2,pooled_coverage_pct,99.91478652008661,619,27,percent
+2012-09,Q2,median_y,0.3553831662297768,619,27,kWh per complete home-hour
+2012-10,all,median_homes_reporting,5289.5,744,31,homes
+2012-10,all,median_homes_complete,5280.0,744,31,homes
+2012-10,all,pooled_coverage_pct,99.90496595374223,744,31,percent
+2012-10,all,median_y,0.4121867237214648,744,31,kWh per complete home-hour
+2012-10,Q2,median_homes_reporting,5119.0,347,17,homes
+2012-10,Q2,median_homes_complete,5118.0,347,17,homes
+2012-10,Q2,pooled_coverage_pct,99.89938006036078,347,17,percent
+2012-10,Q2,median_y,0.3957839890197644,347,17,kWh per complete home-hour
+2012-10,Q3,median_homes_reporting,5378.0,271,16,homes
+2012-10,Q3,median_homes_complete,5378.0,271,16,homes
+2012-10,Q3,pooled_coverage_pct,99.89885232336418,271,16,percent
+2012-10,Q3,median_y,0.40884413680517084,271,16,kWh per complete home-hour
+2012-10,Q4,median_homes_reporting,5517.0,126,6,homes
+2012-10,Q4,median_homes_complete,5517.0,126,6,homes
+2012-10,Q4,pooled_coverage_pct,99.93214773967158,126,6,percent
+2012-10,Q4,median_y,0.46852820071541346,126,6,kWh per complete home-hour
+2012-11,all,median_homes_reporting,5526.0,720,30,homes
+2012-11,all,median_homes_complete,5526.0,720,30,homes
+2012-11,all,pooled_coverage_pct,99.89771294741323,720,30,percent
+2012-11,all,median_y,0.4600491313745134,720,30,kWh per complete home-hour
+2012-11,Q3,median_homes_reporting,5512.0,59,14,homes
+2012-11,Q3,median_homes_complete,5503.0,59,14,homes
+2012-11,Q3,pooled_coverage_pct,99.66484902867573,59,14,percent
+2012-11,Q3,median_y,0.48823666058076226,59,14,kWh per complete home-hour
+2012-11,Q4,median_homes_reporting,5526.0,661,29,homes
+2012-11,Q4,median_homes_complete,5526.0,661,29,homes
+2012-11,Q4,pooled_coverage_pct,99.91848110838333,661,29,percent
+2012-11,Q4,median_y,0.4580016279486252,661,29,kWh per complete home-hour
+2012-12,all,median_homes_reporting,5523.0,744,31,homes
+2012-12,all,median_homes_complete,5522.0,744,31,homes
+2012-12,all,pooled_coverage_pct,99.64892077718933,744,31,percent
+2012-12,all,median_y,0.525976108760181,744,31,kWh per complete home-hour
+2012-12,Q2,median_homes_reporting,5086.0,25,2,homes
+2012-12,Q2,median_homes_complete,5085.0,25,2,homes
+2012-12,Q2,pooled_coverage_pct,92.29550477664958,25,2,percent
+2012-12,Q2,median_y,0.4866895402674007,25,2,kWh per complete home-hour
+2012-12,Q3,median_homes_reporting,5510.0,238,17,homes
+2012-12,Q3,median_homes_complete,5508.0,238,17,homes
+2012-12,Q3,pooled_coverage_pct,99.83972296329355,238,17,percent
+2012-12,Q3,median_y,0.5256647699164982,238,17,kWh per complete home-hour
+2012-12,Q4,median_homes_reporting,5526.0,481,21,homes
+2012-12,Q4,median_homes_complete,5525.0,481,21,homes
+2012-12,Q4,pooled_coverage_pct,99.93698231612085,481,21,percent
+2012-12,Q4,median_y,0.5276740863011219,481,21,kWh per complete home-hour
+2013-01,all,median_homes_reporting,5502.0,744,31,homes
+2013-01,all,median_homes_complete,5501.0,744,31,homes
+2013-01,all,pooled_coverage_pct,99.87780378262767,744,31,percent
+2013-01,all,median_y,0.5161909058696276,744,31,kWh per complete home-hour
+2013-01,Q3,median_homes_reporting,5502.0,744,31,homes
+2013-01,Q3,median_homes_complete,5501.0,744,31,homes
+2013-01,Q3,pooled_coverage_pct,99.87780378262767,744,31,percent
+2013-01,Q3,median_y,0.5161909058696276,744,31,kWh per complete home-hour
+2013-02,all,median_homes_reporting,5474.0,672,28,homes
+2013-02,all,median_homes_complete,5472.0,672,28,homes
+2013-02,all,pooled_coverage_pct,99.83359778938106,672,28,percent
+2013-02,all,median_y,0.5034963709858213,672,28,kWh per complete home-hour
+2013-02,Q3,median_homes_reporting,5474.0,672,28,homes
+2013-02,Q3,median_homes_complete,5472.0,672,28,homes
+2013-02,Q3,pooled_coverage_pct,99.83359778938106,672,28,percent
+2013-02,Q3,median_y,0.5034963709858213,672,28,kWh per complete home-hour
+2013-03,all,median_homes_reporting,5421.0,744,31,homes
+2013-03,all,median_homes_complete,5419.0,744,31,homes
+2013-03,all,pooled_coverage_pct,99.86774020014326,744,31,percent
+2013-03,all,median_y,0.4976154450599731,744,31,kWh per complete home-hour
+2013-03,Q3,median_homes_reporting,5421.0,744,31,homes
+2013-03,Q3,median_homes_complete,5419.0,744,31,homes
+2013-03,Q3,pooled_coverage_pct,99.86774020014326,744,31,percent
+2013-03,Q3,median_y,0.4976154450599731,744,31,kWh per complete home-hour
+2013-04,all,median_homes_reporting,5388.0,720,30,homes
+2013-04,all,median_homes_complete,5386.0,720,30,homes
+2013-04,all,pooled_coverage_pct,99.824288781953,720,30,percent
+2013-04,all,median_y,0.41793814606509233,720,30,kWh per complete home-hour
+2013-04,Q3,median_homes_reporting,5388.0,720,30,homes
+2013-04,Q3,median_homes_complete,5386.0,720,30,homes
+2013-04,Q3,pooled_coverage_pct,99.824288781953,720,30,percent
+2013-04,Q3,median_y,0.41793814606509233,720,30,kWh per complete home-hour
+2013-05,all,median_homes_reporting,5360.0,744,31,homes
+2013-05,all,median_homes_complete,5360.0,744,31,homes
+2013-05,all,pooled_coverage_pct,99.86224069195133,744,31,percent
+2013-05,all,median_y,0.38010539995907033,744,31,kWh per complete home-hour
+2013-05,Q3,median_homes_reporting,5360.0,744,31,homes
+2013-05,Q3,median_homes_complete,5360.0,744,31,homes
+2013-05,Q3,pooled_coverage_pct,99.86224069195133,744,31,percent
+2013-05,Q3,median_y,0.38010539995907033,744,31,kWh per complete home-hour
+2013-06,all,median_homes_reporting,5334.0,720,30,homes
+2013-06,all,median_homes_complete,5333.0,720,30,homes
+2013-06,all,pooled_coverage_pct,99.82663494716745,720,30,percent
+2013-06,all,median_y,0.35273373292412225,720,30,kWh per complete home-hour
+2013-06,Q2,median_homes_reporting,5333.0,1,1,homes
+2013-06,Q2,median_homes_complete,5258.0,1,1,homes
+2013-06,Q2,pooled_coverage_pct,99.12953949831524,1,1,percent
+2013-06,Q2,median_y,0.32834176477748195,1,1,kWh per complete home-hour
+2013-06,Q3,median_homes_reporting,5334.0,719,30,homes
+2013-06,Q3,median_homes_complete,5333.0,719,30,homes
+2013-06,Q3,pooled_coverage_pct,99.8276039050428,719,30,percent
+2013-06,Q3,median_y,0.35292357985799694,719,30,kWh per complete home-hour
+2013-07,all,median_homes_reporting,5302.0,744,31,homes
+2013-07,all,median_homes_complete,5301.0,744,31,homes
+2013-07,all,pooled_coverage_pct,99.76812463560049,744,31,percent
+2013-07,all,median_y,0.33605764145367883,744,31,kWh per complete home-hour
+2013-07,Q2,median_homes_reporting,5302.0,9,9,homes
+2013-07,Q2,median_homes_complete,5256.0,9,9,homes
+2013-07,Q2,pooled_coverage_pct,99.23450179871162,9,9,percent
+2013-07,Q2,median_y,0.39033365305848516,9,9,kWh per complete home-hour
+2013-07,Q3,median_homes_reporting,5302.0,735,31,homes
+2013-07,Q3,median_homes_complete,5301.0,735,31,homes
+2013-07,Q3,pooled_coverage_pct,99.774655747168,735,31,percent
+2013-07,Q3,median_y,0.3358670789651294,735,31,kWh per complete home-hour
+2013-08,all,median_homes_reporting,5264.0,744,31,homes
+2013-08,all,median_homes_complete,5263.5,744,31,homes
+2013-08,all,pooled_coverage_pct,99.77398080824412,744,31,percent
+2013-08,all,median_y,0.3285984310850367,744,31,kWh per complete home-hour
+2013-08,Q2,median_homes_reporting,5247.0,369,20,homes
+2013-08,Q2,median_homes_complete,5246.0,369,20,homes
+2013-08,Q2,pooled_coverage_pct,99.76881039207203,369,20,percent
+2013-08,Q2,median_y,0.33228413851274247,369,20,kWh per complete home-hour
+2013-08,Q3,median_homes_reporting,5276.0,375,16,homes
+2013-08,Q3,median_homes_complete,5276.0,375,16,homes
+2013-08,Q3,pooled_coverage_pct,99.77904305445556,375,16,percent
+2013-08,Q3,median_y,0.3262851725255973,375,16,kWh per complete home-hour
+2013-09,all,median_homes_reporting,5228.0,720,30,homes
+2013-09,all,median_homes_complete,5227.0,720,30,homes
+2013-09,all,pooled_coverage_pct,99.79380149823166,720,30,percent
+2013-09,all,median_y,0.3595002003612352,720,30,kWh per complete home-hour
+2013-09,Q2,median_homes_reporting,5228.0,720,30,homes
+2013-09,Q2,median_homes_complete,5227.0,720,30,homes
+2013-09,Q2,pooled_coverage_pct,99.79380149823166,720,30,percent
+2013-09,Q2,median_y,0.3595002003612352,720,30,kWh per complete home-hour
+2013-10,all,median_homes_reporting,5193.0,744,31,homes
+2013-10,all,median_homes_complete,5192.0,744,31,homes
+2013-10,all,pooled_coverage_pct,99.79865330674366,744,31,percent
+2013-10,all,median_y,0.3893520720714055,744,31,kWh per complete home-hour
+2013-10,Q2,median_homes_reporting,5193.0,744,31,homes
+2013-10,Q2,median_homes_complete,5192.0,744,31,homes
+2013-10,Q2,pooled_coverage_pct,99.79865330674366,744,31,percent
+2013-10,Q2,median_y,0.3893520720714055,744,31,kWh per complete home-hour
+2013-11,all,median_homes_reporting,5176.0,720,30,homes
+2013-11,all,median_homes_complete,5173.0,720,30,homes
+2013-11,all,pooled_coverage_pct,99.8089692488688,720,30,percent
+2013-11,all,median_y,0.4482955829510743,720,30,kWh per complete home-hour
+2013-11,Q2,median_homes_reporting,5176.0,720,30,homes
+2013-11,Q2,median_homes_complete,5173.0,720,30,homes
+2013-11,Q2,pooled_coverage_pct,99.8089692488688,720,30,percent
+2013-11,Q2,median_y,0.4482955829510743,720,30,kWh per complete home-hour
+2013-12,all,median_homes_reporting,5106.0,744,31,homes
+2013-12,all,median_homes_complete,5105.0,744,31,homes
+2013-12,all,pooled_coverage_pct,99.81963723570222,744,31,percent
+2013-12,all,median_y,0.48939128199148607,744,31,kWh per complete home-hour
+2013-12,Q2,median_homes_reporting,5106.0,744,31,homes
+2013-12,Q2,median_homes_complete,5105.0,744,31,homes
+2013-12,Q2,pooled_coverage_pct,99.81963723570222,744,31,percent
+2013-12,Q2,median_y,0.48939128199148607,744,31,kWh per complete home-hour
+2014-01,all,median_homes_reporting,5068.0,744,31,homes
+2014-01,all,median_homes_complete,5067.0,744,31,homes
+2014-01,all,pooled_coverage_pct,99.3990496617746,744,31,percent
+2014-01,all,median_y,0.4690697828579521,744,31,kWh per complete home-hour
+2014-01,Q1,median_homes_reporting,4499.0,25,2,homes
+2014-01,Q1,median_homes_complete,4499.0,25,2,homes
+2014-01,Q1,pooled_coverage_pct,89.00802917121155,25,2,percent
+2014-01,Q1,median_y,0.5234888886222223,25,2,kWh per complete home-hour
+2014-01,Q2,median_homes_reporting,5068.0,719,30,homes
+2014-01,Q2,median_homes_complete,5067.0,719,30,homes
+2014-01,Q2,pooled_coverage_pct,99.75995573042609,719,30,percent
+2014-01,Q2,median_y,0.46847725456882905,719,30,kWh per complete home-hour
+2014-02,all,median_homes_reporting,5014.0,649,28,homes
+2014-02,all,median_homes_complete,5014.0,649,28,homes
+2014-02,all,pooled_coverage_pct,99.85045619150817,649,28,percent
+2014-02,all,median_y,0.4556493387459425,648,27,kWh per complete home-hour
+2014-02,Q2,median_homes_reporting,5014.0,648,27,homes
+2014-02,Q2,median_homes_complete,5014.0,648,27,homes
+2014-02,Q2,pooled_coverage_pct,99.85034162420048,648,27,percent
+2014-02,Q2,median_y,0.4556493387459425,648,27,kWh per complete home-hour
+2014-02,missing,median_homes_reporting,4987.0,1,1,homes
+2014-02,missing,median_homes_complete,0.0,1,1,homes
+2014-02,missing,pooled_coverage_pct,100.0,1,1,percent
+2014-02,missing,median_y,,0,0,kWh per complete home-hour

@@ -1,0 +1,91 @@
+fold_id,feature,n_fit,missing_n,constant,redundant_with,proposed_action,reason
+F1,hour_sin,5160,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F1,hour_cos,5160,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F1,dow_sin,5160,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F1,dow_cos,5160,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F1,month_sin,5160,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F1,month_cos,5160,0,false,y_prevday_mean;y_prevday_max,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_prevday_mean (rho=0.9041), y_prevday_max (rho=0.9311)"
+F1,is_weekend,5160,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F1,weekend_hour_sin,5160,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F1,weekend_hour_cos,5160,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F1,y_lag24,5160,0,false,y_lag48;y_lag168;y_samehour_4w,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag48 (rho=0.9727), y_lag168 (rho=0.9618), y_samehour_4w (rho=0.9545)"
+F1,y_lag48,5160,0,false,y_lag24;y_lag168;y_samehour_4w,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag24 (rho=0.9727), y_lag168 (rho=0.9436), y_samehour_4w (rho=0.9358)"
+F1,y_lag168,5160,0,false,y_lag24;y_lag48;y_samehour_4w,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag24 (rho=0.9618), y_lag48 (rho=0.9436), y_samehour_4w (rho=0.9844)"
+F1,y_samehour_4w,5160,0,false,y_lag24;y_lag48;y_lag168,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag24 (rho=0.9545), y_lag48 (rho=0.9358), y_lag168 (rho=0.9844)"
+F1,y_prevday_mean,5160,0,false,month_cos;y_prevday_max,flag,"Pairwise Spearman |rho| > 0.90 in fit window: month_cos (rho=0.9041), y_prevday_max (rho=0.9571)"
+F1,y_prevday_max,5160,0,false,month_cos;y_prevday_mean,flag,"Pairwise Spearman |rho| > 0.90 in fit window: month_cos (rho=0.9311), y_prevday_mean (rho=0.9571)"
+F1,wx_hist_temp_mean_c,5160,5160,false,,exclude,100% missing (predictive weather blocked in Y2 due to unverified historical publication time)
+F1,wx_hist_cold_c,5160,5160,false,,exclude,100% missing (predictive weather blocked in Y2 due to unverified historical publication time)
+F1,wx_hist_temp_evening,5160,5160,false,,exclude,100% missing (predictive weather blocked in Y2 due to unverified historical publication time)
+F2,hour_sin,5880,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F2,hour_cos,5880,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F2,dow_sin,5880,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F2,dow_cos,5880,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F2,month_sin,5880,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F2,month_cos,5880,0,false,y_prevday_max,flag,Pairwise Spearman |rho| > 0.90 in fit window: y_prevday_max (rho=0.9122)
+F2,is_weekend,5880,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F2,weekend_hour_sin,5880,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F2,weekend_hour_cos,5880,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F2,y_lag24,5880,0,false,y_lag48;y_lag168;y_samehour_4w,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag48 (rho=0.9726), y_lag168 (rho=0.9589), y_samehour_4w (rho=0.9544)"
+F2,y_lag48,5880,0,false,y_lag24;y_lag168;y_samehour_4w,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag24 (rho=0.9726), y_lag168 (rho=0.9408), y_samehour_4w (rho=0.9356)"
+F2,y_lag168,5880,0,false,y_lag24;y_lag48;y_samehour_4w,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag24 (rho=0.9589), y_lag48 (rho=0.9408), y_samehour_4w (rho=0.9838)"
+F2,y_samehour_4w,5880,0,false,y_lag24;y_lag48;y_lag168,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag24 (rho=0.9544), y_lag48 (rho=0.9356), y_lag168 (rho=0.9838)"
+F2,y_prevday_mean,5880,0,false,y_prevday_max,flag,Pairwise Spearman |rho| > 0.90 in fit window: y_prevday_max (rho=0.9616)
+F2,y_prevday_max,5880,0,false,month_cos;y_prevday_mean,flag,"Pairwise Spearman |rho| > 0.90 in fit window: month_cos (rho=0.9122), y_prevday_mean (rho=0.9616)"
+F2,wx_hist_temp_mean_c,5880,5880,false,,exclude,100% missing (predictive weather blocked in Y2 due to unverified historical publication time)
+F2,wx_hist_cold_c,5880,5880,false,,exclude,100% missing (predictive weather blocked in Y2 due to unverified historical publication time)
+F2,wx_hist_temp_evening,5880,5880,false,,exclude,100% missing (predictive weather blocked in Y2 due to unverified historical publication time)
+F3,hour_sin,6600,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F3,hour_cos,6600,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F3,dow_sin,6600,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F3,dow_cos,6600,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F3,month_sin,6600,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F3,month_cos,6600,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F3,is_weekend,6600,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F3,weekend_hour_sin,6600,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F3,weekend_hour_cos,6600,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F3,y_lag24,6600,0,false,y_lag48;y_lag168;y_samehour_4w,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag48 (rho=0.9714), y_lag168 (rho=0.9546), y_samehour_4w (rho=0.9527)"
+F3,y_lag48,6600,0,false,y_lag24;y_lag168;y_samehour_4w,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag24 (rho=0.9714), y_lag168 (rho=0.9355), y_samehour_4w (rho=0.9327)"
+F3,y_lag168,6600,0,false,y_lag24;y_lag48;y_samehour_4w,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag24 (rho=0.9546), y_lag48 (rho=0.9355), y_samehour_4w (rho=0.9833)"
+F3,y_samehour_4w,6600,0,false,y_lag24;y_lag48;y_lag168,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag24 (rho=0.9527), y_lag48 (rho=0.9327), y_lag168 (rho=0.9833)"
+F3,y_prevday_mean,6600,0,false,y_prevday_max,flag,Pairwise Spearman |rho| > 0.90 in fit window: y_prevday_max (rho=0.9586)
+F3,y_prevday_max,6600,0,false,y_prevday_mean,flag,Pairwise Spearman |rho| > 0.90 in fit window: y_prevday_mean (rho=0.9586)
+F3,wx_hist_temp_mean_c,6600,6600,false,,exclude,100% missing (predictive weather blocked in Y2 due to unverified historical publication time)
+F3,wx_hist_cold_c,6600,6600,false,,exclude,100% missing (predictive weather blocked in Y2 due to unverified historical publication time)
+F3,wx_hist_temp_evening,6600,6600,false,,exclude,100% missing (predictive weather blocked in Y2 due to unverified historical publication time)
+F4,hour_sin,7320,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F4,hour_cos,7320,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F4,dow_sin,7320,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F4,dow_cos,7320,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F4,month_sin,7320,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F4,month_cos,7320,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F4,is_weekend,7320,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F4,weekend_hour_sin,7320,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F4,weekend_hour_cos,7320,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F4,y_lag24,7320,0,false,y_lag48;y_lag168;y_samehour_4w,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag48 (rho=0.9702), y_lag168 (rho=0.9516), y_samehour_4w (rho=0.9395)"
+F4,y_lag48,7320,0,false,y_lag24;y_lag168;y_samehour_4w,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag24 (rho=0.9702), y_lag168 (rho=0.9323), y_samehour_4w (rho=0.9207)"
+F4,y_lag168,7320,0,false,y_lag24;y_lag48;y_samehour_4w,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag24 (rho=0.9516), y_lag48 (rho=0.9323), y_samehour_4w (rho=0.9771)"
+F4,y_samehour_4w,7320,0,false,y_lag24;y_lag48;y_lag168,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag24 (rho=0.9395), y_lag48 (rho=0.9207), y_lag168 (rho=0.9771)"
+F4,y_prevday_mean,7320,0,false,y_prevday_max,flag,Pairwise Spearman |rho| > 0.90 in fit window: y_prevday_max (rho=0.9608)
+F4,y_prevday_max,7320,0,false,y_prevday_mean,flag,Pairwise Spearman |rho| > 0.90 in fit window: y_prevday_mean (rho=0.9608)
+F4,wx_hist_temp_mean_c,7320,7320,false,,exclude,100% missing (predictive weather blocked in Y2 due to unverified historical publication time)
+F4,wx_hist_cold_c,7320,7320,false,,exclude,100% missing (predictive weather blocked in Y2 due to unverified historical publication time)
+F4,wx_hist_temp_evening,7320,7320,false,,exclude,100% missing (predictive weather blocked in Y2 due to unverified historical publication time)
+F5,hour_sin,8040,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F5,hour_cos,8040,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F5,dow_sin,8040,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F5,dow_cos,8040,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F5,month_sin,8040,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F5,month_cos,8040,0,false,y_prevday_max,flag,Pairwise Spearman |rho| > 0.90 in fit window: y_prevday_max (rho=0.9052)
+F5,is_weekend,8040,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F5,weekend_hour_sin,8040,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F5,weekend_hour_cos,8040,0,false,,retain,"Non-constant, 0% missing, and max |Spearman rho| <= 0.90 in fit window"
+F5,y_lag24,8040,0,false,y_lag48;y_lag168;y_samehour_4w,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag48 (rho=0.9700), y_lag168 (rho=0.9518), y_samehour_4w (rho=0.9393)"
+F5,y_lag48,8040,0,false,y_lag24;y_lag168;y_samehour_4w,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag24 (rho=0.9700), y_lag168 (rho=0.9321), y_samehour_4w (rho=0.9200)"
+F5,y_lag168,8040,0,false,y_lag24;y_lag48;y_samehour_4w,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag24 (rho=0.9518), y_lag48 (rho=0.9321), y_samehour_4w (rho=0.9768)"
+F5,y_samehour_4w,8040,0,false,y_lag24;y_lag48;y_lag168,flag,"Pairwise Spearman |rho| > 0.90 in fit window: y_lag24 (rho=0.9393), y_lag48 (rho=0.9200), y_lag168 (rho=0.9768)"
+F5,y_prevday_mean,8040,0,false,y_prevday_max,flag,Pairwise Spearman |rho| > 0.90 in fit window: y_prevday_max (rho=0.9605)
+F5,y_prevday_max,8040,0,false,month_cos;y_prevday_mean,flag,"Pairwise Spearman |rho| > 0.90 in fit window: month_cos (rho=0.9052), y_prevday_mean (rho=0.9605)"
+F5,wx_hist_temp_mean_c,8040,8040,false,,exclude,100% missing (predictive weather blocked in Y2 due to unverified historical publication time)
+F5,wx_hist_cold_c,8040,8040,false,,exclude,100% missing (predictive weather blocked in Y2 due to unverified historical publication time)
+F5,wx_hist_temp_evening,8040,8040,false,,exclude,100% missing (predictive weather blocked in Y2 due to unverified historical publication time)
