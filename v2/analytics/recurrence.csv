@@ -1,0 +1,457 @@
+period,season,day_type,lag_hours,measure,stat,value,n_hours,n_days,unit
+all,all,all,24,level_pair,pearson,0.9665758468838584,19695,821,dimensionless
+all,all,all,24,lag_difference,median,0.00042295874965209146,19695,821,kWh per complete home-hour
+all,all,all,24,lag_difference,q25,-0.013278992661447525,19695,821,kWh per complete home-hour
+all,all,all,24,lag_difference,q75,0.014396073965958878,19695,821,kWh per complete home-hour
+all,all,all,168,level_pair,pearson,0.9600393141049715,19695,821,dimensionless
+all,all,all,168,lag_difference,median,0.000234551466066657,19695,821,kWh per complete home-hour
+all,all,all,168,lag_difference,q25,-0.0178391824450507,19695,821,kWh per complete home-hour
+all,all,all,168,lag_difference,q75,0.018995320695508744,19695,821,kWh per complete home-hour
+all,all,weekday,24,level_pair,pearson,0.9703974412308445,14079,587,dimensionless
+all,all,weekday,24,lag_difference,median,-0.0016169302396423224,14079,587,kWh per complete home-hour
+all,all,weekday,24,lag_difference,q25,-0.015555744017597545,14079,587,kWh per complete home-hour
+all,all,weekday,24,lag_difference,q75,0.00851963857463553,14079,587,kWh per complete home-hour
+all,all,weekday,168,level_pair,pearson,0.958361669676634,14079,587,dimensionless
+all,all,weekday,168,lag_difference,median,0.000632369040299674,14079,587,kWh per complete home-hour
+all,all,weekday,168,lag_difference,q25,-0.018616226091949212,14079,587,kWh per complete home-hour
+all,all,weekday,168,lag_difference,q75,0.019618234611383734,14079,587,kWh per complete home-hour
+all,all,weekend,24,level_pair,pearson,0.9685813387128105,5616,234,dimensionless
+all,all,weekend,24,lag_difference,median,0.00973237074022601,5616,234,kWh per complete home-hour
+all,all,weekend,24,lag_difference,q25,-0.006642281298785455,5616,234,kWh per complete home-hour
+all,all,weekend,24,lag_difference,q75,0.03672110204122492,5616,234,kWh per complete home-hour
+all,all,weekend,168,level_pair,pearson,0.9632386315348576,5616,234,dimensionless
+all,all,weekend,168,lag_difference,median,-0.0004252142331245129,5616,234,kWh per complete home-hour
+all,all,weekend,168,lag_difference,q25,-0.016449666819259565,5616,234,kWh per complete home-hour
+all,all,weekend,168,lag_difference,q75,0.017276994890358957,5616,234,kWh per complete home-hour
+all,DJF,all,24,level_pair,pearson,0.9560107617352539,6480,270,dimensionless
+all,DJF,all,24,lag_difference,median,0.001497294448630393,6480,270,kWh per complete home-hour
+all,DJF,all,24,lag_difference,q25,-0.01623090171495642,6480,270,kWh per complete home-hour
+all,DJF,all,24,lag_difference,q75,0.019282690626711035,6480,270,kWh per complete home-hour
+all,DJF,all,168,level_pair,pearson,0.9446395196900248,6480,270,dimensionless
+all,DJF,all,168,lag_difference,median,0.0012716125344318652,6480,270,kWh per complete home-hour
+all,DJF,all,168,lag_difference,q25,-0.024108801049036566,6480,270,kWh per complete home-hour
+all,DJF,all,168,lag_difference,q75,0.029770223475142354,6480,270,kWh per complete home-hour
+all,DJF,weekday,24,level_pair,pearson,0.9588100516706954,4632,193,dimensionless
+all,DJF,weekday,24,lag_difference,median,-0.0014342880450502193,4632,193,kWh per complete home-hour
+all,DJF,weekday,24,lag_difference,q25,-0.018948738155731823,4632,193,kWh per complete home-hour
+all,DJF,weekday,24,lag_difference,q75,0.01300531123189233,4632,193,kWh per complete home-hour
+all,DJF,weekday,168,level_pair,pearson,0.9417327611691666,4632,193,dimensionless
+all,DJF,weekday,168,lag_difference,median,0.001879773424895731,4632,193,kWh per complete home-hour
+all,DJF,weekday,168,lag_difference,q25,-0.02559895179704412,4632,193,kWh per complete home-hour
+all,DJF,weekday,168,lag_difference,q75,0.030090737333631615,4632,193,kWh per complete home-hour
+all,DJF,weekend,24,level_pair,pearson,0.9622219977432778,1848,77,dimensionless
+all,DJF,weekend,24,lag_difference,median,0.011587587476647565,1848,77,kWh per complete home-hour
+all,DJF,weekend,24,lag_difference,q25,-0.007654859475113934,1848,77,kWh per complete home-hour
+all,DJF,weekend,24,lag_difference,q75,0.04329031689605918,1848,77,kWh per complete home-hour
+all,DJF,weekend,168,level_pair,pearson,0.9499642510578675,1848,77,dimensionless
+all,DJF,weekend,168,lag_difference,median,0.00011536019763694338,1848,77,kWh per complete home-hour
+all,DJF,weekend,168,lag_difference,q25,-0.021058742477570905,1848,77,kWh per complete home-hour
+all,DJF,weekend,168,lag_difference,q75,0.028997507103271564,1848,77,kWh per complete home-hour
+all,MAM,all,24,level_pair,pearson,0.9560956422852152,4416,184,dimensionless
+all,MAM,all,24,lag_difference,median,-0.001431462621840393,4416,184,kWh per complete home-hour
+all,MAM,all,24,lag_difference,q25,-0.01751338852228941,4416,184,kWh per complete home-hour
+all,MAM,all,24,lag_difference,q75,0.01474749692969457,4416,184,kWh per complete home-hour
+all,MAM,all,168,level_pair,pearson,0.9396665646988749,4416,184,dimensionless
+all,MAM,all,168,lag_difference,median,-0.010920632229346305,4416,184,kWh per complete home-hour
+all,MAM,all,168,lag_difference,q25,-0.03822277210537574,4416,184,kWh per complete home-hour
+all,MAM,all,168,lag_difference,q75,0.013337836419454324,4416,184,kWh per complete home-hour
+all,MAM,weekday,24,level_pair,pearson,0.961210171905695,3168,132,dimensionless
+all,MAM,weekday,24,lag_difference,median,-0.003697794516922759,3168,132,kWh per complete home-hour
+all,MAM,weekday,24,lag_difference,q25,-0.019414752073313002,3168,132,kWh per complete home-hour
+all,MAM,weekday,24,lag_difference,q75,0.008875432627351576,3168,132,kWh per complete home-hour
+all,MAM,weekday,168,level_pair,pearson,0.9373376888480722,3168,132,dimensionless
+all,MAM,weekday,168,lag_difference,median,-0.011033831174618994,3168,132,kWh per complete home-hour
+all,MAM,weekday,168,lag_difference,q25,-0.03897340264580021,3168,132,kWh per complete home-hour
+all,MAM,weekday,168,lag_difference,q75,0.014985306302038322,3168,132,kWh per complete home-hour
+all,MAM,weekend,24,level_pair,pearson,0.9560923395711441,1248,52,dimensionless
+all,MAM,weekend,24,lag_difference,median,0.007486501439740029,1248,52,kWh per complete home-hour
+all,MAM,weekend,24,lag_difference,q25,-0.011321330448085268,1248,52,kWh per complete home-hour
+all,MAM,weekend,24,lag_difference,q75,0.03531358219835422,1248,52,kWh per complete home-hour
+all,MAM,weekend,168,level_pair,pearson,0.943586031413342,1248,52,dimensionless
+all,MAM,weekend,168,lag_difference,median,-0.010590048976271166,1248,52,kWh per complete home-hour
+all,MAM,weekend,168,lag_difference,q25,-0.036408072244227874,1248,52,kWh per complete home-hour
+all,MAM,weekend,168,lag_difference,q75,0.009908993736602506,1248,52,kWh per complete home-hour
+all,JJA,all,24,level_pair,pearson,0.9635586682924927,4416,184,dimensionless
+all,JJA,all,24,lag_difference,median,0.0002654326152757708,4416,184,kWh per complete home-hour
+all,JJA,all,24,lag_difference,q25,-0.008726359432792354,4416,184,kWh per complete home-hour
+all,JJA,all,24,lag_difference,q75,0.008959371916422848,4416,184,kWh per complete home-hour
+all,JJA,all,168,level_pair,pearson,0.9690953225501164,4416,184,dimensionless
+all,JJA,all,168,lag_difference,median,-0.0010826682282471245,4416,184,kWh per complete home-hour
+all,JJA,all,168,lag_difference,q25,-0.010173901405661753,4416,184,kWh per complete home-hour
+all,JJA,all,168,lag_difference,q75,0.007438265342032888,4416,184,kWh per complete home-hour
+all,JJA,weekday,24,level_pair,pearson,0.9699394613390405,3144,131,dimensionless
+all,JJA,weekday,24,lag_difference,median,-0.0011255757987557458,3144,131,kWh per complete home-hour
+all,JJA,weekday,24,lag_difference,q25,-0.009888805493386055,3144,131,kWh per complete home-hour
+all,JJA,weekday,24,lag_difference,q75,0.0050448380051964226,3144,131,kWh per complete home-hour
+all,JJA,weekday,168,level_pair,pearson,0.9659645657447421,3144,131,dimensionless
+all,JJA,weekday,168,lag_difference,median,-0.0008680483273383333,3144,131,kWh per complete home-hour
+all,JJA,weekday,168,lag_difference,q25,-0.009954488022350202,3144,131,kWh per complete home-hour
+all,JJA,weekday,168,lag_difference,q75,0.00765357976224771,3144,131,kWh per complete home-hour
+all,JJA,weekend,24,level_pair,pearson,0.961426096381825,1272,53,dimensionless
+all,JJA,weekend,24,lag_difference,median,0.006349911069774089,1272,53,kWh per complete home-hour
+all,JJA,weekend,24,lag_difference,q25,-0.005205856158216601,1272,53,kWh per complete home-hour
+all,JJA,weekend,24,lag_difference,q75,0.023969243183470462,1272,53,kWh per complete home-hour
+all,JJA,weekend,168,level_pair,pearson,0.975983525656699,1272,53,dimensionless
+all,JJA,weekend,168,lag_difference,median,-0.0014857543485884417,1272,53,kWh per complete home-hour
+all,JJA,weekend,168,lag_difference,q25,-0.010566619046403117,1272,53,kWh per complete home-hour
+all,JJA,weekend,168,lag_difference,q75,0.0065423295945473,1272,53,kWh per complete home-hour
+all,SON,all,24,level_pair,pearson,0.9674099423296864,4383,183,dimensionless
+all,SON,all,24,lag_difference,median,0.0010395176143606633,4383,183,kWh per complete home-hour
+all,SON,all,24,lag_difference,q25,-0.010986262401946681,4383,183,kWh per complete home-hour
+all,SON,all,24,lag_difference,q75,0.013532206740304198,4383,183,kWh per complete home-hour
+all,SON,all,168,level_pair,pearson,0.9763739576539291,4383,183,dimensionless
+all,SON,all,168,lag_difference,median,0.008397726527029303,4383,183,kWh per complete home-hour
+all,SON,all,168,lag_difference,q25,-0.004143100436860739,4383,183,kWh per complete home-hour
+all,SON,all,168,lag_difference,q75,0.025748817769524146,4383,183,kWh per complete home-hour
+all,SON,weekday,24,level_pair,pearson,0.975017998687281,3135,131,dimensionless
+all,SON,weekday,24,lag_difference,median,-0.0008935723059509959,3135,131,kWh per complete home-hour
+all,SON,weekday,24,lag_difference,q25,-0.013344712516762336,3135,131,kWh per complete home-hour
+all,SON,weekday,24,lag_difference,q75,0.007271335613537017,3135,131,kWh per complete home-hour
+all,SON,weekday,168,level_pair,pearson,0.9762307348332901,3135,131,dimensionless
+all,SON,weekday,168,lag_difference,median,0.008680484830052793,3135,131,kWh per complete home-hour
+all,SON,weekday,168,lag_difference,q25,-0.004455319536332408,3135,131,kWh per complete home-hour
+all,SON,weekday,168,lag_difference,q75,0.02599966232838291,3135,131,kWh per complete home-hour
+all,SON,weekend,24,level_pair,pearson,0.9658846331945978,1248,52,dimensionless
+all,SON,weekend,24,lag_difference,median,0.013094688438216567,1248,52,kWh per complete home-hour
+all,SON,weekend,24,lag_difference,q25,-0.002644954954199079,1248,52,kWh per complete home-hour
+all,SON,weekend,24,lag_difference,q75,0.045497010444726746,1248,52,kWh per complete home-hour
+all,SON,weekend,168,level_pair,pearson,0.9764788833963323,1248,52,dimensionless
+all,SON,weekend,168,lag_difference,median,0.007502121076115642,1248,52,kWh per complete home-hour
+all,SON,weekend,168,lag_difference,q25,-0.0034033016290724444,1248,52,kWh per complete home-hour
+all,SON,weekend,168,lag_difference,q75,0.02512180425182138,1248,52,kWh per complete home-hour
+train,all,all,24,level_pair,pearson,0.9709915569092443,8760,365,dimensionless
+train,all,all,24,lag_difference,median,0.00042513554157068423,8760,365,kWh per complete home-hour
+train,all,all,24,lag_difference,q25,-0.012163068941886124,8760,365,kWh per complete home-hour
+train,all,all,24,lag_difference,q75,0.01311478621946821,8760,365,kWh per complete home-hour
+train,all,all,168,level_pair,pearson,0.962901114623871,8760,365,dimensionless
+train,all,all,168,lag_difference,median,0.0007563198969260526,8760,365,kWh per complete home-hour
+train,all,all,168,lag_difference,q25,-0.017062729978590263,8760,365,kWh per complete home-hour
+train,all,all,168,lag_difference,q75,0.019976484490061633,8760,365,kWh per complete home-hour
+train,all,weekday,24,level_pair,pearson,0.9752072663874974,6240,260,dimensionless
+train,all,weekday,24,lag_difference,median,-0.0015076934360948452,6240,260,kWh per complete home-hour
+train,all,weekday,24,lag_difference,q25,-0.014132751535449413,6240,260,kWh per complete home-hour
+train,all,weekday,24,lag_difference,q75,0.007672524841112027,6240,260,kWh per complete home-hour
+train,all,weekday,168,level_pair,pearson,0.9620327133823385,6240,260,dimensionless
+train,all,weekday,168,lag_difference,median,0.001391002204155542,6240,260,kWh per complete home-hour
+train,all,weekday,168,lag_difference,q25,-0.016865567225134825,6240,260,kWh per complete home-hour
+train,all,weekday,168,lag_difference,q75,0.02046478877222581,6240,260,kWh per complete home-hour
+train,all,weekend,24,level_pair,pearson,0.9707618607529402,2520,105,dimensionless
+train,all,weekend,24,lag_difference,median,0.008939984619168867,2520,105,kWh per complete home-hour
+train,all,weekend,24,lag_difference,q25,-0.006691947985846561,2520,105,kWh per complete home-hour
+train,all,weekend,24,lag_difference,q75,0.03560257619318977,2520,105,kWh per complete home-hour
+train,all,weekend,168,level_pair,pearson,0.9644403675579898,2520,105,dimensionless
+train,all,weekend,168,lag_difference,median,-0.0007854533354696991,2520,105,kWh per complete home-hour
+train,all,weekend,168,lag_difference,q25,-0.017470003074789145,2520,105,kWh per complete home-hour
+train,all,weekend,168,lag_difference,q75,0.01850071574137485,2520,105,kWh per complete home-hour
+train,DJF,all,24,level_pair,pearson,0.9646463136654059,2160,90,dimensionless
+train,DJF,all,24,lag_difference,median,0.001497294448630393,2160,90,kWh per complete home-hour
+train,DJF,all,24,lag_difference,q25,-0.014722649219640699,2160,90,kWh per complete home-hour
+train,DJF,all,24,lag_difference,q75,0.016529051974257594,2160,90,kWh per complete home-hour
+train,DJF,all,168,level_pair,pearson,0.9458855806974545,2160,90,dimensionless
+train,DJF,all,168,lag_difference,median,0.005353424179825261,2160,90,kWh per complete home-hour
+train,DJF,all,168,lag_difference,q25,-0.026470066136631165,2160,90,kWh per complete home-hour
+train,DJF,all,168,lag_difference,q75,0.03686576222465385,2160,90,kWh per complete home-hour
+train,DJF,weekday,24,level_pair,pearson,0.9672561621245116,1536,64,dimensionless
+train,DJF,weekday,24,lag_difference,median,-0.0013550896844434224,1536,64,kWh per complete home-hour
+train,DJF,weekday,24,lag_difference,q25,-0.01649358711302272,1536,64,kWh per complete home-hour
+train,DJF,weekday,24,lag_difference,q75,0.011653135237899057,1536,64,kWh per complete home-hour
+train,DJF,weekday,168,level_pair,pearson,0.943424597665363,1536,64,dimensionless
+train,DJF,weekday,168,lag_difference,median,0.007751859104653536,1536,64,kWh per complete home-hour
+train,DJF,weekday,168,lag_difference,q25,-0.028982572362816872,1536,64,kWh per complete home-hour
+train,DJF,weekday,168,lag_difference,q75,0.035946462698469954,1536,64,kWh per complete home-hour
+train,DJF,weekend,24,level_pair,pearson,0.9686757309698424,624,26,dimensionless
+train,DJF,weekend,24,lag_difference,median,0.010411272359306917,624,26,kWh per complete home-hour
+train,DJF,weekend,24,lag_difference,q25,-0.008350556089738864,624,26,kWh per complete home-hour
+train,DJF,weekend,24,lag_difference,q75,0.03993966360164958,624,26,kWh per complete home-hour
+train,DJF,weekend,168,level_pair,pearson,0.9507142758072665,624,26,dimensionless
+train,DJF,weekend,168,lag_difference,median,0.0006430778953519789,624,26,kWh per complete home-hour
+train,DJF,weekend,168,lag_difference,q25,-0.021994874801251896,624,26,kWh per complete home-hour
+train,DJF,weekend,168,lag_difference,q75,0.038123104157627846,624,26,kWh per complete home-hour
+train,MAM,all,24,level_pair,pearson,0.9643648691011304,2208,92,dimensionless
+train,MAM,all,24,lag_difference,median,-0.0012465282094109298,2208,92,kWh per complete home-hour
+train,MAM,all,24,lag_difference,q25,-0.016948333715979903,2208,92,kWh per complete home-hour
+train,MAM,all,24,lag_difference,q75,0.014565065985859223,2208,92,kWh per complete home-hour
+train,MAM,all,168,level_pair,pearson,0.9455099182744328,2208,92,dimensionless
+train,MAM,all,168,lag_difference,median,-0.011173324948043323,2208,92,kWh per complete home-hour
+train,MAM,all,168,lag_difference,q25,-0.040553243166528315,2208,92,kWh per complete home-hour
+train,MAM,all,168,lag_difference,q75,0.015116114980119277,2208,92,kWh per complete home-hour
+train,MAM,weekday,24,level_pair,pearson,0.9689768865413307,1584,66,dimensionless
+train,MAM,weekday,24,lag_difference,median,-0.0029804127228519883,1584,66,kWh per complete home-hour
+train,MAM,weekday,24,lag_difference,q25,-0.01840489004341729,1584,66,kWh per complete home-hour
+train,MAM,weekday,24,lag_difference,q75,0.00882053428566959,1584,66,kWh per complete home-hour
+train,MAM,weekday,168,level_pair,pearson,0.9434212876733173,1584,66,dimensionless
+train,MAM,weekday,168,lag_difference,median,-0.01100574658929343,1584,66,kWh per complete home-hour
+train,MAM,weekday,168,lag_difference,q25,-0.0413372937943077,1584,66,kWh per complete home-hour
+train,MAM,weekday,168,lag_difference,q75,0.01819706922771211,1584,66,kWh per complete home-hour
+train,MAM,weekend,24,level_pair,pearson,0.96212697703702,624,26,dimensionless
+train,MAM,weekend,24,lag_difference,median,0.005904294249777703,624,26,kWh per complete home-hour
+train,MAM,weekend,24,lag_difference,q25,-0.013680719298659494,624,26,kWh per complete home-hour
+train,MAM,weekend,24,lag_difference,q75,0.032587807664648305,624,26,kWh per complete home-hour
+train,MAM,weekend,168,level_pair,pearson,0.9491933263289973,624,26,dimensionless
+train,MAM,weekend,168,lag_difference,median,-0.012185158387553102,624,26,kWh per complete home-hour
+train,MAM,weekend,168,lag_difference,q25,-0.03741541877756771,624,26,kWh per complete home-hour
+train,MAM,weekend,168,lag_difference,q75,0.007660820132911847,624,26,kWh per complete home-hour
+train,JJA,all,24,level_pair,pearson,0.9626014193267438,2208,92,dimensionless
+train,JJA,all,24,lag_difference,median,0.0004521495659063346,2208,92,kWh per complete home-hour
+train,JJA,all,24,lag_difference,q25,-0.008413409409567474,2208,92,kWh per complete home-hour
+train,JJA,all,24,lag_difference,q75,0.008555045015260568,2208,92,kWh per complete home-hour
+train,JJA,all,168,level_pair,pearson,0.9717916891161399,2208,92,dimensionless
+train,JJA,all,168,lag_difference,median,-0.0014592247441973377,2208,92,kWh per complete home-hour
+train,JJA,all,168,lag_difference,q25,-0.010879184334389766,2208,92,kWh per complete home-hour
+train,JJA,all,168,lag_difference,q75,0.007229129665121313,2208,92,kWh per complete home-hour
+train,JJA,weekday,24,level_pair,pearson,0.9702537654457251,1560,65,dimensionless
+train,JJA,weekday,24,lag_difference,median,-0.001228603225735439,1560,65,kWh per complete home-hour
+train,JJA,weekday,24,lag_difference,q25,-0.010176366392532013,1560,65,kWh per complete home-hour
+train,JJA,weekday,24,lag_difference,q75,0.004564602557724395,1560,65,kWh per complete home-hour
+train,JJA,weekday,168,level_pair,pearson,0.9702198070373607,1560,65,dimensionless
+train,JJA,weekday,168,lag_difference,median,-0.0009784694642425151,1560,65,kWh per complete home-hour
+train,JJA,weekday,168,lag_difference,q25,-0.009430089223799606,1560,65,kWh per complete home-hour
+train,JJA,weekday,168,lag_difference,q75,0.00734359111060108,1560,65,kWh per complete home-hour
+train,JJA,weekend,24,level_pair,pearson,0.96095314680791,648,27,dimensionless
+train,JJA,weekend,24,lag_difference,median,0.007130074295892325,648,27,kWh per complete home-hour
+train,JJA,weekend,24,lag_difference,q25,-0.0037562729459441196,648,27,kWh per complete home-hour
+train,JJA,weekend,24,lag_difference,q75,0.026350125864314372,648,27,kWh per complete home-hour
+train,JJA,weekend,168,level_pair,pearson,0.9748829476304438,648,27,dimensionless
+train,JJA,weekend,168,lag_difference,median,-0.0024016660319558653,648,27,kWh per complete home-hour
+train,JJA,weekend,168,lag_difference,q25,-0.01446881937583265,648,27,kWh per complete home-hour
+train,JJA,weekend,168,lag_difference,q75,0.006701249393613232,648,27,kWh per complete home-hour
+train,SON,all,24,level_pair,pearson,0.9679127184970578,2184,91,dimensionless
+train,SON,all,24,lag_difference,median,0.0009423744089069874,2184,91,kWh per complete home-hour
+train,SON,all,24,lag_difference,q25,-0.010811911791819367,2184,91,kWh per complete home-hour
+train,SON,all,24,lag_difference,q75,0.01323853218917466,2184,91,kWh per complete home-hour
+train,SON,all,168,level_pair,pearson,0.9812227178624227,2184,91,dimensionless
+train,SON,all,168,lag_difference,median,0.008231603027343604,2184,91,kWh per complete home-hour
+train,SON,all,168,lag_difference,q25,-0.0024033168804532407,2184,91,kWh per complete home-hour
+train,SON,all,168,lag_difference,q75,0.023584911823963217,2184,91,kWh per complete home-hour
+train,SON,weekday,24,level_pair,pearson,0.9760121626004169,1560,65,dimensionless
+train,SON,weekday,24,lag_difference,median,-0.0010130523382683443,1560,65,kWh per complete home-hour
+train,SON,weekday,24,lag_difference,q25,-0.012644276933201942,1560,65,kWh per complete home-hour
+train,SON,weekday,24,lag_difference,q75,0.006899177155858596,1560,65,kWh per complete home-hour
+train,SON,weekday,168,level_pair,pearson,0.9823610946825475,1560,65,dimensionless
+train,SON,weekday,168,lag_difference,median,0.008427732499063978,1560,65,kWh per complete home-hour
+train,SON,weekday,168,lag_difference,q25,-0.0025273313219958543,1560,65,kWh per complete home-hour
+train,SON,weekday,168,lag_difference,q75,0.023364070221929392,1560,65,kWh per complete home-hour
+train,SON,weekend,24,level_pair,pearson,0.9652804743092988,624,26,dimensionless
+train,SON,weekend,24,lag_difference,median,0.013660926638256271,624,26,kWh per complete home-hour
+train,SON,weekend,24,lag_difference,q25,-0.002540972731625679,624,26,kWh per complete home-hour
+train,SON,weekend,24,lag_difference,q75,0.046286451063202116,624,26,kWh per complete home-hour
+train,SON,weekend,168,level_pair,pearson,0.9785416085547687,624,26,dimensionless
+train,SON,weekend,168,lag_difference,median,0.0076339262037065925,624,26,kWh per complete home-hour
+train,SON,weekend,168,lag_difference,q25,-0.0019714479950553587,624,26,kWh per complete home-hour
+train,SON,weekend,168,lag_difference,q75,0.024223640479845793,624,26,kWh per complete home-hour
+cv,all,all,24,level_pair,pearson,0.9668368906330777,3600,150,dimensionless
+cv,all,all,24,lag_difference,median,-0.00017112971381247344,3600,150,kWh per complete home-hour
+cv,all,all,24,lag_difference,q25,-0.014835848016228892,3600,150,kWh per complete home-hour
+cv,all,all,24,lag_difference,q75,0.014176514975268409,3600,150,kWh per complete home-hour
+cv,all,all,168,level_pair,pearson,0.9513821703387446,3600,150,dimensionless
+cv,all,all,168,lag_difference,median,-0.005538043162874318,3600,150,kWh per complete home-hour
+cv,all,all,168,lag_difference,q25,-0.03247182824652654,3600,150,kWh per complete home-hour
+cv,all,all,168,lag_difference,q75,0.018859075279369877,3600,150,kWh per complete home-hour
+cv,all,weekday,24,level_pair,pearson,0.971168599261435,2544,106,dimensionless
+cv,all,weekday,24,lag_difference,median,-0.002480147048471923,2544,106,kWh per complete home-hour
+cv,all,weekday,24,lag_difference,q25,-0.01682631432437154,2544,106,kWh per complete home-hour
+cv,all,weekday,24,lag_difference,q75,0.007906935654684352,2544,106,kWh per complete home-hour
+cv,all,weekday,168,level_pair,pearson,0.949972010932999,2544,106,dimensionless
+cv,all,weekday,168,lag_difference,median,-0.0052014098346305215,2544,106,kWh per complete home-hour
+cv,all,weekday,168,lag_difference,q25,-0.03418767003264245,2544,106,kWh per complete home-hour
+cv,all,weekday,168,lag_difference,q75,0.02077008257722804,2544,106,kWh per complete home-hour
+cv,all,weekend,24,level_pair,pearson,0.9684322205975555,1056,44,dimensionless
+cv,all,weekend,24,lag_difference,median,0.00840547176481668,1056,44,kWh per complete home-hour
+cv,all,weekend,24,lag_difference,q25,-0.007462767090810715,1056,44,kWh per complete home-hour
+cv,all,weekend,24,lag_difference,q75,0.03566451292777478,1056,44,kWh per complete home-hour
+cv,all,weekend,168,level_pair,pearson,0.9538288339507076,1056,44,dimensionless
+cv,all,weekend,168,lag_difference,median,-0.006005917532513463,1056,44,kWh per complete home-hour
+cv,all,weekend,168,lag_difference,q25,-0.029294928701144224,1056,44,kWh per complete home-hour
+cv,all,weekend,168,lag_difference,q75,0.013057173739411149,1056,44,kWh per complete home-hour
+cv,DJF,all,24,level_pair,pearson,0.9599687861809584,672,28,dimensionless
+cv,DJF,all,24,lag_difference,median,0.001839764113962028,672,28,kWh per complete home-hour
+cv,DJF,all,24,lag_difference,q25,-0.01320833511614286,672,28,kWh per complete home-hour
+cv,DJF,all,24,lag_difference,q75,0.017966798447983226,672,28,kWh per complete home-hour
+cv,DJF,all,168,level_pair,pearson,0.9459736047110386,672,28,dimensionless
+cv,DJF,all,168,lag_difference,median,0.011331176031294826,672,28,kWh per complete home-hour
+cv,DJF,all,168,lag_difference,q25,-0.023362503866239656,672,28,kWh per complete home-hour
+cv,DJF,all,168,lag_difference,q75,0.038286825919333134,672,28,kWh per complete home-hour
+cv,DJF,weekday,24,level_pair,pearson,0.9645906271592328,480,20,dimensionless
+cv,DJF,weekday,24,lag_difference,median,-0.002610316584997996,480,20,kWh per complete home-hour
+cv,DJF,weekday,24,lag_difference,q25,-0.01682631432437154,480,20,kWh per complete home-hour
+cv,DJF,weekday,24,lag_difference,q75,0.010293449718775924,480,20,kWh per complete home-hour
+cv,DJF,weekday,168,level_pair,pearson,0.9480021248089185,480,20,dimensionless
+cv,DJF,weekday,168,lag_difference,median,0.01325921422740367,480,20,kWh per complete home-hour
+cv,DJF,weekday,168,lag_difference,q25,-0.023640004136324264,480,20,kWh per complete home-hour
+cv,DJF,weekday,168,lag_difference,q75,0.038692479403429264,480,20,kWh per complete home-hour
+cv,DJF,weekend,24,level_pair,pearson,0.9708486314664309,192,8,dimensionless
+cv,DJF,weekend,24,lag_difference,median,0.01815819144923113,192,8,kWh per complete home-hour
+cv,DJF,weekend,24,lag_difference,q25,-0.0004591059263130831,192,8,kWh per complete home-hour
+cv,DJF,weekend,24,lag_difference,q75,0.05306017572643447,192,8,kWh per complete home-hour
+cv,DJF,weekend,168,level_pair,pearson,0.9409559387964463,192,8,dimensionless
+cv,DJF,weekend,168,lag_difference,median,0.003939952650753753,192,8,kWh per complete home-hour
+cv,DJF,weekend,168,lag_difference,q25,-0.022365280019734243,192,8,kWh per complete home-hour
+cv,DJF,weekend,168,lag_difference,q75,0.036023235380461274,192,8,kWh per complete home-hour
+cv,MAM,all,24,level_pair,pearson,0.9643648691011304,2208,92,dimensionless
+cv,MAM,all,24,lag_difference,median,-0.0012465282094109298,2208,92,kWh per complete home-hour
+cv,MAM,all,24,lag_difference,q25,-0.016948333715979903,2208,92,kWh per complete home-hour
+cv,MAM,all,24,lag_difference,q75,0.014565065985859223,2208,92,kWh per complete home-hour
+cv,MAM,all,168,level_pair,pearson,0.9455099182744328,2208,92,dimensionless
+cv,MAM,all,168,lag_difference,median,-0.011173324948043323,2208,92,kWh per complete home-hour
+cv,MAM,all,168,lag_difference,q25,-0.040553243166528315,2208,92,kWh per complete home-hour
+cv,MAM,all,168,lag_difference,q75,0.015116114980119277,2208,92,kWh per complete home-hour
+cv,MAM,weekday,24,level_pair,pearson,0.9689768865413307,1584,66,dimensionless
+cv,MAM,weekday,24,lag_difference,median,-0.0029804127228519883,1584,66,kWh per complete home-hour
+cv,MAM,weekday,24,lag_difference,q25,-0.01840489004341729,1584,66,kWh per complete home-hour
+cv,MAM,weekday,24,lag_difference,q75,0.00882053428566959,1584,66,kWh per complete home-hour
+cv,MAM,weekday,168,level_pair,pearson,0.9434212876733173,1584,66,dimensionless
+cv,MAM,weekday,168,lag_difference,median,-0.01100574658929343,1584,66,kWh per complete home-hour
+cv,MAM,weekday,168,lag_difference,q25,-0.0413372937943077,1584,66,kWh per complete home-hour
+cv,MAM,weekday,168,lag_difference,q75,0.01819706922771211,1584,66,kWh per complete home-hour
+cv,MAM,weekend,24,level_pair,pearson,0.96212697703702,624,26,dimensionless
+cv,MAM,weekend,24,lag_difference,median,0.005904294249777703,624,26,kWh per complete home-hour
+cv,MAM,weekend,24,lag_difference,q25,-0.013680719298659494,624,26,kWh per complete home-hour
+cv,MAM,weekend,24,lag_difference,q75,0.032587807664648305,624,26,kWh per complete home-hour
+cv,MAM,weekend,168,level_pair,pearson,0.9491933263289973,624,26,dimensionless
+cv,MAM,weekend,168,lag_difference,median,-0.012185158387553102,624,26,kWh per complete home-hour
+cv,MAM,weekend,168,lag_difference,q25,-0.03741541877756771,624,26,kWh per complete home-hour
+cv,MAM,weekend,168,lag_difference,q75,0.007660820132911847,624,26,kWh per complete home-hour
+cv,JJA,all,24,level_pair,pearson,0.952539386469575,720,30,dimensionless
+cv,JJA,all,24,lag_difference,median,0.0005291495680051078,720,30,kWh per complete home-hour
+cv,JJA,all,24,lag_difference,q25,-0.008283667221502936,720,30,kWh per complete home-hour
+cv,JJA,all,24,lag_difference,q75,0.009935527967464212,720,30,kWh per complete home-hour
+cv,JJA,all,168,level_pair,pearson,0.9570899186487563,720,30,dimensionless
+cv,JJA,all,168,lag_difference,median,-0.0028454138528372225,720,30,kWh per complete home-hour
+cv,JJA,all,168,lag_difference,q25,-0.01593188877004413,720,30,kWh per complete home-hour
+cv,JJA,all,168,lag_difference,q75,0.006407703135579784,720,30,kWh per complete home-hour
+cv,JJA,weekday,24,level_pair,pearson,0.9625942635494418,480,20,dimensionless
+cv,JJA,weekday,24,lag_difference,median,-0.0011732321079021002,480,20,kWh per complete home-hour
+cv,JJA,weekday,24,lag_difference,q25,-0.011667155354380357,480,20,kWh per complete home-hour
+cv,JJA,weekday,24,lag_difference,q75,0.004143276929579803,480,20,kWh per complete home-hour
+cv,JJA,weekday,168,level_pair,pearson,0.9482256416859862,480,20,dimensionless
+cv,JJA,weekday,168,lag_difference,median,-0.002691553209872924,480,20,kWh per complete home-hour
+cv,JJA,weekday,168,lag_difference,q25,-0.01609379639849179,480,20,kWh per complete home-hour
+cv,JJA,weekday,168,lag_difference,q75,0.006807302587686109,480,20,kWh per complete home-hour
+cv,JJA,weekend,24,level_pair,pearson,0.9575583306390986,240,10,dimensionless
+cv,JJA,weekend,24,lag_difference,median,0.008676540729460586,240,10,kWh per complete home-hour
+cv,JJA,weekend,24,lag_difference,q25,-0.0014435007602351113,240,10,kWh per complete home-hour
+cv,JJA,weekend,24,lag_difference,q75,0.030382912672522175,240,10,kWh per complete home-hour
+cv,JJA,weekend,168,level_pair,pearson,0.9730940880026641,240,10,dimensionless
+cv,JJA,weekend,168,lag_difference,median,-0.0032460175568947425,240,10,kWh per complete home-hour
+cv,JJA,weekend,168,lag_difference,q25,-0.015727761816973607,240,10,kWh per complete home-hour
+cv,JJA,weekend,168,lag_difference,q75,0.004934109892888866,240,10,kWh per complete home-hour
+validation,all,all,24,level_pair,pearson,0.9714767942035114,1488,62,dimensionless
+validation,all,all,24,lag_difference,median,-0.00023089332972005272,1488,62,kWh per complete home-hour
+validation,all,all,24,lag_difference,q25,-0.008401204988170492,1488,62,kWh per complete home-hour
+validation,all,all,24,lag_difference,q75,0.008147938868102944,1488,62,kWh per complete home-hour
+validation,all,all,168,level_pair,pearson,0.9848639092329377,1488,62,dimensionless
+validation,all,all,168,lag_difference,median,-0.0007690616064912476,1488,62,kWh per complete home-hour
+validation,all,all,168,lag_difference,q25,-0.008478525362908579,1488,62,kWh per complete home-hour
+validation,all,all,168,lag_difference,q75,0.0062542438785424675,1488,62,kWh per complete home-hour
+validation,all,weekday,24,level_pair,pearson,0.976071692134758,1080,45,dimensionless
+validation,all,weekday,24,lag_difference,median,-0.0010119345312155081,1080,45,kWh per complete home-hour
+validation,all,weekday,24,lag_difference,q25,-0.008620762747303237,1080,45,kWh per complete home-hour
+validation,all,weekday,24,lag_difference,q75,0.005091615166042576,1080,45,kWh per complete home-hour
+validation,all,weekday,168,level_pair,pearson,0.9843980966579717,1080,45,dimensionless
+validation,all,weekday,168,lag_difference,median,-0.0004914871231710694,1080,45,kWh per complete home-hour
+validation,all,weekday,168,lag_difference,q25,-0.008764647799401691,1080,45,kWh per complete home-hour
+validation,all,weekday,168,lag_difference,q75,0.00698127493008599,1080,45,kWh per complete home-hour
+validation,all,weekend,24,level_pair,pearson,0.967411870519727,408,17,dimensionless
+validation,all,weekend,24,lag_difference,median,0.005270875048373258,408,17,kWh per complete home-hour
+validation,all,weekend,24,lag_difference,q25,-0.006447434304448718,408,17,kWh per complete home-hour
+validation,all,weekend,24,lag_difference,q75,0.022362100864879206,408,17,kWh per complete home-hour
+validation,all,weekend,168,level_pair,pearson,0.9860110307403258,408,17,dimensionless
+validation,all,weekend,168,lag_difference,median,-0.0011949982991440178,408,17,kWh per complete home-hour
+validation,all,weekend,168,lag_difference,q25,-0.0075286771084471515,408,17,kWh per complete home-hour
+validation,all,weekend,168,lag_difference,q75,0.004330042668446221,408,17,kWh per complete home-hour
+validation,JJA,all,24,level_pair,pearson,0.9714767942035114,1488,62,dimensionless
+validation,JJA,all,24,lag_difference,median,-0.00023089332972005272,1488,62,kWh per complete home-hour
+validation,JJA,all,24,lag_difference,q25,-0.008401204988170492,1488,62,kWh per complete home-hour
+validation,JJA,all,24,lag_difference,q75,0.008147938868102944,1488,62,kWh per complete home-hour
+validation,JJA,all,168,level_pair,pearson,0.9848639092329377,1488,62,dimensionless
+validation,JJA,all,168,lag_difference,median,-0.0007690616064912476,1488,62,kWh per complete home-hour
+validation,JJA,all,168,lag_difference,q25,-0.008478525362908579,1488,62,kWh per complete home-hour
+validation,JJA,all,168,lag_difference,q75,0.0062542438785424675,1488,62,kWh per complete home-hour
+validation,JJA,weekday,24,level_pair,pearson,0.976071692134758,1080,45,dimensionless
+validation,JJA,weekday,24,lag_difference,median,-0.0010119345312155081,1080,45,kWh per complete home-hour
+validation,JJA,weekday,24,lag_difference,q25,-0.008620762747303237,1080,45,kWh per complete home-hour
+validation,JJA,weekday,24,lag_difference,q75,0.005091615166042576,1080,45,kWh per complete home-hour
+validation,JJA,weekday,168,level_pair,pearson,0.9843980966579717,1080,45,dimensionless
+validation,JJA,weekday,168,lag_difference,median,-0.0004914871231710694,1080,45,kWh per complete home-hour
+validation,JJA,weekday,168,lag_difference,q25,-0.008764647799401691,1080,45,kWh per complete home-hour
+validation,JJA,weekday,168,lag_difference,q75,0.00698127493008599,1080,45,kWh per complete home-hour
+validation,JJA,weekend,24,level_pair,pearson,0.967411870519727,408,17,dimensionless
+validation,JJA,weekend,24,lag_difference,median,0.005270875048373258,408,17,kWh per complete home-hour
+validation,JJA,weekend,24,lag_difference,q25,-0.006447434304448718,408,17,kWh per complete home-hour
+validation,JJA,weekend,24,lag_difference,q75,0.022362100864879206,408,17,kWh per complete home-hour
+validation,JJA,weekend,168,level_pair,pearson,0.9860110307403258,408,17,dimensionless
+validation,JJA,weekend,168,lag_difference,median,-0.0011949982991440178,408,17,kWh per complete home-hour
+validation,JJA,weekend,168,lag_difference,q25,-0.0075286771084471515,408,17,kWh per complete home-hour
+validation,JJA,weekend,168,lag_difference,q75,0.004330042668446221,408,17,kWh per complete home-hour
+test,all,all,24,level_pair,pearson,0.9667881776295493,4320,180,dimensionless
+test,all,all,24,lag_difference,median,0.001098493462125344,4320,180,kWh per complete home-hour
+test,all,all,24,lag_difference,q25,-0.011714951744494141,4320,180,kWh per complete home-hour
+test,all,all,24,lag_difference,q75,0.0137456848893662,4320,180,kWh per complete home-hour
+test,all,all,168,level_pair,pearson,0.9742077278698119,4320,180,dimensionless
+test,all,all,168,lag_difference,median,0.0027661420239041,4320,180,kWh per complete home-hour
+test,all,all,168,lag_difference,q25,-0.011504962930853166,4320,180,kWh per complete home-hour
+test,all,all,168,lag_difference,q75,0.01968390781158802,4320,180,kWh per complete home-hour
+test,all,weekday,24,level_pair,pearson,0.9706886899378974,3096,129,dimensionless
+test,all,weekday,24,lag_difference,median,-0.0009671639190415443,3096,129,kWh per complete home-hour
+test,all,weekday,24,lag_difference,q25,-0.014447488511097742,3096,129,kWh per complete home-hour
+test,all,weekday,24,lag_difference,q75,0.008087123297298757,3096,129,kWh per complete home-hour
+test,all,weekday,168,level_pair,pearson,0.9719731724237369,3096,129,dimensionless
+test,all,weekday,168,lag_difference,median,0.0033127411254946504,3096,129,kWh per complete home-hour
+test,all,weekday,168,lag_difference,q25,-0.012366441403273323,3096,129,kWh per complete home-hour
+test,all,weekday,168,lag_difference,q75,0.020696606108461482,3096,129,kWh per complete home-hour
+test,all,weekend,24,level_pair,pearson,0.9701459732323356,1224,51,dimensionless
+test,all,weekend,24,lag_difference,median,0.011097763871022431,1224,51,kWh per complete home-hour
+test,all,weekend,24,lag_difference,q25,-0.0037617193557644563,1224,51,kWh per complete home-hour
+test,all,weekend,24,lag_difference,q75,0.041692595123624596,1224,51,kWh per complete home-hour
+test,all,weekend,168,level_pair,pearson,0.9789477001722339,1224,51,dimensionless
+test,all,weekend,168,lag_difference,median,0.0018284870902597616,1224,51,kWh per complete home-hour
+test,all,weekend,168,lag_difference,q25,-0.008867910467273324,1224,51,kWh per complete home-hour
+test,all,weekend,168,lag_difference,q75,0.017269130885738983,1224,51,kWh per complete home-hour
+test,DJF,all,24,level_pair,pearson,0.9631228305529312,2136,89,dimensionless
+test,DJF,all,24,lag_difference,median,0.0009232700819861162,2136,89,kWh per complete home-hour
+test,DJF,all,24,lag_difference,q25,-0.012745041889045239,2136,89,kWh per complete home-hour
+test,DJF,all,24,lag_difference,q75,0.013668711415083135,2136,89,kWh per complete home-hour
+test,DJF,all,168,level_pair,pearson,0.9725572819921066,2136,89,dimensionless
+test,DJF,all,168,lag_difference,median,-0.0018825406823065605,2136,89,kWh per complete home-hour
+test,DJF,all,168,lag_difference,q25,-0.016181446432223398,2136,89,kWh per complete home-hour
+test,DJF,all,168,lag_difference,q75,0.011408568421389313,2136,89,kWh per complete home-hour
+test,DJF,weekday,24,level_pair,pearson,0.9648584427727779,1536,64,dimensionless
+test,DJF,weekday,24,lag_difference,median,-0.0011918811178368571,1536,64,kWh per complete home-hour
+test,DJF,weekday,24,lag_difference,q25,-0.014774239949488552,1536,64,kWh per complete home-hour
+test,DJF,weekday,24,lag_difference,q75,0.008616901728930572,1536,64,kWh per complete home-hour
+test,DJF,weekday,168,level_pair,pearson,0.9677943366216974,1536,64,dimensionless
+test,DJF,weekday,168,lag_difference,median,-0.00191670125369231,1536,64,kWh per complete home-hour
+test,DJF,weekday,168,lag_difference,q25,-0.01682251256418929,1536,64,kWh per complete home-hour
+test,DJF,weekday,168,lag_difference,q75,0.012846029050925953,1536,64,kWh per complete home-hour
+test,DJF,weekend,24,level_pair,pearson,0.9707013610400674,600,25,dimensionless
+test,DJF,weekend,24,lag_difference,median,0.010049652504104029,600,25,kWh per complete home-hour
+test,DJF,weekend,24,lag_difference,q25,-0.005329415450780528,600,25,kWh per complete home-hour
+test,DJF,weekend,24,lag_difference,q75,0.03827151832879627,600,25,kWh per complete home-hour
+test,DJF,weekend,168,level_pair,pearson,0.9830173842517163,600,25,dimensionless
+test,DJF,weekend,168,lag_difference,median,-0.0017476491997747146,600,25,kWh per complete home-hour
+test,DJF,weekend,168,lag_difference,q25,-0.013431583350834372,600,25,kWh per complete home-hour
+test,DJF,weekend,168,lag_difference,q75,0.009090701501071094,600,25,kWh per complete home-hour
+test,SON,all,24,level_pair,pearson,0.96688274049377,2184,91,dimensionless
+test,SON,all,24,lag_difference,median,0.0011503535167022433,2184,91,kWh per complete home-hour
+test,SON,all,24,lag_difference,q25,-0.011090220826892622,2184,91,kWh per complete home-hour
+test,SON,all,24,lag_difference,q75,0.013833979645007558,2184,91,kWh per complete home-hour
+test,SON,all,168,level_pair,pearson,0.9753253870365268,2184,91,dimensionless
+test,SON,all,168,lag_difference,median,0.0087079481220768,2184,91,kWh per complete home-hour
+test,SON,all,168,lag_difference,q25,-0.0059465823967726344,2184,91,kWh per complete home-hour
+test,SON,all,168,lag_difference,q75,0.027049765529000763,2184,91,kWh per complete home-hour
+test,SON,weekday,24,level_pair,pearson,0.9739838437351828,1560,65,dimensionless
+test,SON,weekday,24,lag_difference,median,-0.0007625459772716281,1560,65,kWh per complete home-hour
+test,SON,weekday,24,lag_difference,q25,-0.013954898079918274,1560,65,kWh per complete home-hour
+test,SON,weekday,24,lag_difference,q75,0.007695578403694531,1560,65,kWh per complete home-hour
+test,SON,weekday,168,level_pair,pearson,0.9757368146095642,1560,65,dimensionless
+test,SON,weekday,168,lag_difference,median,0.008892519597358511,1560,65,kWh per complete home-hour
+test,SON,weekday,168,lag_difference,q25,-0.00690034802574109,1560,65,kWh per complete home-hour
+test,SON,weekday,168,lag_difference,q75,0.027181384729571725,1560,65,kWh per complete home-hour
+test,SON,weekend,24,level_pair,pearson,0.9664550216272616,624,26,dimensionless
+test,SON,weekend,24,lag_difference,median,0.01243484016811397,624,26,kWh per complete home-hour
+test,SON,weekend,24,lag_difference,q25,-0.002644954954199079,624,26,kWh per complete home-hour
+test,SON,weekend,24,lag_difference,q75,0.044660953573337034,624,26,kWh per complete home-hour
+test,SON,weekend,168,level_pair,pearson,0.9741066745587564,624,26,dimensionless
+test,SON,weekend,168,lag_difference,median,0.007435633075140613,624,26,kWh per complete home-hour
+test,SON,weekend,168,lag_difference,q25,-0.0050161900947525775,624,26,kWh per complete home-hour
+test,SON,weekend,168,lag_difference,q75,0.026142314655492077,624,26,kWh per complete home-hour
