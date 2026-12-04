@@ -6,9 +6,11 @@ import {
   ApiEnvelope,
   ApiErrorBody,
   BenchmarkMethodId,
+  HistoryPoint,
   LoadedStore,
   MethodId,
   Phase,
+  PostRevealContext,
   PredRow,
   Role,
   ScoreRow,
@@ -27,6 +29,7 @@ import {
   isRecordedTimestamp,
   parseBooleanParam,
   parseHorizonParam,
+  parseRecordedTimestampUtcMs,
   PHASES,
   ROLES,
   SCO_METRICS,
@@ -60,6 +63,90 @@ function sendError(res: Response, status: number, code: string, message: string,
 }
 
 const ROLE_PRIORITY: ReadonlyArray<Role> = ["finalist", "default", "reference", "candidate", "benchmark"];
+
+const ACTUAL_AGREEMENT_ATOL = 1e-10;
+
+function extractOriginScopedHistory(store: LoadedStore, origin: string): HistoryPoint[] {
+  const preData = store.dataset.reveal_states?.pre_reveal?.data;
+  if (!preData || !Array.isArray(preData.history)) {
+    return [];
+  }
+  if (preData.origin !== undefined && preData.origin !== origin) {
+    return [];
+  }
+  const originMs = parseRecordedTimestampUtcMs(origin);
+  if (originMs === null) {
+    return [];
+  }
+
+  const sanitized: HistoryPoint[] = [];
+  for (const rawItem of preData.history) {
+    if (typeof rawItem !== "object" || rawItem === null || Array.isArray(rawItem)) {
+      continue;
+    }
+    const item = rawItem as unknown as Record<string, unknown>;
+    const ts = item.target_ts;
+    const tsMs = parseRecordedTimestampUtcMs(ts);
+    if (tsMs === null || tsMs >= originMs) {
+      // Strictly exclude any history point at or after the forecast origin.
+      continue;
+    }
+    const y = item.y;
+    if (y !== null && (typeof y !== "number" || !Number.isFinite(y))) {
+      continue;
+    }
+    sanitized.push({
+      target_ts: ts as string,
+      y: y === null ? null : y
+    });
+  }
+  return sanitized;
+}
+
+function extractOriginScopedPostRevealContext(
+  store: LoadedStore,
+  origin: string,
+  targetTimestamps: ReadonlySet<string>
+): PostRevealContext | null {
+  const postData = store.dataset.reveal_states?.post_reveal?.data;
+  if (!postData || !postData.post_reveal_context) {
+    return null;
+  }
+  if (postData.origin !== undefined && postData.origin !== origin) {
+    return null;
+  }
+  const ctx = postData.post_reveal_context;
+  if (typeof ctx !== "object" || ctx === null || Array.isArray(ctx)) {
+    return null;
+  }
+  if (!isRecordedTimestamp(ctx.target_ts) || !targetTimestamps.has(ctx.target_ts)) {
+    // Never substitute post-reveal context from another forecast day.
+    return null;
+  }
+  return ctx;
+}
+
+function areSeriesAligned(modelRows: ReadonlyArray<PredRow>, benchRows: ReadonlyArray<PredRow>): boolean {
+  if (modelRows.length !== 24 || benchRows.length !== 24) {
+    return false;
+  }
+  for (let i = 0; i < 24; i++) {
+    const m = modelRows[i];
+    const b = benchRows[i];
+    if (
+      m.h !== i + 1 ||
+      b.h !== i + 1 ||
+      b.phase !== m.phase ||
+      b.fold_id !== m.fold_id ||
+      b.origin !== m.origin ||
+      b.target_ts !== m.target_ts ||
+      Math.abs(b.y_true - m.y_true) > ACTUAL_AGREEMENT_ATOL
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
 
 function selectCanonicalPredictionSeries(
   rows: ReadonlyArray<PredRow>,
@@ -421,16 +508,23 @@ export function createApp(loadResult: LoadStoreResult): express.Express {
       sendError(
         res,
         503,
-        "INCOMPLETE_FORECAST_VECTOR",
+        "RELEASE_UNAVAILABLE",
         `Forecast for origin='${origin}' and method_id='${methodId}' does not have complete horizons 1..24.`
       );
       return;
     }
 
+    const first = modelRows[0];
     const benchByH = new Map<number, number>();
     if (benchmarkId && benchmarkId !== "none") {
-      const benchRows = selectCanonicalPredictionSeries(store.dataset.predictions, origin, benchmarkId);
-      if (benchRows.length !== 24) {
+      const benchRows = selectCanonicalPredictionSeries(
+        store.dataset.predictions,
+        origin,
+        benchmarkId,
+        first.phase,
+        first.fold_id
+      );
+      if (benchRows.length === 0) {
         sendError(
           res,
           404,
@@ -440,13 +534,21 @@ export function createApp(loadResult: LoadStoreResult): express.Express {
         );
         return;
       }
+      if (!areSeriesAligned(modelRows, benchRows)) {
+        sendError(
+          res,
+          503,
+          "RELEASE_UNAVAILABLE",
+          `Benchmark '${benchmarkId}' is misaligned with model '${methodId}' for origin='${origin}'.`
+        );
+        return;
+      }
       for (const b of benchRows) {
         benchByH.set(b.h, b.y_pred);
       }
     }
 
-    const first = modelRows[0];
-    const history = store.dataset.reveal_states?.pre_reveal?.data?.history ?? [];
+    const history = extractOriginScopedHistory(store, origin);
 
     const appliedFilters: Record<string, unknown> = {
       origin,
@@ -488,7 +590,9 @@ export function createApp(loadResult: LoadStoreResult): express.Express {
     // Post-reveal payload: forecast points unchanged, plus y_true, signed error, daily MAE, and context.
     let absErrorSum = 0;
     let benchAbsErrorSum = 0;
+    const targetTimestamps = new Set<string>();
     const points = modelRows.map((row) => {
+      targetTimestamps.add(row.target_ts);
       const signedError = row.y_pred - row.y_true;
       absErrorSum += Math.abs(signedError);
       const pt: Record<string, unknown> = {
@@ -506,7 +610,7 @@ export function createApp(loadResult: LoadStoreResult): express.Express {
       return pt;
     });
 
-    const postRevealContext = store.dataset.reveal_states?.post_reveal?.data?.post_reveal_context ?? null;
+    const postRevealContext = extractOriginScopedPostRevealContext(store, origin, targetTimestamps);
 
     sendEnvelope(res, store, appliedFilters, {
       origin: first.origin,

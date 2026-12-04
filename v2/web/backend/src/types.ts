@@ -129,8 +129,8 @@ export interface ProductFixture {
   scores: ScoreRow[];
   cases: CaseRow[];
   reveal_states?: {
-    pre_reveal?: { data?: { history?: HistoryPoint[] } };
-    post_reveal?: { data?: { history?: HistoryPoint[]; post_reveal_context?: PostRevealContext } };
+    pre_reveal?: { data?: { origin?: string; history?: HistoryPoint[] } };
+    post_reveal?: { data?: { origin?: string; history?: HistoryPoint[]; post_reveal_context?: PostRevealContext } };
   };
   missing_case?: Record<string, unknown>;
 }

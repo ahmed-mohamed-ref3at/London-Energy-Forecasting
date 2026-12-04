@@ -87,21 +87,43 @@ export class ValidationError extends Error {
   }
 }
 
-export function isRecordedTimestamp(value: unknown): value is string {
+export function parseRecordedTimestampUtcMs(value: unknown): number | null {
   if (typeof value !== "string" || !RECORDED_TS_REGEX.test(value)) {
-    return false;
+    return null;
   }
   const [datePart, timePart] = value.split("T");
   const [year, month, day] = datePart.split("-").map(Number);
   const [hour, minute, second] = timePart.split(":").map(Number);
-  const check = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
-  return (
+  const utcMs = Date.UTC(year, month - 1, day, hour, minute, second);
+  const check = new Date(utcMs);
+  const valid =
     check.getUTCFullYear() === year &&
     check.getUTCMonth() === month - 1 &&
     check.getUTCDate() === day &&
     check.getUTCHours() === hour &&
     check.getUTCMinutes() === minute &&
-    check.getUTCSeconds() === second
+    check.getUTCSeconds() === second;
+  return valid ? utcMs : null;
+}
+
+export function isRecordedTimestamp(value: unknown): value is string {
+  return parseRecordedTimestampUtcMs(value) !== null;
+}
+
+export function isMidnightRecordedTimestamp(value: unknown): value is string {
+  return isRecordedTimestamp(value) && value.endsWith("T00:00:00");
+}
+
+export function addHoursToRecordedTimestamp(origin: string, hours: number): string | null {
+  const originMs = parseRecordedTimestampUtcMs(origin);
+  if (originMs === null) {
+    return null;
+  }
+  const target = new Date(originMs + hours * 3_600_000);
+  const pad = (n: number): string => String(n).padStart(2, "0");
+  return (
+    `${target.getUTCFullYear()}-${pad(target.getUTCMonth() + 1)}-${pad(target.getUTCDate())}` +
+    `T${pad(target.getUTCHours())}:${pad(target.getUTCMinutes())}:${pad(target.getUTCSeconds())}`
   );
 }
 
