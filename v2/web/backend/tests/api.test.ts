@@ -6,7 +6,7 @@ import path from "node:path";
 import { after, before, describe, it } from "node:test";
 import { createApp } from "../src/app.js";
 import { SCO_COLUMNS } from "../src/csv.js";
-import { loadStore } from "../src/loader.js";
+import { loadStore, validateDatasetIntegrity } from "../src/loader.js";
 import { isRecordedTimestamp } from "../src/validators.js";
 
 const FIXTURE_PATH = path.resolve(process.cwd(), "../fixtures/product.json");
@@ -33,7 +33,8 @@ async function startTestServer(app: ReturnType<typeof createApp>): Promise<{
 
 async function withMutatedFixtureServer(
   mutate: (fixture: any) => void,
-  run: (ctx: { baseUrl: string; loadResult: ReturnType<typeof loadStore> }) => Promise<void>
+  run: (ctx: { baseUrl: string; loadResult: ReturnType<typeof loadStore> }) => Promise<void>,
+  protocolPath: string = PROTOCOL_PATH
 ): Promise<void> {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "hindcast-fixture-test-"));
   const tmpFile = path.join(tmpDir, "product.json");
@@ -46,7 +47,7 @@ async function withMutatedFixtureServer(
     const loadResult = loadStore({
       mode: "fixture",
       dataPath: tmpFile,
-      protocolPath: PROTOCOL_PATH
+      protocolPath
     });
     const started = await startTestServer(createApp(loadResult));
     server = started.server;
@@ -547,4 +548,152 @@ describe("Release Mode Guard & 503 Unavailable Release", () => {
       });
     }
   });
+});
+
+describe("Published explanations and scientific fields", () => {
+  const expected = { arima: 1e-6, sarimax: 1e-6, ridge: 1e-6, xgboost: 1e-5 };
+  for (const [family, tolerance] of Object.entries(expected)) {
+    it(`reconciles ${family} at its own absolute tolerance`, () => {
+      const fixture = readFreshFixtureCopy();
+      const first = fixture.local_xai.find((row: any) => row.method_id === family);
+      const original = first.contribution;
+      first.contribution = original + tolerance * 0.9;
+      assert.equal(validateDatasetIntegrity(fixture, "fixture"), null);
+      first.contribution = original + tolerance * 1.1;
+      assert.match(validateDatasetIntegrity(fixture, "fixture") ?? "", /reconcile/);
+    });
+  }
+
+  const invalid: [string, (fixture: any) => void][] = [
+    ["changed contribution", f => { f.local_xai[0].contribution += 1; }],
+    ["inconsistent base", f => { f.local_xai.find((r: any) => r.method_id === "ridge").base += 1; }],
+    ["inconsistent point", f => { f.local_xai.find((r: any) => r.method_id === "ridge").point += 1; }],
+    ["inconsistent explanation method", f => { f.local_xai.find((r: any) => r.method_id === "ridge").explanation_method = "other"; }],
+    ["internally consistent explanation of a different forecast", f => {
+      for (const row of f.local_xai.filter((r: any) => r.method_id === "ridge")) {
+        row.base += 1;
+        row.point += 1;
+      }
+    }],
+    ["orphan with delimiter-bearing identifiers", f => {
+      const x = f.local_xai[0];
+      for (const r of [...f.predictions, ...f.local_xai].filter(r => r.method_id === x.method_id)) {
+        r.fit_id = "part|" + r.fit_id;
+      }
+      x.config_id += "|part";
+      x.fit_id = x.fit_id.slice(5);
+    }],
+    ["string score", f => { f.scores[0].value = "0"; }],
+    ["fractional support", f => { f.scores[0].n_days = 1.5; }],
+    ["negative support", f => { f.scores[0].n_hours = -1; }],
+    ["string interval", f => { f.scores[0].interval_low = "0"; }],
+    ["string global XAI", f => { f.global_xai[0].value = "0"; }],
+    ["string forecast count", f => { f.global_xai[0].n_forecasts = "24"; }],
+    ["object unit", f => { f.meta.unit = { label: "example" }; }],
+    ["string analytical value", f => { f.analytics.find((r: any) => r.view === "profile").value = "0"; }]
+  ];
+  for (const [name, mutate] of invalid) {
+    it(`fails readiness and serving on ${name}`, async () => {
+      await withMutatedFixtureServer(mutate, ({ baseUrl }) => assertUnavailable503(baseUrl));
+    });
+  }
+  const contextFields = {
+    homes_complete: "500", homes_reporting: 499, wx_temp_c: "0", wx_apparent_c: false,
+    wx_rh_pct: 101, wx_wind_ms: -1, wx_precip_mm: -0.1, clock_status: "localish", target_ts: "2013-02-30"
+  };
+  for (const [field, invalidValue] of Object.entries(contextFields)) {
+    it(`rejects invalid post-reveal ${field}`, async () => {
+      await withMutatedFixtureServer(f => {
+        f.reveal_states.post_reveal.data.post_reveal_context[field] = invalidValue;
+      }, ({ baseUrl }) => assertUnavailable503(baseUrl));
+    });
+  }
+
+  it("serves valid zeros, undefined metrics, nullable weather and partial XAI", async () => {
+    await withMutatedFixtureServer(f => {
+      f.predictions = f.predictions.filter((r: any) => r.method_id === "ridge");
+      f.local_xai = f.local_xai.filter((r: any) => r.method_id === "ridge");
+      Object.assign(f.scores[0], { metric: "r2", value: null, n_days: 0, n_hours: 0 });
+      Object.assign(f.reveal_states.post_reveal.data.post_reveal_context, {
+        homes_complete: 0, homes_reporting: 0, wx_precip_mm: null, wx_wind_ms: 0, wx_match_status: "partial"
+      });
+    }, async ({ baseUrl, loadResult }) => {
+      assert.ok(loadResult.store, loadResult.error);
+      const query = "method_id=ridge&origin=2013-09-01T00:00:00";
+      const get = async (route: string) => {
+        const response = await fetch(baseUrl + "/api/" + route);
+        assert.equal(response.status, 200);
+        return (await response.json() as any).data;
+      };
+      const forecast = await get("forecast?" + query + "&reveal=true");
+      assert.equal(forecast.points.length, 24);
+      assert.equal(forecast.post_reveal_context.homes_complete, 0);
+      assert.equal(forecast.post_reveal_context.wx_wind_ms, 0);
+      assert.equal(forecast.post_reveal_context.wx_precip_mm, null);
+      assert.equal((await get("comparison?metric=r2")).rows[0].value, null);
+      assert.equal((await get("xai?scope=local&h=20&" + query)).status, "ok");
+      assert.equal((await get("xai?scope=local&h=24&" + query)).status, "unavailable");
+    });
+  });
+
+  for (const present of [true, false]) {
+    it(`advertises the four thresholds with protocol ${present ? "present" : "absent"}`, async () => {
+      await withMutatedFixtureServer(() => {}, async ({ baseUrl }) => {
+        const response = await fetch(baseUrl + "/api/methods");
+        assert.equal(response.status, 200);
+        assert.deepEqual((await response.json() as any).data.xai_tolerances, expected);
+      }, present ? PROTOCOL_PATH : "");
+    });
+  }
+
+  it("refuses unreadable scientific thresholds in a supplied protocol", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hindcast-protocol-"));
+    const file = path.join(dir, "protocol.json");
+    try {
+      for (const raw of ["{", "{}", JSON.stringify({ tolerance: { xai_absolute: { ...expected, ridge: 1 } } }),
+        JSON.stringify({ tolerance: { xai_absolute: { ...expected, arima: "0.000001" } } })]) {
+        fs.writeFileSync(file, raw);
+        await withMutatedFixtureServer(() => {}, ({ baseUrl }) => assertUnavailable503(baseUrl), file);
+      }
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("Selected origin history", () => {
+  const first = "2013-09-01T00:00:00";
+  const second = "2013-09-02T00:00:00";
+  const lower = "2013-08-25T00:00:00";
+  const last = "2013-08-31T23:00:00";
+  for (const bound of [true, false]) {
+    it(`selects chronological unique seven-day history with origin binding ${bound}`, async () => {
+      await withMutatedFixtureServer(f => {
+        const data = f.reveal_states.pre_reveal.data;
+        if (!bound) delete data.origin;
+        f.predictions.push(...f.predictions.map((row: any) => ({
+          ...row, origin: second, target_ts: row.target_ts.replace("09-01", "09-02")
+        })));
+        const conflict = "2013-08-30T05:00:00";
+        data.history = [
+          { target_ts: last, y: null, homes_complete: 75 }, { target_ts: lower, y: 0 },
+          { target_ts: "2013-08-24T23:00:00", y: 5 }, { target_ts: conflict, y: 2 },
+          { target_ts: first, y: 8 }, { target_ts: last, y: null },
+          { target_ts: conflict, y: 0 }, { target_ts: conflict, y: 2 },
+          { target_ts: "2013-09-01T01:00:00", y: 8 }
+        ];
+      }, async ({ baseUrl }) => {
+        for (const origin of [first, second]) {
+          for (const reveal of [false, true]) {
+            const res = await fetch(`${baseUrl}/api/forecast?method_id=ridge&origin=${origin}&reveal=${reveal}`);
+            assert.equal(res.status, 200);
+            const { data } = await res.json() as any;
+            const expected = bound && origin === first ? [{ target_ts: lower, y: 0 }, { target_ts: last, y: null }] : [];
+            assert.deepEqual(data.history, expected);
+            assert.equal("post_reveal_context" in data, reveal && origin === first);
+          }
+        }
+      });
+    });
+  }
 });

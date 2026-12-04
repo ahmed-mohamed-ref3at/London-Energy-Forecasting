@@ -1,7 +1,7 @@
 import express, { NextFunction, Request, Response } from "express";
 import cors from "cors";
 import { serializeScoresToCsv } from "./csv.js";
-import { LoadStoreResult } from "./loader.js";
+import { LoadStoreResult, XAI_ABSOLUTE_TOLERANCES } from "./loader.js";
 import {
   ApiEnvelope,
   ApiErrorBody,
@@ -74,33 +74,29 @@ function extractOriginScopedHistory(store: LoadedStore, origin: string): History
   if (preData.origin !== undefined && preData.origin !== origin) {
     return [];
   }
+  if (preData.origin === undefined && store.dataset.predictions.some(row => row.origin !== origin)) {
+    return [];
+  }
   const originMs = parseRecordedTimestampUtcMs(origin);
   if (originMs === null) {
     return [];
   }
 
-  const sanitized: HistoryPoint[] = [];
-  for (const rawItem of preData.history) {
-    if (typeof rawItem !== "object" || rawItem === null || Array.isArray(rawItem)) {
-      continue;
+  const startMs = originMs - 168 * 3_600_000;
+  const observations = new Map<string, HistoryPoint>();
+  const conflicts = new Set<string>();
+  for (const { target_ts, y } of preData.history) {
+    const time = parseRecordedTimestampUtcMs(target_ts);
+    if (time === null || time < startMs || time >= originMs || conflicts.has(target_ts)) continue;
+    const previous = observations.get(target_ts);
+    if (previous && previous.y !== y) {
+      observations.delete(target_ts);
+      conflicts.add(target_ts);
+    } else {
+      observations.set(target_ts, { target_ts, y });
     }
-    const item = rawItem as unknown as Record<string, unknown>;
-    const ts = item.target_ts;
-    const tsMs = parseRecordedTimestampUtcMs(ts);
-    if (tsMs === null || tsMs >= originMs) {
-      // Strictly exclude any history point at or after the forecast origin.
-      continue;
-    }
-    const y = item.y;
-    if (y !== null && (typeof y !== "number" || !Number.isFinite(y))) {
-      continue;
-    }
-    sanitized.push({
-      target_ts: ts as string,
-      y: y === null ? null : y
-    });
   }
-  return sanitized;
+  return [...observations.values()].sort((a, b) => a.target_ts.localeCompare(b.target_ts));
 }
 
 function extractOriginScopedPostRevealContext(
@@ -169,7 +165,7 @@ function selectCanonicalPredictionSeries(
   // Group by (phase, fold_id, config_id, fit_id, role) so phase/config/fit resolve to one series.
   const groups = new Map<string, PredRow[]>();
   for (const row of matching) {
-    const key = `${row.phase}|${row.fold_id}|${row.config_id}|${row.fit_id}|${row.role}`;
+    const key = JSON.stringify([row.phase, row.fold_id, row.config_id, row.fit_id, row.role]);
     const list = groups.get(key) ?? [];
     list.push(row);
     groups.set(key, list);
@@ -335,12 +331,7 @@ export function createApp(loadResult: LoadStoreResult): express.Express {
             test_window: protocol.test_window
           }
         : null,
-      xai_tolerances: protocol?.tolerance ?? {
-        arima: 1e-6,
-        sarimax: 1e-6,
-        ridge: 1e-6,
-        xgboost: 1e-5
-      },
+      xai_tolerances: protocol?.tolerance?.xai_absolute ?? XAI_ABSOLUTE_TOLERANCES,
       sources: meta.sources ?? []
     });
   });

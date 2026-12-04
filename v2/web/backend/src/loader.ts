@@ -9,7 +9,8 @@ import {
   isRecordedTimestamp,
   PHASES,
   ROLES,
-  TRAINED_METHODS
+  TRAINED_METHODS,
+  WEATHER_FIELDS
 } from "./validators.js";
 
 export interface LoadStoreOptions {
@@ -24,6 +25,12 @@ export interface LoadStoreResult {
 }
 
 const ACTUAL_AGREEMENT_ATOL = 1e-10;
+export const XAI_ABSOLUTE_TOLERANCES = Object.freeze({
+  arima: 1e-6,
+  sarimax: 1e-6,
+  ridge: 1e-6,
+  xgboost: 1e-5
+});
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -47,7 +54,7 @@ function buildPredictionKey(row: {
   target_ts: string;
   h: number;
 }): string {
-  return [
+  return JSON.stringify([
     row.method_id,
     row.config_id,
     row.fit_id,
@@ -56,7 +63,74 @@ function buildPredictionKey(row: {
     row.origin,
     row.target_ts,
     row.h
-  ].join("|");
+  ]);
+}
+
+function isCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function isNullableNumber(value: unknown): boolean {
+  return value === null || isFiniteNumber(value);
+}
+
+// These measured fields have the same definitions in enriched analytics and replay.
+function validateObservedFields(row: Record<string, unknown>): string | null {
+  const { homes_complete: complete, homes_reporting: reporting } = row;
+  for (const key of ["homes_complete", "homes_reporting"]) {
+    if (row[key] != null && !isCount(row[key])) return `${key} must be a nonnegative integer or null.`;
+  }
+  if (isCount(complete) && isCount(reporting) && complete > reporting) {
+    return "homes_complete exceeds homes_reporting.";
+  }
+  for (const key of ["avg_kwh_per_complete_home", "energy_kwh_complete_homes"]) {
+    const value = row[key];
+    if (value != null && (!isFiniteNumber(value) || value < 0)) return `Invalid ${key}.`;
+  }
+  for (const field of WEATHER_FIELDS) {
+    const value = row[field];
+    if (value == null) continue;
+    if (!isFiniteNumber(value)) return `${field} must be finite or null.`;
+    if (field === "wx_rh_pct" && (value < 0 || value > 100)) return "Humidity must be in [0,100].";
+    if ((field === "wx_wind_ms" || field === "wx_precip_mm") && value < 0) return `${field} must be nonnegative.`;
+  }
+  if (row.clock_status !== undefined && !["verified_utc", "verified_local", "assumed_gmt", "ambiguous"].some(s => s === row.clock_status)) {
+    return "Invalid clock_status.";
+  }
+  if (row.wx_match_status !== undefined && !["full", "partial", "missing", "ambiguous"].some(s => s === row.wx_match_status)) {
+    return "Invalid wx_match_status.";
+  }
+  return null;
+}
+
+function validateScientificRow(section: string, row: Record<string, unknown>): string | null {
+  if (row.unit !== undefined && !isNonEmptyString(row.unit)) return "Invalid unit.";
+  switch (section) {
+    case "scores":
+      if (!isNullableNumber(row.value) || !isCount(row.n_days) || !isCount(row.n_hours) || !isNonEmptyString(row.unit)) {
+        return "Invalid score value, support or unit.";
+      }
+      for (const bound of ["interval_low", "interval_high"]) {
+        if (row[bound] !== undefined && !isNullableNumber(row[bound])) return `Invalid ${bound}.`;
+      }
+      break;
+    case "global_xai":
+      if (!isFiniteNumber(row.value) || !isCount(row.n_forecasts) || !isNonEmptyString(row.unit)) {
+        return "Invalid global XAI value, support or unit.";
+      }
+      break;
+    case "cases":
+      if (!isCount(row.n_hours) || !isFiniteNumber(row.day_mae) || row.day_mae < 0 ||
+          !isFiniteNumber(row.ref_mae) || row.ref_mae < 0) return "Invalid case error or support.";
+      break;
+    case "analytics":
+      if (row.value !== undefined && !isNullableNumber(row.value)) return "Invalid analytical value.";
+      for (const key of ["n_days", "n_hours", "n_missing"]) {
+        if (row[key] !== undefined && !isCount(row[key])) return `Invalid ${key}.`;
+      }
+      return validateObservedFields(row);
+  }
+  return null;
 }
 
 function validateRevealStates(revealStates: unknown): string | null {
@@ -93,8 +167,8 @@ function validateRevealStates(revealStates: unknown): string | null {
         if (!isRecordedTimestamp(item.target_ts)) {
           return `Dataset reveal_states.${branchName}.data.history[${i}].target_ts must be a valid recorded timestamp.`;
         }
-        if (item.y !== null && !isFiniteNumber(item.y)) {
-          return `Dataset reveal_states.${branchName}.data.history[${i}].y must be a finite number or null.`;
+        if (item.y !== null && (!isFiniteNumber(item.y) || item.y < 0)) {
+          return `Dataset reveal_states.${branchName}.data.history[${i}].y must be a nonnegative finite number or null.`;
         }
       }
     }
@@ -103,6 +177,8 @@ function validateRevealStates(revealStates: unknown): string | null {
       if (!isPlainObject(ctx)) {
         return "Dataset reveal_states.post_reveal.data.post_reveal_context must be an object.";
       }
+      const fieldError = validateObservedFields(ctx);
+      if (fieldError) return `post_reveal_context: ${fieldError}`;
       if (!isRecordedTimestamp(ctx.target_ts)) {
         return "Dataset reveal_states.post_reveal.data.post_reveal_context.target_ts must be a valid recorded timestamp.";
       }
@@ -133,15 +209,21 @@ export function validateDatasetIntegrity(dataset: unknown, mode: DataMode): stri
   if (!isPlainObject(dataset.meta)) {
     return "Dataset meta section must be a non-null object.";
   }
+  if (dataset.meta.unit !== undefined && !isNonEmptyString(dataset.meta.unit)) {
+    return "Dataset meta.unit must be a non-empty string when present.";
+  }
   for (const section of ["analytics", "predictions", "local_xai", "global_xai", "scores", "cases"] as const) {
     const value = dataset[section];
     if (!Array.isArray(value)) {
       return `Dataset ${section} section is required and must be an array.`;
     }
     for (let i = 0; i < value.length; i++) {
-      if (!isPlainObject(value[i])) {
+      const row = value[i];
+      if (!isPlainObject(row)) {
         return `Dataset ${section}[${i}] must be a non-null object.`;
       }
+      const fieldError = validateScientificRow(section, row);
+      if (fieldError) return `${section}[${i}]: ${fieldError}`;
     }
   }
 
@@ -222,7 +304,7 @@ export function validateDatasetIntegrity(dataset: unknown, mode: DataMode): stri
     }
     predByKey.set(fullKey, row);
 
-    const seriesKey = `${row.method_id}|${row.config_id}|${row.fit_id}|${row.phase}|${row.fold_id}|${row.origin}`;
+    const seriesKey = JSON.stringify([row.method_id, row.config_id, row.fit_id, row.phase, row.fold_id, row.origin]);
     const list = seriesMap.get(seriesKey) ?? [];
     list.push(row);
     seriesMap.set(seriesKey, list);
@@ -273,7 +355,9 @@ export function validateDatasetIntegrity(dataset: unknown, mode: DataMode): stri
 
   // Validate every published local XAI component resolves to an existing prediction on the same full key.
   const localXai = dataset.local_xai as Array<Record<string, unknown>>;
-  const localComponentKeys = new Set<string>();
+  const explanations = new Map<string, {
+    base: number; point: number; method: string; contributionSum: number; components: Set<string>;
+  }>();
 
   for (let i = 0; i < localXai.length; i++) {
     const raw = localXai[i];
@@ -324,11 +408,29 @@ export function validateDatasetIntegrity(dataset: unknown, mode: DataMode): stri
       return `local_xai[${i}] component '${component}' does not resolve to any published prediction key (${fullKey}).`;
     }
 
-    const compKey = `${fullKey}|${component}`;
-    if (localComponentKeys.has(compKey)) {
-      return `Duplicate local_xai component key detected: ${compKey}.`;
+    if (!isNonEmptyString(raw.explanation_method)) return `local_xai[${i}] requires an explanation method.`;
+    let group = explanations.get(fullKey);
+    if (!group) {
+      group = { base: raw.base, point: raw.point, method: raw.explanation_method, contributionSum: 0, components: new Set() };
+      explanations.set(fullKey, group);
     }
-    localComponentKeys.add(compKey);
+    if (group.components.has(component)) return `Duplicate local_xai component '${component}' at ${fullKey}.`;
+    if (raw.base !== group.base || raw.point !== group.point || raw.explanation_method !== group.method) {
+      return `Inconsistent local_xai base, point or explanation method at ${fullKey}.`;
+    }
+    group.components.add(component);
+    group.contributionSum += raw.contribution;
+  }
+
+  for (const [key, group] of explanations) {
+    const prediction = predByKey.get(key)!;
+    // Only trained methods can own a published local explanation.
+    const tolerance = XAI_ABSOLUTE_TOLERANCES[prediction.method_id as keyof typeof XAI_ABSOLUTE_TOLERANCES];
+    const reconstructed = group.base + group.contributionSum;
+    if (!Number.isFinite(reconstructed) || Math.abs(reconstructed - group.point) > tolerance ||
+        Math.abs(group.point - prediction.y_pred) > tolerance || Math.abs(reconstructed - prediction.y_pred) > tolerance) {
+      return `Local explanation does not reconcile with its point and issued forecast at ${key}.`;
+    }
   }
 
   return null;
@@ -376,9 +478,21 @@ export function loadStore(options: LoadStoreOptions): LoadStoreResult {
   let protocol: ProtocolSummary | null = null;
   if (protocolPath && fs.existsSync(protocolPath)) {
     try {
-      protocol = JSON.parse(fs.readFileSync(protocolPath, "utf-8")) as ProtocolSummary;
+      const candidate: unknown = JSON.parse(fs.readFileSync(protocolPath, "utf-8"));
+      if (!isPlainObject(candidate) || !isPlainObject(candidate.tolerance)) {
+        return { store: null, error: "Present protocol is missing its tolerance configuration." };
+      }
+      const map = candidate.tolerance.xai_absolute;
+      if (!isPlainObject(map) || Object.keys(map).length !== Object.keys(XAI_ABSOLUTE_TOLERANCES).length ||
+          !Object.entries(XAI_ABSOLUTE_TOLERANCES).every(([method, value]) => map[method] === value)) {
+        return { store: null, error: "Protocol tolerance.xai_absolute must match the four approved model thresholds." };
+      }
+      if (candidate.unit !== undefined && !isNonEmptyString(candidate.unit)) {
+        return { store: null, error: "Invalid protocol unit." };
+      }
+      protocol = candidate as unknown as ProtocolSummary;
     } catch {
-      protocol = null;
+      return { store: null, error: "Failed to read or parse the supplied protocol file." };
     }
   }
 
