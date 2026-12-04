@@ -1,0 +1,251 @@
+{
+    "version":  "2.0-draft.2",
+    "status":  "draft",
+    "dataset":  "Task 2/eda_hourly_history.parquet",
+    "dataset_git_blob":  "ae8c0f3b9a79365153f217c5aa47f12e159b325f",
+    "target":  "avg_kwh_per_complete_home",
+    "unit":  "kWh per complete home-hour",
+    "target_definition":  "energy_kwh_complete_homes / homes_complete; null when homes_complete is zero",
+    "scope":  "historical_only",
+    "clock":  "timezone-naive recorded meter clock; physical UTC mapping subject to weather review",
+    "forecast_origin":  "00:00:00",
+    "h_min":  1,
+    "h_max":  24,
+    "target_timestamp_rule":  "target_ts = origin + (h - 1) hours",
+    "timestamp_format":  "YYYY-MM-DDTHH:MM:SS",
+    "train_start":  "2012-07-01T00:00:00",
+    "train_end_exclusive":  "2013-07-01T00:00:00",
+    "cv_windows":  [
+                       [
+                           "2013-02-01T00:00:00",
+                           "2013-03-03T00:00:00"
+                       ],
+                       [
+                           "2013-03-03T00:00:00",
+                           "2013-04-02T00:00:00"
+                       ],
+                       [
+                           "2013-04-02T00:00:00",
+                           "2013-05-02T00:00:00"
+                       ],
+                       [
+                           "2013-05-02T00:00:00",
+                           "2013-06-01T00:00:00"
+                       ],
+                       [
+                           "2013-06-01T00:00:00",
+                           "2013-07-01T00:00:00"
+                       ]
+                   ],
+    "validation_window":  [
+                              "2013-07-01T00:00:00",
+                              "2013-09-01T00:00:00"
+                          ],
+    "test_window":  [
+                        "2013-09-01T00:00:00",
+                        "2014-02-28T00:00:00"
+                    ],
+    "date_predicate":  "start \u003c= timestamp \u003c end_exclusive",
+    "expected_scoring_hours":  {
+                                   "cv_per_fold":  720,
+                                   "cv_total":  3600,
+                                   "validation":  1488,
+                                   "test":  4320
+                               },
+    "model_ids":  [
+                      "arima",
+                      "sarimax",
+                      "ridge",
+                      "xgboost"
+                  ],
+    "benchmark_ids":  [
+                          "yesterday",
+                          "weekly",
+                          "four_week"
+                      ],
+    "benchmark_rules":  {
+                            "yesterday":  "y[t-24h]",
+                            "weekly":  "y[t-168h]",
+                            "four_week":  "mean(y[t-168h], y[t-336h], y[t-504h], y[t-672h]); require all four"
+                        },
+    "metrics":  {
+                    "mae":  "mean(abs(y_pred-y_true))",
+                    "rmse":  "sqrt(mean((y_pred-y_true)^2))",
+                    "bias":  "mean(y_pred-y_true)",
+                    "r2":  "1-SSE/SST",
+                    "skill":  "1-MAE_model/MAE_reference",
+                    "undefined_denominator":  "null",
+                    "aggregation":  "Report sample counts, pooled metrics and separate fold summaries"
+                },
+    "selection_rule":  "Select eligible configurations using lowest mean CV fold MAE. Select the best trained family and strongest benchmark separately on validation. Freeze before final scoring.",
+    "tie_handling":  {
+                         "cv":  "Within 1 percent of minimum MAE: fewer feature groups, lower complexity/cost, then lexical config ID",
+                         "validation":  "Within 1 percent of minimum MAE: lower CV MAE, simpler model, then lexical ID",
+                         "benchmark_exact_tie":  [
+                                                     "weekly",
+                                                     "yesterday",
+                                                     "four_week"
+                                                 ]
+                     },
+    "evaluation_rules":  {
+                             "cv":  "Expanding training prefixes; fixed fitted parameters within each scoring fold",
+                             "validation":  "Fit through June using frozen CV choices",
+                             "final":  "Refit selected family configurations on train plus validation after freeze",
+                             "daily_update":  "Reveal the completed day and advance history only after issuing all 24 predictions",
+                             "common_support":  "Identical source-defined eligible keys and actual values across methods",
+                             "missing_predictions":  "Record failure and mark affected fit/phase ineligible; do not silently remove dates",
+                             "warmup":  "Pre-training history may supply lag covariates only",
+                             "preprocessing":  "Fit learned transformations on the corresponding training prefix only",
+                             "test_tuning":  false
+                         },
+    "experiment_roles":  [
+                             "default",
+                             "reference",
+                             "candidate",
+                             "finalist",
+                             "benchmark"
+                         ],
+    "experiment_controls":  [
+                                "Installed default",
+                                "Independently fitted historical reference",
+                                "Selected-block untuned configuration",
+                                "Tuned finalist"
+                            ],
+    "tuning_policy":  "Model-appropriate documented search; common CV, eligibility and selection rules",
+    "role_alias_policy":  "Record shared-fit aliases in selection metadata; do not duplicate prediction rows",
+    "data_eligibility":  {
+                             "continuous_sorted_unique_hours":  true,
+                             "finite_nonnegative_measured_consumption":  true,
+                             "home_count_rule":  "0 \u003c= homes_complete \u003c= homes_reporting",
+                             "target_imputation":  false,
+                             "official_support":  "Require all eligible origins and all 24 horizons",
+                             "failed_fit_policy":  "Record reasons; repair using development evidence only"
+                         },
+    "model_eligibility":  {
+                              "arima":  "Finite estimates, positive innovation variance and resolved optimizer convergence",
+                              "sarimax":  "Finite estimates, positive innovation variance, resolved convergence and admissible exog",
+                              "ridge":  "Finite solved coefficients",
+                              "xgboost":  "Complete recorded boosting rounds",
+                              "all":  "Finite aligned predictions across all five folds"
+                          },
+    "prediction_columns":  [
+                               "method_id",
+                               "config_id",
+                               "fit_id",
+                               "phase",
+                               "fold_id",
+                               "origin",
+                               "target_ts",
+                               "h",
+                               "y_true",
+                               "y_pred",
+                               "role"
+                           ],
+    "forecast_key":  [
+                         "method_id",
+                         "config_id",
+                         "fit_id",
+                         "phase",
+                         "fold_id",
+                         "origin",
+                         "target_ts",
+                         "h"
+                     ],
+    "cross_method_key":  [
+                             "phase",
+                             "fold_id",
+                             "origin",
+                             "target_ts",
+                             "h"
+                         ],
+    "fold_ids":  [
+                     "F1",
+                     "F2",
+                     "F3",
+                     "F4",
+                     "F5"
+                 ],
+    "non_cv_fold_id":  "none",
+    "phases":  [
+                   "cv",
+                   "validation",
+                   "test"
+               ],
+    "weather_rule":  "Predictive weather requires verified historical availability, vintage and receipt evidence. Otherwise use weather for retrospective EDA only.",
+    "weather_eligibility":  {
+                                "observation_window_hours":  24,
+                                "conservative_buffer_hours":  2,
+                                "minimum_observed_bins":  20,
+                                "minimum_development_coverage":  0.9,
+                                "minimum_monthly_development_coverage":  0.8,
+                                "missing_weather_policy":  "With proven provenance but insufficient bins, use null and a fit-only missingness rule plus indicator; reject recipes unable to issue complete forecasts",
+                                "decision_status":  "pending_A3_weather_review",
+                                "clock_basis":  "Elapsed UTC hours",
+                                "window_rule":  "24 hourly bins ending two hours before earliest plausible UTC issue instant",
+                                "fallback":  "Retrospective EDA only when vintage, receipt or coverage evidence is insufficient",
+                                "coverage_scope":  "Development origins only",
+                                "freeze_rule":  "Freeze weather decision before validation and final scoring"
+                            },
+    "tolerance":  {
+                      "target_ratio_absolute":  1E-10,
+                      "actual_agreement_absolute":  1E-10,
+                      "metric_recomputation_absolute":  1E-10,
+                      "xai_absolute":  {
+                                           "arima":  1E-06,
+                                           "sarimax":  1E-06,
+                                           "ridge":  1E-06,
+                                           "xgboost":  1E-05
+                                       },
+                      "reload_absolute":  {
+                                              "arima":  1E-06,
+                                              "sarimax":  1E-06,
+                                              "ridge":  1E-06,
+                                              "xgboost":  1E-05
+                                          }
+                  },
+    "paired_bootstrap":  {
+                             "comparison":  "validation-selected trained model versus weekly benchmark",
+                             "loss_difference":  "daily model MAE minus daily weekly MAE",
+                             "paired_days":  180,
+                             "replicates":  2000,
+                             "seed":  42,
+                             "primary_block_days":  7,
+                             "sensitivity_block_days":  14,
+                             "percentiles":  [
+                                                 2.5,
+                                                 97.5
+                                             ]
+                         },
+    "exposure":  "The final historical test period was previously exposed in V1. It is not a genuinely unseen test set.",
+    "reveal_rule":  "Do not expose forecast-day actuals, realized weather or observed home counts before reveal",
+    "implementation_policy":  "Independent implementations; shared scientific and output contracts",
+    "authority":  "v2/docs/guides/00_Master_Project_Plan.md",
+    "approval_rule":  "Draft for interface design only. A2.lock requires A1, A2.draft, Y1, N1, B1 and J1.",
+    "leakage_rules":  {
+                          "energy_source_interval_end":  "At or before forecast origin",
+                          "training_features":  "Validate as of each original issuance",
+                          "forbidden_inputs":  [
+                                                   "Forecast-day actual consumption",
+                                                   "Forecast-day realized weather",
+                                                   "Forecast-day observed home counts",
+                                                   "Target and phase as predictors"
+                                               ],
+                          "future_perturbation_test":  true,
+                          "backward_fill_across_origins":  false
+                      },
+    "common_fit_support":  {
+                               "fit_predicate":  "train_start \u003c= target_ts \u003c fit_cutoff",
+                               "paired_ablations":  "Identical eligible training support",
+                               "state_space_grid":  "Preserve original hourly grid",
+                               "origin_eligibility":  "Complete measured 24h target vector and calculable benchmark inputs",
+                               "model_failure":  "Never change the common scoring spine",
+                               "state_updates":  "All 24 revealed observations in order using original issue-time exog",
+                               "arima_inputs":  "Target history only"
+                           },
+    "reload_requirements":  {
+                                "independent_reviewer":  true,
+                                "real_final_origins_per_model":  3,
+                                "horizons_per_origin":  24,
+                                "tolerance_reference":  "tolerance.reload_absolute"
+                            }
+}
