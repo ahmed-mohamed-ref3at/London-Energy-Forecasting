@@ -1,0 +1,10 @@
+{
+  "status": "EXPERIMENTAL_NON_PROMOTABLE",
+  "artifact": "../recovery-01/experimental_sarimax_interaction.pkl",
+  "artifact_sha256": "dfa2610af4708d06a3919c49224ed66a6d4ce97c84963b3e908e4bc49c88f31c",
+  "observed_warning": "unclosed file BufferedWriter during the original pickle serialization command",
+  "root_cause": "The original command used an open file handle without a context manager.",
+  "investigation": "The artifact is non-empty, SHA-256 verified, and was successfully loaded in an independent fresh process. The warning therefore does not demonstrate corruption of this existing artifact.",
+  "remediation_for_future_runs": "Use `with open(path, 'wb') as handle: pickle.dump(model, handle)` and retain the subprocess exit code.",
+  "original_subprocess_exit_code": "unavailable; not persisted by the original recovery command"
+}

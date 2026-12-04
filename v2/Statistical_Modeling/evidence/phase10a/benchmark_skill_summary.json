@@ -1,0 +1,26 @@
+{
+  "status": "EXPERIMENTAL_NON_PROMOTABLE",
+  "skills": [
+    {
+      "benchmark": "four_week",
+      "paired_n": 1488,
+      "benchmark_mae": 0.012416052330667742,
+      "model_mae": 0.014805117081107464,
+      "skill": -0.1924174195479762
+    },
+    {
+      "benchmark": "weekly",
+      "paired_n": 1488,
+      "benchmark_mae": 0.010285112784420162,
+      "model_mae": 0.014805117081107464,
+      "skill": -0.43947056210547175
+    },
+    {
+      "benchmark": "yesterday",
+      "paired_n": 1488,
+      "benchmark_mae": 0.013388012989802318,
+      "model_mae": 0.014805117081107464,
+      "skill": -0.10584872395810785
+    }
+  ]
+}
