@@ -1,5 +1,7 @@
 import express, { NextFunction, Request, Response } from "express";
 import cors from "cors";
+import { LoadAnalyticsResult, RealAnalyticsStore } from "./analyticsLoader.js";
+import { queryRealAnalytics } from "./analyticsQuery.js";
 import { serializeScoresToCsv } from "./csv.js";
 import { LoadStoreResult, XAI_ABSOLUTE_TOLERANCES } from "./loader.js";
 import {
@@ -43,7 +45,7 @@ import {
 
 function sendEnvelope<T>(
   res: Response,
-  store: LoadedStore,
+  store: { release: string; synthetic: boolean },
   appliedFilters: Record<string, unknown>,
   data: T,
   status = 200
@@ -257,12 +259,36 @@ function filterComparisonScores(req: Request, store: LoadedStore): ComparisonFil
   return { appliedFilters, rows };
 }
 
-export function createApp(loadResult: LoadStoreResult): express.Express {
+export function createApp(
+  loadResult: LoadStoreResult,
+  analyticsResult?: LoadAnalyticsResult
+): express.Express {
   const app = express();
   app.use(cors());
   app.use(express.json());
 
+  const analyticsMode = analyticsResult !== undefined;
+  const analyticsStore: RealAnalyticsStore | null = analyticsResult?.store ?? null;
+
   const requireStore = (_req: Request, res: Response, next: NextFunction): void => {
+    if (analyticsMode) {
+      if (!analyticsStore) {
+        sendError(
+          res,
+          503,
+          "RELEASE_UNAVAILABLE",
+          analyticsResult?.error ?? "Real analytical artifacts are currently unavailable."
+        );
+        return;
+      }
+      sendError(
+        res,
+        503,
+        "RELEASE_UNAVAILABLE",
+        "Forecast and model comparison artifacts are not available in analytics-only mode (J3)."
+      );
+      return;
+    }
     if (!loadResult.store) {
       sendError(
         res,
@@ -277,6 +303,26 @@ export function createApp(loadResult: LoadStoreResult): express.Express {
 
   // Health / readiness check
   app.get("/api/health", (_req: Request, res: Response) => {
+    if (analyticsMode) {
+      if (!analyticsStore) {
+        sendError(
+          res,
+          503,
+          "RELEASE_UNAVAILABLE",
+          analyticsResult?.error ?? "Real analytical artifacts are currently unavailable."
+        );
+        return;
+      }
+      sendEnvelope(res, analyticsStore, {}, {
+        status: "ready",
+        mode: analyticsStore.mode,
+        release: analyticsStore.release,
+        synthetic: analyticsStore.synthetic,
+        analytics_ready: true,
+        forecast_ready: false
+      });
+      return;
+    }
     if (!loadResult.store) {
       sendError(
         res,
@@ -296,8 +342,33 @@ export function createApp(loadResult: LoadStoreResult): express.Express {
   });
 
   // Metadata
-  app.get("/api/meta", requireStore, (_req: Request, res: Response) => {
-    const store = loadResult.store!;
+  app.get("/api/meta", (_req: Request, res: Response) => {
+    if (analyticsMode) {
+      if (!analyticsStore) {
+        sendError(
+          res,
+          503,
+          "RELEASE_UNAVAILABLE",
+          analyticsResult?.error ?? "Real analytical artifacts are currently unavailable."
+        );
+        return;
+      }
+      sendEnvelope(res, analyticsStore, {}, {
+        ...analyticsStore.meta,
+        protocol_version: analyticsStore.protocol?.version ?? "2.0-draft.2"
+      });
+      return;
+    }
+    if (!loadResult.store) {
+      sendError(
+        res,
+        503,
+        "RELEASE_UNAVAILABLE",
+        loadResult.error ?? "Serving release is currently unavailable."
+      );
+      return;
+    }
+    const store = loadResult.store;
     const availableOrigins = Array.from(
       new Set(store.dataset.predictions.map((p) => p.origin))
     ).sort();
@@ -310,8 +381,30 @@ export function createApp(loadResult: LoadStoreResult): express.Express {
   });
 
   // Methodology & scientific framing
-  app.get("/api/methods", requireStore, (_req: Request, res: Response) => {
-    const store = loadResult.store!;
+  app.get("/api/methods", (_req: Request, res: Response) => {
+    if (analyticsMode) {
+      if (!analyticsStore) {
+        sendError(
+          res,
+          503,
+          "RELEASE_UNAVAILABLE",
+          analyticsResult?.error ?? "Real analytical artifacts are currently unavailable."
+        );
+        return;
+      }
+      sendEnvelope(res, analyticsStore, {}, analyticsStore.methods);
+      return;
+    }
+    if (!loadResult.store) {
+      sendError(
+        res,
+        503,
+        "RELEASE_UNAVAILABLE",
+        loadResult.error ?? "Serving release is currently unavailable."
+      );
+      return;
+    }
+    const store = loadResult.store;
     const meta = store.dataset.meta;
     const protocol = store.protocol;
     sendEnvelope(res, store, {}, {
@@ -337,8 +430,26 @@ export function createApp(loadResult: LoadStoreResult): express.Express {
   });
 
   // Analytics
-  app.get("/api/analytics", requireStore, (req: Request, res: Response) => {
-    const store = loadResult.store!;
+  app.get("/api/analytics", (req: Request, res: Response) => {
+    if (analyticsMode && !analyticsStore) {
+      sendError(
+        res,
+        503,
+        "RELEASE_UNAVAILABLE",
+        analyticsResult?.error ?? "Real analytical artifacts are currently unavailable."
+      );
+      return;
+    }
+    if (!analyticsMode && !loadResult.store) {
+      sendError(
+        res,
+        503,
+        "RELEASE_UNAVAILABLE",
+        loadResult.error ?? "Serving release is currently unavailable."
+      );
+      return;
+    }
+
     const view = assertEnum(getSingleQueryParam(req.query.view, "view"), ANALYTICS_VIEWS, "view", true)!;
     const period = getSingleQueryParam(req.query.period, "period");
     const season = assertEnum(getSingleQueryParam(req.query.season, "season"), SEASONS, "season");
@@ -354,7 +465,11 @@ export function createApp(loadResult: LoadStoreResult): express.Express {
     );
     const countBand = getSingleQueryParam(req.query.count_band, "count_band");
     const lagHoursRaw = getSingleQueryParam(req.query.lag_hours, "lag_hours");
+    const measure = getSingleQueryParam(req.query.measure, "measure");
+    const bin = getSingleQueryParam(req.query.bin, "bin");
     const stat = getSingleQueryParam(req.query.stat, "stat");
+    const dateFrom = getSingleQueryParam(req.query.date_from, "date_from");
+    const dateTo = getSingleQueryParam(req.query.date_to, "date_to");
 
     let lagHours: number | undefined;
     if (lagHoursRaw !== undefined) {
@@ -363,6 +478,48 @@ export function createApp(loadResult: LoadStoreResult): express.Express {
       }
       lagHours = Number(lagHoursRaw);
     }
+
+    const appliedFilters: Record<string, unknown> = { view };
+    if (period !== undefined) appliedFilters.period = period;
+    if (season !== undefined) appliedFilters.season = season;
+    if (dayType !== undefined) appliedFilters.day_type = dayType;
+    if (weekday !== undefined) appliedFilters.weekday = weekday;
+    if (hourBin !== undefined) appliedFilters.hour_bin = hourBin;
+    if (timeBand !== undefined) appliedFilters.time_band = timeBand;
+    if (field !== undefined) appliedFilters.field = field;
+    if (adjustment !== undefined) appliedFilters.adjustment = adjustment;
+    if (countBand !== undefined) appliedFilters.count_band = countBand;
+    if (lagHours !== undefined) appliedFilters.lag_hours = lagHours;
+    if (measure !== undefined) appliedFilters.measure = measure;
+    if (bin !== undefined) appliedFilters.bin = bin;
+    if (stat !== undefined) appliedFilters.stat = stat;
+    if (dateFrom !== undefined) appliedFilters.date_from = dateFrom;
+    if (dateTo !== undefined) appliedFilters.date_to = dateTo;
+
+    if (analyticsMode && analyticsStore) {
+      const result = queryRealAnalytics(analyticsStore, {
+        view,
+        period,
+        season,
+        dayType,
+        weekday,
+        hourBin,
+        timeBand,
+        field,
+        adjustment,
+        countBand,
+        lagHours,
+        measure,
+        bin,
+        stat,
+        dateFrom,
+        dateTo
+      });
+      sendEnvelope(res, analyticsStore, appliedFilters, result);
+      return;
+    }
+
+    const store = loadResult.store!;
 
     // Reject unsupported filter combinations rather than fabricating aggregates.
     if (view === "profile" && season && season !== "all" && weekday && weekday !== "all") {
@@ -414,22 +571,11 @@ export function createApp(loadResult: LoadStoreResult): express.Express {
       if (adjustment !== undefined && row.adjustment !== adjustment) return false;
       if (countBand !== undefined && row.count_band !== countBand) return false;
       if (lagHours !== undefined && row.lag_hours !== lagHours) return false;
+      if (measure !== undefined && row.measure !== measure) return false;
+      if (bin !== undefined && row.bin !== bin) return false;
       if (stat !== undefined && row.stat !== stat) return false;
       return true;
     });
-
-    const appliedFilters: Record<string, unknown> = { view };
-    if (period !== undefined) appliedFilters.period = period;
-    if (season !== undefined) appliedFilters.season = season;
-    if (dayType !== undefined) appliedFilters.day_type = dayType;
-    if (weekday !== undefined) appliedFilters.weekday = weekday;
-    if (hourBin !== undefined) appliedFilters.hour_bin = hourBin;
-    if (timeBand !== undefined) appliedFilters.time_band = timeBand;
-    if (field !== undefined) appliedFilters.field = field;
-    if (adjustment !== undefined) appliedFilters.adjustment = adjustment;
-    if (countBand !== undefined) appliedFilters.count_band = countBand;
-    if (lagHours !== undefined) appliedFilters.lag_hours = lagHours;
-    if (stat !== undefined) appliedFilters.stat = stat;
 
     sendEnvelope(res, store, appliedFilters, {
       view,
