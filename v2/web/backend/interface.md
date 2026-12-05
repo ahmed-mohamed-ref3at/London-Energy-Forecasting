@@ -1,47 +1,52 @@
 # Hindcast London V2 — Backend API Interface (`API`)
 
 **Owner:** Joyce (`joyce/web`)  
-**Current Milestone:** `J2.fixture` (Fixture-backed Node.js API and contract tests against `v2/web/fixtures/product.json`)  
-**Authoritative References:** [Master Project Plan](../../docs/guides/00_Master_Project_Plan.md) · [Joyce Execution Guide](../../docs/guides/02_Joyce_Execution_Guide.md) · [Draft Scientific Protocol](../../config/protocol.json) · [Synthetic Product Fixture](../fixtures/product.json)
+**Current Milestone:** `J3` Step 1 (Real `Y3`/`Y4` analytical tables & methodology wiring alongside preserved `J2.fixture` contract)  
+**Authoritative References:** [Master Project Plan](../../docs/guides/00_Master_Project_Plan.md) · [Joyce Execution Guide](../../docs/guides/02_Joyce_Execution_Guide.md) · [Draft Scientific Protocol](../../config/protocol.json) · [Analytics Reference](../../analytics/README.md) · [Weather Documentation](../../docs/weather.md) · [Synthetic Product Fixture](../fixtures/product.json)
 
 ---
 
 ## 1. Runtime Stack, Structure & Commands
 
-* **Runtime & Framework:** Node.js (`>=20`, tested on `v24.14.0`), Express 5, TypeScript 5 (`NodeNext` ESM).
+* **Runtime & Framework:** Node.js (`>=20`, tested on `v24.14.0`), Express 5, TypeScript 5 (`NodeNext` ESM), `hyparquet` (pure-JS Parquet reader for `days.parquet`).
 * **Dependency Manifest & Lockfile:** `v2/web/backend/package.json` and `v2/web/backend/package-lock.json`.
 * **Directory Layout:**
   ```text
   v2/web/backend/
-  ├── interface.md        # This API contract
-  ├── package.json        # Dependencies and scripts
-  ├── package-lock.json   # Locked dependency versions
-  ├── tsconfig.json       # Strict TypeScript compiler configuration
+  ├── interface.md             # This API contract
+  ├── package.json             # Dependencies and scripts
+  ├── package-lock.json        # Locked dependency versions
+  ├── tsconfig.json            # Strict TypeScript compiler configuration
   ├── src/
-  │   ├── types.ts        # Canonical PRED, LOCAL, GLOBAL, SCO, CAS & envelope types
-  │   ├── loader.ts       # Fixture/release loader & synthetic-in-release guard
-  │   ├── validators.ts   # rt timestamp, horizon, boolean, and enum validators
-  │   ├── csv.ts          # Exact SCO CSV serializer (UTF-8, unrounded, header-only empty)
-  │   ├── app.ts          # Express route handlers and centralized error mapping
-  │   └── server.ts       # HTTP server entrypoint
+  │   ├── types.ts             # Canonical PRED, LOCAL, GLOBAL, SCO, CAS & envelope types
+  │   ├── loader.ts            # Fixture/release loader & synthetic-in-release guard
+  │   ├── analyticsLoader.ts   # Real Y3/Y4 CSV + Parquet (`days.parquet`) loader & metadata builder
+  │   ├── analyticsQuery.ts    # Youssef filter-matrix validator (400), IQR summary & sparse-cell flags
+  │   ├── validators.ts        # rt timestamp, horizon, boolean, and enum validators
+  │   ├── csv.ts               # Exact SCO CSV serializer (UTF-8, unrounded, header-only empty)
+  │   ├── app.ts               # Express route handlers and centralized error mapping
+  │   └── server.ts            # HTTP server entrypoint (fixture | analytics | release)
   └── tests/
-      └── api.test.ts     # Contract, reveal-boundary, CSV export, and error tests
+      ├── api.test.ts          # J2.fixture contract, reveal-boundary, CSV export & regression tests (53)
+      └── analytics.test.ts    # J3 real Y3/Y4 analytics, filter-matrix, sparse-cell & isolation tests (6)
   ```
 
 ### Build, Test & Run Commands
 ```powershell
 cd v2/web/backend
 npm ci
-npm run build   # Compiles TypeScript into dist/
-npm test        # Builds and runs all node:test contract, reveal & error tests
-npm start       # Starts fixture-backed server on http://localhost:4000
+npm run build            # Compiles TypeScript into dist/
+npm test                 # Builds and runs all node:test suites (fixture + real analytics)
+npm start                # Starts fixture-backed server on http://localhost:4000 (DATA_MODE=fixture)
+npm run start:analytics  # Starts real Y3/Y4 analytics server on http://localhost:4000 (DATA_MODE=analytics)
 ```
 
 ### Environment Variables & Fixture vs. Release Separation
 | Variable | Default | Behavior |
 | --- | --- | --- |
-| `DATA_MODE` | `fixture` | `fixture` loads synthetic `FIX` (`synthetic: true`). `release` **refuses** any payload with `synthetic: true` and returns `503 RELEASE_UNAVAILABLE`. |
-| `DATA_PATH` | `../fixtures/product.json` | Path to the JSON fixture (in `J2.fixture`) or authentic serving dataset (in later checkpoints). |
+| `DATA_MODE` | `fixture` | `fixture` loads synthetic `FIX` (`synthetic: true`). `analytics` loads Youssef's genuine `Y3`/`Y4` tables (`synthetic: false`) for `GET /api/health`, `/api/meta`, `/api/methods`, `/api/analytics`, and returns `503 RELEASE_UNAVAILABLE` on forecast/model endpoints. `release` **refuses** any payload with `synthetic: true` and returns `503 RELEASE_UNAVAILABLE`. |
+| `DATA_PATH` | `../fixtures/product.json` | Path to the JSON fixture (`fixture`) or authentic serving dataset (`release`). |
+| `ANALYTICS_DIR` | `../../analytics` | Directory containing Youssef's 6 `Y4` analytical files (`profiles.csv`, `coverage.csv`, `weather_bins.csv`, `weather_assoc.csv`, `recurrence.csv`, `days.parquet`) when `DATA_MODE=analytics`. |
 | `PROTOCOL_PATH` | `../../config/protocol.json` | Path to the scientific protocol JSON. |
 | `PORT` | `4000` | HTTP port. |
 
@@ -70,9 +75,10 @@ npm start       # Starts fixture-backed server on http://localhost:4000
   ```
 * **HTTP Status Code Mapping:**
   * `200 OK`: Successful payload **or** valid empty filter slice (`data.status = "empty"`, `data.rows = []`, explicit `data.reason`; header-only CSV for `/api/comparison/export`).
-  * `422 Unprocessable Entity`: Malformed/missing required parameters, invalid enums, offset timestamps, `h` outside `1..24`, non-boolean `reveal`, or unsupported analytical filter combinations (`UNSUPPORTED_FILTER_COMBINATION`).
+  * `400 Bad Request`: Unsupported analytical filter combinations in `DATA_MODE=analytics` (`UNSUPPORTED_FILTER_COMBINATION`, enforcing the exact `v2/analytics/README.md` filter matrix) or malformed `date_from`/`date_to`.
+  * `422 Unprocessable Entity`: Malformed/missing required parameters, invalid enums, offset timestamps, `h` outside `1..24`, non-boolean `reveal`, or unsupported analytical filter combinations in `DATA_MODE=fixture`.
   * `404 Not Found`: Syntactically valid `origin`, `method_id`, `benchmark_id`, or route not present in the loaded dataset.
-  * `503 Service Unavailable`: Release unavailable (missing file, parse error, incomplete 24h forecast vector, or `synthetic: true` rejected in `DATA_MODE=release`).
+  * `503 Service Unavailable`: Release unavailable (missing analytical/release files, parse/integrity error, `synthetic: true` rejected in `DATA_MODE=release`, or forecast/model routes queried in `DATA_MODE=analytics`).
 * **Backend-Enforced Reveal Policy:** On `GET /api/forecast` when `reveal=false` (the default), the server constructs each point with **only** `{ target_ts, h, y_pred, benchmark_pred? }` and strictly omits `y_true`, `signed_error`, `daily_mae`, `benchmark_daily_mae`, `post_reveal_context`, target-day realized weather, and target-day home counts. Toggling `reveal=true` keeps `y_pred` unchanged and appends revealed outcomes.
 
 ---
@@ -145,12 +151,17 @@ Returns target definition, clock rationale (`assumed_gmt`), weather attribution 
 ---
 
 ### 3.4 `GET /api/analytics`
-Serves descriptive analytical rows with support counts and units.
+Serves descriptive analytical rows with support counts, units, sparse-cell flags (`sparse_cell: n_hours < 30`), and quantile summaries (`median`, `q25`, `q75`, `iqr = q75 - q25`, `n_hours`, `n_days`, `n_missing`).
 
 * **Parameters:**
-  * `view` *(required)*: `profile | days | coverage | weather | weather_bins | assoc | weather_assoc | recurrence | enriched | availability`
-  * Optional filters: `period`, `season` (`DJF|MAM|JJA|SON|all`), `day_type` (`weekday|weekend|all`), `weekday`, `hour_bin`, `time_band` (`overnight|morning|afternoon|evening|late|all`), `field` (`wx_temp_c|wx_apparent_c|wx_rh_pct|wx_wind_ms|wx_precip_mm`), `adjustment` (`raw|calendar_residual`), `count_band`, `lag_hours` (`24|168`), `stat`.
-* **Unsupported combinations (`422`):** simultaneous non-`all` `season` + `weekday` on `profile`; simultaneous non-`all` `season` + `day_type` on `weather`/`assoc`.
+  * `view` *(required)*: `profile | days | coverage | weather | weather_bins | assoc | weather_assoc | recurrence` *(plus `enriched | availability` in `DATA_MODE=fixture`)*
+  * Optional filters: `period`, `season` (`DJF|MAM|JJA|SON|all`), `day_type` (`weekday|weekend|all`), `weekday`, `hour_bin`, `time_band` (`overnight|morning|afternoon|evening|late|all`), `field` (`wx_temp_c|wx_apparent_c|wx_rh_pct|wx_wind_ms|wx_precip_mm`), `adjustment` (`raw|calendar_residual`), `count_band`, `lag_hours` (`24|168`), `measure`, `bin`, `stat`, `date_from` (`YYYY-MM-DD`), `date_to` (`YYYY-MM-DD`).
+* **Real Analytics Filter Matrix (`DATA_MODE=analytics`, per `v2/analytics/README.md`):**
+  * `profile`: Named periods (`all|train|cv|validation|test`) support `season × day_type × hour_bin` OR `weekday × hour_bin`. Years (`YYYY`) support `day_type` OR `hour_bin` (not both). Months (`YYYY-MM`) support `day_type` only. `measure=evening_minus_overnight` requires `hour_bin=all`. Unsupported combinations return `400 UNSUPPORTED_FILTER_COMBINATION`.
+  * `days`: Supports `period` and `date_from`/`date_to` only; preserves `null` on incomplete boundary days (`2011-11-23` [15h], `2014-02-28` [0h]).
+  * `coverage`: Supports `period`, `count_band` (`all|Q1|Q2|Q3|Q4|missing`), `stat` only.
+  * `weather` / `weather_bins` & `assoc` / `weather_assoc`: Named periods only; supports `season × time_band`, `day_type × time_band`, or (for `period ∈ {all, train}` only) `day_type × hour_bin`. Rejects simultaneous `season × day_type`, `time_band × hour_bin`, `season × hour_bin`, or `hour_bin` on `cv`/`validation`/`test` with `400 UNSUPPORTED_FILTER_COMBINATION`.
+  * `recurrence`: Named periods only × `season` × `day_type` × `lag_hours` (`24|168`) × `measure` (`level_pair|lag_difference`). Rejects yearly/monthly periods with `400 UNSUPPORTED_FILTER_COMBINATION`.
 
 **Example (`GET /api/analytics?view=weather&field=wx_temp_c&adjustment=calendar_residual`):**
 ```json
