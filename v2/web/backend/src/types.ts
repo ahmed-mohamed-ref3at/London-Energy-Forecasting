@@ -1,4 +1,4 @@
-export type DataMode = "fixture" | "release";
+export type DataMode = "fixture" | "analytics" | "release";
 
 export type TrainedMethodId = "arima" | "sarimax" | "ridge" | "xgboost";
 export type BenchmarkMethodId = "yesterday" | "weekly" | "four_week";
