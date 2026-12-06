@@ -170,7 +170,14 @@ describe("J3 Real Analytics & Methodology API (Y3/Y4 Authentic Tables)", () => {
       "/api/analytics?view=assoc&season=DJF&day_type=weekend",
       "/api/analytics?view=recurrence&period=2013-02",
       "/api/analytics?view=coverage&season=DJF",
-      "/api/analytics?view=days&field=wx_temp_c"
+      "/api/analytics?view=days&field=wx_temp_c",
+      "/api/analytics?view=acf&season=DJF",
+      "/api/analytics?view=acf&day_type=weekday",
+      "/api/analytics?view=acf&period=2013-02",
+      "/api/analytics?view=heatmap&day_type=weekday",
+      "/api/analytics?view=heatmap&period=2013-02",
+      "/api/analytics?view=coverage_details&season=DJF",
+      "/api/analytics?view=profile&series=raw"
     ];
 
     for (const url of unsupportedUrls) {
@@ -179,6 +186,158 @@ describe("J3 Real Analytics & Methodology API (Y3/Y4 Authentic Tables)", () => {
       const body = (await res.json()) as any;
       assert.equal(body.code, "UNSUPPORTED_FILTER_COMBINATION", `Expected UNSUPPORTED_FILTER_COMBINATION for ${url}`);
     }
+  });
+
+  it("rejects date bounds and stat on each new view before reporting applied filters", async () => {
+    for (const view of ["acf", "heatmap", "coverage_details"]) {
+      for (const [field, value] of [["date_from", "2099-01-01"], ["date_to", "2010-01-01"], ["stat", "median"]]) {
+        const res = await fetch(`${baseUrl}/api/analytics?view=${view}&${field}=${value}`);
+        assert.equal(res.status, 400, `${view} with ${field}`);
+        const body = await res.json();
+        assert.equal(body.code, "UNSUPPORTED_FILTER_COMBINATION");
+        assert.equal(body.field, field);
+        assert.equal(body.applied_filters, undefined);
+      }
+    }
+  });
+
+  it("echoes supported filters and serves the matching diagnostic rows and inclusive days", async () => {
+    const slices = [
+      { view: "acf", period: "train", series: "raw", lag_hours: 24 },
+      { view: "heatmap", period: "train", season: "DJF", weekday: "Sun", hour_bin: "18" },
+      { view: "coverage_details", period: "2012-06" }
+    ];
+    for (const slice of slices) {
+      const query = new URLSearchParams(Object.entries(slice).map(([key, value]) => [key, String(value)]));
+      const res = await fetch(`${baseUrl}/api/analytics?${query}`);
+      assert.equal(res.status, 200);
+      const body = await res.json();
+      assert.deepEqual(body.applied_filters, slice);
+      assert.equal(body.data.rows.length, 1);
+      for (const [field, value] of Object.entries(slice)) assert.equal(body.data.rows[0][field], value);
+    }
+    const days = { view: "days", date_from: "2013-02-04", date_to: "2013-02-05" };
+    const res = await fetch(`${baseUrl}/api/analytics?${new URLSearchParams(days)}`);
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.deepEqual(body.applied_filters, days);
+    assert.deepEqual(body.data.rows.map((row: { date: string }) => row.date), [days.date_from, days.date_to]);
+  });
+
+  it("serves authentic Track A notebook ACF correlograms (lags 0..336) for raw and diff24 series", async () => {
+    const rawRes = await fetch(`${baseUrl}/api/analytics?view=acf&period=all&series=raw`);
+    assert.equal(rawRes.status, 200);
+    const rawBody = (await rawRes.json()) as any;
+    assert.equal(rawBody.data.status, "ok");
+    assert.equal(rawBody.data.rows.length, 337);
+    const byLagRaw = new Map<number, any>(rawBody.data.rows.map((r: any) => [r.lag_hours, r]));
+    assert.equal(byLagRaw.get(0).acf, 1.0);
+    assert.equal(byLagRaw.get(24).n_hours, 19863);
+    assert.ok(Math.abs(byLagRaw.get(1).acf - 0.935884) < 1e-5);
+    assert.ok(Math.abs(byLagRaw.get(24).acf - 0.964423) < 1e-5);
+    assert.ok(Math.abs(byLagRaw.get(168).acf - 0.953083) < 1e-5);
+    assert.ok(Math.abs(byLagRaw.get(336).acf - 0.925212) < 1e-5);
+    assert.ok(Math.abs(byLagRaw.get(24).ci95_bound - 1.96 / Math.sqrt(19863)) < 1e-9);
+
+    const diffRes = await fetch(`${baseUrl}/api/analytics?view=acf&period=all&series=diff24&lag_hours=168`);
+    assert.equal(diffRes.status, 200);
+    const diffBody = (await diffRes.json()) as any;
+    assert.equal(diffBody.data.rows.length, 1);
+    assert.equal(diffBody.data.rows[0].n_hours, 19839);
+    assert.ok(Math.abs(diffBody.data.rows[0].acf - 0.517815) < 1e-5);
+
+    const badLagRes = await fetch(`${baseUrl}/api/analytics?view=acf&period=all&lag_hours=400`);
+    assert.equal(badLagRes.status, 422);
+  });
+
+  it("serves authentic 7x24 weekday x hour heatmap with seasonal support, sparse flags, and empty slices", async () => {
+    const hmRes = await fetch(`${baseUrl}/api/analytics?view=heatmap&period=all&season=all`);
+    assert.equal(hmRes.status, 200);
+    const hmBody = (await hmRes.json()) as any;
+    assert.equal(hmBody.data.status, "ok");
+    assert.equal(hmBody.data.rows.length, 168);
+
+    const mon19 = hmBody.data.rows.find((r: any) => r.weekday === "Mon" && r.hour_bin === "19");
+    const wed04 = hmBody.data.rows.find((r: any) => r.weekday === "Wed" && r.hour_bin === "04");
+    assert.ok(Math.abs(mon19.median - 0.6853) < 0.0005);
+    assert.ok(Math.abs(wed04.median - 0.2278) < 0.0005);
+    assert.equal(mon19.sparse_cell, false);
+
+    // Validation JJA has ~8-9 observations per weekday-hour (< 30 -> sparse_cell = true)
+    const valJjaRes = await fetch(`${baseUrl}/api/analytics?view=heatmap&period=validation&season=JJA`);
+    assert.equal(valJjaRes.status, 200);
+    const valJja = (await valJjaRes.json()) as any;
+    assert.equal(valJja.data.status, "ok");
+    assert.equal(valJja.data.rows.length, 168);
+    assert.ok(valJja.data.rows.every((r: any) => r.sparse_cell === true));
+
+    // Validation DJF has 0 observations -> valid empty slice
+    const valDjfRes = await fetch(`${baseUrl}/api/analytics?view=heatmap&period=validation&season=DJF`);
+    assert.equal(valDjfRes.status, 200);
+    const valDjf = (await valDjfRes.json()) as any;
+    assert.equal(valDjf.data.status, "empty");
+    assert.equal(valDjf.data.rows.length, 0);
+  });
+
+  it("serves authentic coverage_details disambiguating reporting homes, complete homes, missing readings, and boundary null", async () => {
+    const res = await fetch(`${baseUrl}/api/analytics?view=coverage_details`);
+    assert.equal(res.status, 200);
+    const body = (await res.json()) as any;
+    assert.equal(body.data.status, "ok");
+    assert.equal(body.data.rows.length, 37);
+
+    const allRow = body.data.rows.find((r: any) => r.period === "all");
+    assert.equal(allRow.grid_hours, 19864);
+    assert.equal(allRow.valid_y_hours, 19863);
+    assert.equal(allRow.null_y_hours, 1);
+
+    const jun12 = body.data.rows.find((r: any) => r.period === "2012-06");
+    assert.ok(Math.abs(jun12.pooled_coverage_pct - 97.705962) < 1e-4);
+
+    const nov12 = body.data.rows.find((r: any) => r.period === "2012-11");
+    assert.equal(nov12.median_homes_complete, 5526);
+  });
+
+  it("reproduces Track A A1 monthly evolution, A2 2012 vs 2013 YoY, A4 weekday/weekend, and A6 seasonal peaks", async () => {
+    // A1 + A2 monthly medians (weekday/weekend/all supported)
+    const monthlyRes = await fetch(
+      `${baseUrl}/api/analytics?view=profile&season=all&day_type=all&weekday=all&hour_bin=all&measure=hourly_panel_energy`
+    );
+    assert.equal(monthlyRes.status, 200);
+    const monthlyBody = (await monthlyRes.json()) as any;
+    const summaries: any[] = monthlyBody.data.summary;
+    const feb12 = summaries.find((s) => s.key.period === "2012-02");
+    const feb13 = summaries.find((s) => s.key.period === "2013-02");
+    const aug13 = summaries.find((s) => s.key.period === "2013-08");
+    assert.equal(feb12.n_hours, 696); // 2012 leap year February
+    assert.equal(feb13.n_hours, 672); // 2013 non-leap February
+    assert.ok(Math.abs(feb12.median - 0.541041) < 1e-5);
+    assert.ok(Math.abs(aug13.median - 0.328598) < 1e-5);
+
+    // A4 Weekday vs Weekend + A6 Seasonal peaks on period=all
+    const patternRes = await fetch(
+      `${baseUrl}/api/analytics?view=profile&period=all&weekday=all&measure=hourly_panel_energy`
+    );
+    assert.equal(patternRes.status, 200);
+    const patSummaries: any[] = ((await patternRes.json()) as any).data.summary;
+
+    const wd07 = patSummaries.find((s) => s.key.season === "all" && s.key.day_type === "weekday" && s.key.hour_bin === "07");
+    const we07 = patSummaries.find((s) => s.key.season === "all" && s.key.day_type === "weekend" && s.key.hour_bin === "07");
+    assert.ok(we07.median < wd07.median);
+    assert.ok(Math.abs(((we07.median - wd07.median) / wd07.median) * 100 - -19.585) < 0.05);
+
+    // A6 Seasonal peak hour shifts: SON 18:00, DJF 19:00, JJA 20:00
+    const findSeasonPeakHour = (seasonCode: string): string => {
+      const hrs = patSummaries.filter(
+        (s) => s.key.season === seasonCode && s.key.day_type === "all" && s.key.hour_bin !== "all"
+      );
+      const best = hrs.reduce((a, b) => (b.median > a.median ? b : a), hrs[0]);
+      return String(best.key.hour_bin);
+    };
+    assert.equal(findSeasonPeakHour("SON"), "18");
+    assert.equal(findSeasonPeakHour("DJF"), "19");
+    assert.equal(findSeasonPeakHour("MAM"), "19");
+    assert.equal(findSeasonPeakHour("JJA"), "20");
   });
 
   it("isolates analytics-only mode from synthetic forecasts (503 RELEASE_UNAVAILABLE on forecast/model routes)", async () => {

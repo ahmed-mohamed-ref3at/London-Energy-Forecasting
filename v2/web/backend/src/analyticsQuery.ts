@@ -13,6 +13,7 @@ export interface AnalyticsQueryParams {
   adjustment?: string;
   countBand?: string;
   lagHours?: number;
+  series?: string;
   measure?: string;
   bin?: string;
   stat?: string;
@@ -135,11 +136,16 @@ function validateRealFilterMatrix(params: AnalyticsQueryParams): void {
     adjustment,
     countBand,
     lagHours,
+    series,
     measure,
     bin,
     dateFrom,
     dateTo
   } = params;
+
+  if (series !== undefined && view !== "acf") {
+    unsupported(`Filter 'series' is not supported on view='${view}'.`, "series");
+  }
 
   if (dateFrom !== undefined && !DATE_REGEX.test(dateFrom)) {
     throw new ValidationError(400, "INVALID_PARAMETER", "Parameter 'date_from' must be YYYY-MM-DD.", "date_from");
@@ -253,6 +259,57 @@ function validateRealFilterMatrix(params: AnalyticsQueryParams): void {
     return;
   }
 
+  if (view === "acf") {
+    if (period !== undefined && !NAMED_PERIODS.has(period)) {
+      unsupported("Autocorrelation requires a contiguous named period (all, train, cv, validation, test).", "period");
+    }
+    if (isSpecific(season)) {
+      unsupported("Filter 'season' breaks hourly grid continuity on view='acf'; use view='recurrence' for seasonal lag checks.", "season");
+    }
+    if (isSpecific(dayType)) {
+      unsupported("Filter 'day_type' breaks hourly grid continuity on view='acf'; use view='recurrence' for weekday/weekend lag checks.", "day_type");
+    }
+    if (isSpecific(weekday)) unsupported("Filter 'weekday' is not supported on view='acf'.", "weekday");
+    if (isSpecific(hourBin)) unsupported("Filter 'hour_bin' is not supported on view='acf'.", "hour_bin");
+    if (isSpecific(timeBand)) unsupported("Filter 'time_band' is not supported on view='acf'.", "time_band");
+    if (field !== undefined) unsupported("Filter 'field' is not supported on view='acf'.", "field");
+    if (adjustment !== undefined) unsupported("Filter 'adjustment' is not supported on view='acf'.", "adjustment");
+    if (countBand !== undefined) unsupported("Filter 'count_band' is not supported on view='acf'.", "count_band");
+    if (measure !== undefined) unsupported("Filter 'measure' is not supported on view='acf'.", "measure");
+    if (bin !== undefined) unsupported("Filter 'bin' is not supported on view='acf'.", "bin");
+    return;
+  }
+
+  if (view === "heatmap") {
+    if (period !== undefined && !NAMED_PERIODS.has(period)) {
+      unsupported("Monthly/yearly periods are not supported on view='heatmap'. Use named periods only.", "period");
+    }
+    if (isSpecific(dayType)) unsupported("Filter 'day_type' is redundant on 7-weekday view='heatmap'.", "day_type");
+    if (isSpecific(timeBand)) unsupported("Filter 'time_band' is not supported on view='heatmap'.", "time_band");
+    if (field !== undefined) unsupported("Filter 'field' is not supported on view='heatmap'.", "field");
+    if (adjustment !== undefined) unsupported("Filter 'adjustment' is not supported on view='heatmap'.", "adjustment");
+    if (countBand !== undefined) unsupported("Filter 'count_band' is not supported on view='heatmap'.", "count_band");
+    if (lagHours !== undefined) unsupported("Filter 'lag_hours' is not supported on view='heatmap'.", "lag_hours");
+    if (measure !== undefined) unsupported("Filter 'measure' is not supported on view='heatmap'.", "measure");
+    if (bin !== undefined) unsupported("Filter 'bin' is not supported on view='heatmap'.", "bin");
+    return;
+  }
+
+  if (view === "coverage_details") {
+    if (isSpecific(season)) unsupported("Filter 'season' is not supported on view='coverage_details'.", "season");
+    if (isSpecific(dayType)) unsupported("Filter 'day_type' is not supported on view='coverage_details'.", "day_type");
+    if (isSpecific(weekday)) unsupported("Filter 'weekday' is not supported on view='coverage_details'.", "weekday");
+    if (isSpecific(hourBin)) unsupported("Filter 'hour_bin' is not supported on view='coverage_details'.", "hour_bin");
+    if (isSpecific(timeBand)) unsupported("Filter 'time_band' is not supported on view='coverage_details'.", "time_band");
+    if (field !== undefined) unsupported("Filter 'field' is not supported on view='coverage_details'.", "field");
+    if (adjustment !== undefined) unsupported("Filter 'adjustment' is not supported on view='coverage_details'.", "adjustment");
+    if (countBand !== undefined) unsupported("Filter 'count_band' is not supported on view='coverage_details'.", "count_band");
+    if (lagHours !== undefined) unsupported("Filter 'lag_hours' is not supported on view='coverage_details'.", "lag_hours");
+    if (measure !== undefined) unsupported("Filter 'measure' is not supported on view='coverage_details'.", "measure");
+    if (bin !== undefined) unsupported("Filter 'bin' is not supported on view='coverage_details'.", "bin");
+    return;
+  }
+
   unsupported(`View '${view}' is not available in real Y4 analytical tables.`, "view");
 }
 
@@ -274,6 +331,7 @@ export function queryRealAnalytics(
     adjustment,
     countBand,
     lagHours,
+    series,
     measure,
     bin,
     stat,
@@ -407,6 +465,58 @@ export function queryRealAnalytics(
       view,
       status: rows.length > 0 ? "ok" : "empty",
       ...(rows.length === 0 ? { reason: "No weather-association rows match the requested filter slice." } : {}),
+      sparse_cell_threshold: SPARSE_CELL_THRESHOLD,
+      rows
+    };
+  }
+
+  if (view === "acf") {
+    const rows = store.tables.acf.filter((r) => {
+      if (period !== undefined && r.period !== period) return false;
+      if (series !== undefined && r.series !== series) return false;
+      if (lagHours !== undefined && r.lag_hours !== lagHours) return false;
+      return true;
+    }) as unknown as Array<Record<string, unknown>>;
+
+    return {
+      view,
+      status: rows.length > 0 ? "ok" : "empty",
+      ...(rows.length === 0 ? { reason: "No autocorrelation rows match the requested filter slice." } : {}),
+      sparse_cell_threshold: SPARSE_CELL_THRESHOLD,
+      rows
+    };
+  }
+
+  if (view === "heatmap") {
+    const rows = store.tables.heatmap.filter((r) => {
+      if (period !== undefined && r.period !== period) return false;
+      if (season !== undefined && r.season !== season) return false;
+      if (weekday !== undefined && weekday !== "all" && r.weekday !== weekday) return false;
+      if (hourBin !== undefined && hourBin !== "all" && r.hour_bin !== hourBin) return false;
+      return true;
+    }) as unknown as Array<Record<string, unknown>>;
+
+    return {
+      view,
+      status: rows.length > 0 ? "ok" : "empty",
+      ...(rows.length === 0
+        ? { reason: "No weekday × hour cells exist for this period and season combination." }
+        : {}),
+      sparse_cell_threshold: SPARSE_CELL_THRESHOLD,
+      rows
+    };
+  }
+
+  if (view === "coverage_details") {
+    const rows = store.tables.coverage_details.filter((r) => {
+      if (period !== undefined && r.period !== period) return false;
+      return true;
+    }) as unknown as Array<Record<string, unknown>>;
+
+    return {
+      view,
+      status: rows.length > 0 ? "ok" : "empty",
+      ...(rows.length === 0 ? { reason: "No coverage detail rows match the requested period." } : {}),
       sparse_cell_threshold: SPARSE_CELL_THRESHOLD,
       rows
     };

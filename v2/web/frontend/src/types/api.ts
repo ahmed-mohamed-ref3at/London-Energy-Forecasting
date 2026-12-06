@@ -133,3 +133,115 @@ export interface AnalyticsResponseData {
   rows: Array<Record<string, unknown>>;
   summary?: AnalyticsSummaryItem[];
 }
+
+export interface DayAnalyticsRow {
+  view: "days";
+  date: string;
+  daily_panel_sum: number | null;
+  peak_hour: number | null;
+  peak_level: number | null;
+  evening_mean: number | null;
+  offpeak_mean: number | null;
+  n_hours: number;
+  is_complete_day: boolean;
+  unit: string;
+}
+
+export interface CoverageAnalyticsRow {
+  view: "coverage";
+  period: string;
+  count_band: string;
+  stat: string;
+  value: number | null;
+  n_hours: number;
+  n_days: number;
+  unit: string;
+  sparse_cell: boolean;
+}
+
+export interface CoverageDetailAnalyticsRow {
+  view: "coverage_details";
+  period: string;
+  grid_hours: number;
+  valid_y_hours: number;
+  null_y_hours: number;
+  n_days: number;
+  median_homes_reporting: number | null;
+  median_homes_complete: number | null;
+  min_homes_complete: number;
+  max_homes_complete: number;
+  median_incomplete_homes: number | null;
+  hours_with_incomplete_homes: number;
+  sum_readings_observed: number;
+  sum_readings_expected: number;
+  missing_readings_in_span: number;
+  pooled_coverage_pct: number | null;
+  median_y: number | null;
+  q25_y: number | null;
+  q75_y: number | null;
+  sparse_cell: boolean;
+}
+
+export interface WeatherAssocAnalyticsRow {
+  view: "weather_assoc";
+  period: string;
+  season: string;
+  day_type: string;
+  time_band: string;
+  hour_bin: string;
+  field: string;
+  adjustment: string;
+  stat: string;
+  value: number | null;
+  n_hours: number;
+  n_days: number;
+  n_missing: number;
+  unit: string;
+  sparse_cell: boolean;
+}
+
+export interface RecurrenceAnalyticsRow {
+  view: "recurrence";
+  period: string;
+  season: string;
+  day_type: string;
+  lag_hours: number;
+  measure: string;
+  stat: string;
+  value: number | null;
+  n_hours: number;
+  n_days: number;
+  unit: string;
+  sparse_cell: boolean;
+}
+
+export interface AcfAnalyticsRow {
+  view: "acf";
+  period: string;
+  series: "raw" | "diff24";
+  lag_hours: number;
+  acf: number | null;
+  ci95_bound: number | null;
+  n_hours: number;
+  n_days: number;
+  unit: string;
+  sparse_cell: boolean;
+}
+
+export interface WeekdayHeatmapAnalyticsRow {
+  view: "heatmap";
+  period: string;
+  season: string;
+  weekday: string;
+  day_index: number;
+  hour_bin: string;
+  median: number | null;
+  q25: number | null;
+  q75: number | null;
+  iqr: number | null;
+  mean: number | null;
+  n_hours: number;
+  n_days: number;
+  unit: string;
+  sparse_cell: boolean;
+}

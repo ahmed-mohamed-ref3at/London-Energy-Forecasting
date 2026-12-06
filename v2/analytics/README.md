@@ -119,3 +119,19 @@ pre_response = dev_slice["pre_reveal_payload"]
 assert pre_response["revealed"] is False and len(pre_response["points"]) == 24
 assert "y_true" not in pre_response["points"][0] and "weekly_signed_error" not in pre_response["points"][0]
 ```
+
+---
+
+## 7. Track A Notebook Diagnostics Supplement (`build_eda_diagnostics.py`)
+
+To support interactive reproduction of the complete Track A historical EDA notebook (`01_historical_time_series_eda.ipynb`, Analyses `A1`–`A8`) without modifying any of the six certified `Y4` artifacts above, run:
+
+```powershell
+python v2/analytics/build_eda_diagnostics.py
+```
+
+- **Sole Input (read-only):** `v2/data/derived/energy_weather_hourly.parquet` (`ENRICH`, `19,864 × 26`).
+- **Additive Outputs:**
+  - `v2/analytics/acf.csv` (`3,370 × 8`, unique key `(period, series, lag_hours)`): Global-mean/variance sample autocorrelation across lags `0..336` (`14` days) on verified contiguous 1-hour windows (`all`, `train`, `cv`, `validation`, `test`) for `series ∈ {raw, diff24}` ($\Delta_{24} E_t = E_t - E_{t-24}$), with Gaussian white-noise reference bound `ci95_bound = 1.96 / sqrt(n_hours)`. On `period="all"`, the single terminal null (`2014-02-28 00:00:00`) is excluded (`n_hours = 19,863` for `raw`, `19,839` for `diff24`).
+  - `v2/analytics/weekday_heatmap.csv` (`3,192 × 13`, unique key `(period, season, weekday, hour_bin)`): Exact `7 × 24` (`Mon`–`Sun` × `00`–`23`) cell quantiles (`median`, `q25`, `q75`, `iqr`, `mean`, `n_hours`, `n_days`) across named periods and meteorological seasons (`all`, `DJF`, `MAM`, `JJA`, `SON`).
+  - `v2/analytics/coverage_details.csv` (`37 × 18`, unique key `(period)`): Disambiguates `grid_hours`, `valid_y_hours`, `null_y_hours`, `median_homes_reporting`, `median_homes_complete`, `min_homes_complete`, `max_homes_complete`, `median_incomplete_homes`, `hours_with_incomplete_homes`, `sum_readings_observed`, `sum_readings_expected`, `missing_readings_in_span`, and recomputed `pooled_coverage_pct = 100 * sum_readings_observed / sum_readings_expected`.

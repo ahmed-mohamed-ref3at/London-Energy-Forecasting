@@ -19,6 +19,7 @@ import {
   TrainedMethodId
 } from "./types.js";
 import {
+  ACF_SERIES,
   ADJUSTMENTS,
   ALL_METHODS,
   ANALYTICS_VIEWS,
@@ -451,6 +452,15 @@ export function createApp(
     }
 
     const view = assertEnum(getSingleQueryParam(req.query.view, "view"), ANALYTICS_VIEWS, "view", true)!;
+    if (view === "acf" || view === "heatmap" || view === "coverage_details") {
+      for (const field of ["date_from", "date_to", "stat"]) {
+        if (req.query[field] !== undefined) {
+          throw new ValidationError(
+            400, "UNSUPPORTED_FILTER_COMBINATION", `Filter '${field}' is not supported on view='${view}'.`, field
+          );
+        }
+      }
+    }
     const period = getSingleQueryParam(req.query.period, "period");
     const season = assertEnum(getSingleQueryParam(req.query.season, "season"), SEASONS, "season");
     const dayType = assertEnum(getSingleQueryParam(req.query.day_type, "day_type"), DAY_TYPES, "day_type");
@@ -465,6 +475,7 @@ export function createApp(
     );
     const countBand = getSingleQueryParam(req.query.count_band, "count_band");
     const lagHoursRaw = getSingleQueryParam(req.query.lag_hours, "lag_hours");
+    const series = assertEnum(getSingleQueryParam(req.query.series, "series"), ACF_SERIES, "series");
     const measure = getSingleQueryParam(req.query.measure, "measure");
     const bin = getSingleQueryParam(req.query.bin, "bin");
     const stat = getSingleQueryParam(req.query.stat, "stat");
@@ -473,10 +484,22 @@ export function createApp(
 
     let lagHours: number | undefined;
     if (lagHoursRaw !== undefined) {
-      if (lagHoursRaw !== "24" && lagHoursRaw !== "168") {
-        throw new ValidationError(422, "INVALID_PARAMETER", "Parameter 'lag_hours' must be 24 or 168.", "lag_hours");
+      if (view === "acf") {
+        if (!/^\d+$/.test(lagHoursRaw) || Number(lagHoursRaw) < 0 || Number(lagHoursRaw) > 336) {
+          throw new ValidationError(
+            422,
+            "INVALID_PARAMETER",
+            "Parameter 'lag_hours' on view='acf' must be an integer between 0 and 336.",
+            "lag_hours"
+          );
+        }
+        lagHours = Number(lagHoursRaw);
+      } else {
+        if (lagHoursRaw !== "24" && lagHoursRaw !== "168") {
+          throw new ValidationError(422, "INVALID_PARAMETER", "Parameter 'lag_hours' must be 24 or 168.", "lag_hours");
+        }
+        lagHours = Number(lagHoursRaw);
       }
-      lagHours = Number(lagHoursRaw);
     }
 
     const appliedFilters: Record<string, unknown> = { view };
@@ -490,6 +513,7 @@ export function createApp(
     if (adjustment !== undefined) appliedFilters.adjustment = adjustment;
     if (countBand !== undefined) appliedFilters.count_band = countBand;
     if (lagHours !== undefined) appliedFilters.lag_hours = lagHours;
+    if (series !== undefined) appliedFilters.series = series;
     if (measure !== undefined) appliedFilters.measure = measure;
     if (bin !== undefined) appliedFilters.bin = bin;
     if (stat !== undefined) appliedFilters.stat = stat;
@@ -509,6 +533,7 @@ export function createApp(
         adjustment,
         countBand,
         lagHours,
+        series,
         measure,
         bin,
         stat,

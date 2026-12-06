@@ -22,14 +22,19 @@ export const ANALYTICS_VIEWS = new Set<string>([
   "profile",
   "days",
   "coverage",
+  "coverage_details",
   "weather",
   "weather_bins",
   "assoc",
   "weather_assoc",
   "recurrence",
+  "acf",
+  "heatmap",
   "enriched",
   "availability"
 ]);
+
+export const ACF_SERIES = new Set<string>(["raw", "diff24"]);
 
 export const WEATHER_FIELDS = new Set<string>([
   "wx_temp_c",

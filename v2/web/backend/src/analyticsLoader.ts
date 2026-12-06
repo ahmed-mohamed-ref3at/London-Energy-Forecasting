@@ -97,13 +97,70 @@ export interface RecurrenceRow {
   sparse_cell: boolean;
 }
 
+export interface AcfRow {
+  view: "acf";
+  period: string;
+  series: "raw" | "diff24";
+  lag_hours: number;
+  acf: number | null;
+  ci95_bound: number | null;
+  n_hours: number;
+  n_days: number;
+  unit: string;
+  sparse_cell: boolean;
+}
+
+export interface WeekdayHeatmapRow {
+  view: "heatmap";
+  period: string;
+  season: string;
+  weekday: string;
+  day_index: number;
+  hour_bin: string;
+  median: number | null;
+  q25: number | null;
+  q75: number | null;
+  iqr: number | null;
+  mean: number | null;
+  n_hours: number;
+  n_days: number;
+  unit: string;
+  sparse_cell: boolean;
+}
+
+export interface CoverageDetailRow {
+  view: "coverage_details";
+  period: string;
+  grid_hours: number;
+  valid_y_hours: number;
+  null_y_hours: number;
+  n_days: number;
+  median_homes_reporting: number | null;
+  median_homes_complete: number | null;
+  min_homes_complete: number;
+  max_homes_complete: number;
+  median_incomplete_homes: number | null;
+  hours_with_incomplete_homes: number;
+  sum_readings_observed: number;
+  sum_readings_expected: number;
+  missing_readings_in_span: number;
+  pooled_coverage_pct: number | null;
+  median_y: number | null;
+  q25_y: number | null;
+  q75_y: number | null;
+  sparse_cell: boolean;
+}
+
 export interface RealAnalyticsTables {
   profiles: ProfileRow[];
   days: DayRow[];
   coverage: CoverageRow[];
+  coverage_details: CoverageDetailRow[];
   weather_bins: WeatherBinRow[];
   weather_assoc: WeatherAssocRow[];
   recurrence: RecurrenceRow[];
+  acf: AcfRow[];
+  heatmap: WeekdayHeatmapRow[];
 }
 
 export interface RealAnalyticsStore {
@@ -375,9 +432,12 @@ export async function loadRealAnalyticsStore(options: LoadAnalyticsOptions): Pro
   const requiredFiles = [
     "profiles.csv",
     "coverage.csv",
+    "coverage_details.csv",
     "weather_bins.csv",
     "weather_assoc.csv",
     "recurrence.csv",
+    "acf.csv",
+    "weekday_heatmap.csv",
     "days.parquet"
   ];
 
@@ -595,6 +655,149 @@ export async function loadRealAnalyticsStore(options: LoadAnalyticsOptions): Pro
       };
     });
 
+    const acfRaw = parseCsvRecords(path.join(analyticsDir, "acf.csv"), [
+      "period",
+      "series",
+      "lag_hours",
+      "acf",
+      "ci95_bound",
+      "n_hours",
+      "n_days",
+      "unit"
+    ]);
+    const acf: AcfRow[] = acfRaw.map((r, idx) => {
+      const nHours = parseNonNegInt(r.n_hours, "n_hours", `acf.csv[${idx}]`);
+      if (r.series !== "raw" && r.series !== "diff24") {
+        throw new Error(`Invalid series '${r.series}' in acf.csv[${idx}].`);
+      }
+      return {
+        view: "acf",
+        period: r.period,
+        series: r.series,
+        lag_hours: parseNonNegInt(r.lag_hours, "lag_hours", `acf.csv[${idx}]`),
+        acf: parseNullableFloat(r.acf, "acf", `acf.csv[${idx}]`),
+        ci95_bound: parseNullableFloat(r.ci95_bound, "ci95_bound", `acf.csv[${idx}]`),
+        n_hours: nHours,
+        n_days: parseNonNegInt(r.n_days, "n_days", `acf.csv[${idx}]`),
+        unit: r.unit,
+        sparse_cell: nHours < SPARSE_CELL_THRESHOLD
+      };
+    });
+
+    const heatmapRaw = parseCsvRecords(path.join(analyticsDir, "weekday_heatmap.csv"), [
+      "period",
+      "season",
+      "weekday",
+      "day_index",
+      "hour_bin",
+      "median",
+      "q25",
+      "q75",
+      "iqr",
+      "mean",
+      "n_hours",
+      "n_days",
+      "unit"
+    ]);
+    const heatmap: WeekdayHeatmapRow[] = heatmapRaw.map((r, idx) => {
+      const nHours = parseNonNegInt(r.n_hours, "n_hours", `weekday_heatmap.csv[${idx}]`);
+      return {
+        view: "heatmap",
+        period: r.period,
+        season: r.season,
+        weekday: r.weekday,
+        day_index: parseNonNegInt(r.day_index, "day_index", `weekday_heatmap.csv[${idx}]`),
+        hour_bin: r.hour_bin,
+        median: parseNullableFloat(r.median, "median", `weekday_heatmap.csv[${idx}]`),
+        q25: parseNullableFloat(r.q25, "q25", `weekday_heatmap.csv[${idx}]`),
+        q75: parseNullableFloat(r.q75, "q75", `weekday_heatmap.csv[${idx}]`),
+        iqr: parseNullableFloat(r.iqr, "iqr", `weekday_heatmap.csv[${idx}]`),
+        mean: parseNullableFloat(r.mean, "mean", `weekday_heatmap.csv[${idx}]`),
+        n_hours: nHours,
+        n_days: parseNonNegInt(r.n_days, "n_days", `weekday_heatmap.csv[${idx}]`),
+        unit: r.unit,
+        sparse_cell: nHours < SPARSE_CELL_THRESHOLD
+      };
+    });
+
+    const covDetRaw = parseCsvRecords(path.join(analyticsDir, "coverage_details.csv"), [
+      "period",
+      "grid_hours",
+      "valid_y_hours",
+      "null_y_hours",
+      "n_days",
+      "median_homes_reporting",
+      "median_homes_complete",
+      "min_homes_complete",
+      "max_homes_complete",
+      "median_incomplete_homes",
+      "hours_with_incomplete_homes",
+      "sum_readings_observed",
+      "sum_readings_expected",
+      "missing_readings_in_span",
+      "pooled_coverage_pct",
+      "median_y",
+      "q25_y",
+      "q75_y"
+    ]);
+    const coverage_details: CoverageDetailRow[] = covDetRaw.map((r, idx) => {
+      const gridHours = parseNonNegInt(r.grid_hours, "grid_hours", `coverage_details.csv[${idx}]`);
+      return {
+        view: "coverage_details",
+        period: r.period,
+        grid_hours: gridHours,
+        valid_y_hours: parseNonNegInt(r.valid_y_hours, "valid_y_hours", `coverage_details.csv[${idx}]`),
+        null_y_hours: parseNonNegInt(r.null_y_hours, "null_y_hours", `coverage_details.csv[${idx}]`),
+        n_days: parseNonNegInt(r.n_days, "n_days", `coverage_details.csv[${idx}]`),
+        median_homes_reporting: parseNullableFloat(
+          r.median_homes_reporting,
+          "median_homes_reporting",
+          `coverage_details.csv[${idx}]`
+        ),
+        median_homes_complete: parseNullableFloat(
+          r.median_homes_complete,
+          "median_homes_complete",
+          `coverage_details.csv[${idx}]`
+        ),
+        min_homes_complete: parseNonNegInt(r.min_homes_complete, "min_homes_complete", `coverage_details.csv[${idx}]`),
+        max_homes_complete: parseNonNegInt(r.max_homes_complete, "max_homes_complete", `coverage_details.csv[${idx}]`),
+        median_incomplete_homes: parseNullableFloat(
+          r.median_incomplete_homes,
+          "median_incomplete_homes",
+          `coverage_details.csv[${idx}]`
+        ),
+        hours_with_incomplete_homes: parseNonNegInt(
+          r.hours_with_incomplete_homes,
+          "hours_with_incomplete_homes",
+          `coverage_details.csv[${idx}]`
+        ),
+        sum_readings_observed: parseNonNegInt(
+          r.sum_readings_observed,
+          "sum_readings_observed",
+          `coverage_details.csv[${idx}]`
+        ),
+        sum_readings_expected: parseNonNegInt(
+          r.sum_readings_expected,
+          "sum_readings_expected",
+          `coverage_details.csv[${idx}]`
+        ),
+        missing_readings_in_span: parseNonNegInt(
+          r.missing_readings_in_span,
+          "missing_readings_in_span",
+          `coverage_details.csv[${idx}]`
+        ),
+        pooled_coverage_pct: parseNullableFloat(
+          r.pooled_coverage_pct,
+          "pooled_coverage_pct",
+          `coverage_details.csv[${idx}]`
+        ),
+        median_y: parseNullableFloat(r.median_y, "median_y", `coverage_details.csv[${idx}]`),
+        q25_y: parseNullableFloat(r.q25_y, "q25_y", `coverage_details.csv[${idx}]`),
+        q75_y: parseNullableFloat(r.q75_y, "q75_y", `coverage_details.csv[${idx}]`),
+        sparse_cell: gridHours < SPARSE_CELL_THRESHOLD
+      };
+    });
+
     const meta = buildAuthenticMeta(days, protocol);
     const methods = buildAuthenticMethods(meta, protocol);
 
@@ -607,9 +810,12 @@ export async function loadRealAnalyticsStore(options: LoadAnalyticsOptions): Pro
           profiles,
           days,
           coverage,
+          coverage_details,
           weather_bins,
           weather_assoc,
-          recurrence
+          recurrence,
+          acf,
+          heatmap
         },
         protocol,
         meta,

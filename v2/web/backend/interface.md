@@ -154,14 +154,17 @@ Returns target definition, clock rationale (`assumed_gmt`), weather attribution 
 Serves descriptive analytical rows with support counts, units, sparse-cell flags (`sparse_cell: n_hours < 30`), and quantile summaries (`median`, `q25`, `q75`, `iqr = q75 - q25`, `n_hours`, `n_days`, `n_missing`).
 
 * **Parameters:**
-  * `view` *(required)*: `profile | days | coverage | weather | weather_bins | assoc | weather_assoc | recurrence` *(plus `enriched | availability` in `DATA_MODE=fixture`)*
-  * Optional filters: `period`, `season` (`DJF|MAM|JJA|SON|all`), `day_type` (`weekday|weekend|all`), `weekday`, `hour_bin`, `time_band` (`overnight|morning|afternoon|evening|late|all`), `field` (`wx_temp_c|wx_apparent_c|wx_rh_pct|wx_wind_ms|wx_precip_mm`), `adjustment` (`raw|calendar_residual`), `count_band`, `lag_hours` (`24|168`), `measure`, `bin`, `stat`, `date_from` (`YYYY-MM-DD`), `date_to` (`YYYY-MM-DD`).
+  * `view` *(required)*: `profile | days | coverage | coverage_details | weather | weather_bins | assoc | weather_assoc | recurrence | acf | heatmap` *(plus `enriched | availability` in `DATA_MODE=fixture`)*
+  * Optional filters: `period`, `season` (`DJF|MAM|JJA|SON|all`), `day_type` (`weekday|weekend|all`), `weekday`, `hour_bin`, `time_band` (`overnight|morning|afternoon|evening|late|all`), `field` (`wx_temp_c|wx_apparent_c|wx_rh_pct|wx_wind_ms|wx_precip_mm`), `adjustment` (`raw|calendar_residual`), `count_band`, `lag_hours` (`24|168` on `recurrence`; `0..336` on `acf`), `series` (`raw|diff24` on `acf`), `measure`, `bin`, `stat`, `date_from` (`YYYY-MM-DD`), `date_to` (`YYYY-MM-DD`).
 * **Real Analytics Filter Matrix (`DATA_MODE=analytics`, per `v2/analytics/README.md`):**
   * `profile`: Named periods (`all|train|cv|validation|test`) support `season × day_type × hour_bin` OR `weekday × hour_bin`. Years (`YYYY`) support `day_type` OR `hour_bin` (not both). Months (`YYYY-MM`) support `day_type` only. `measure=evening_minus_overnight` requires `hour_bin=all`. Unsupported combinations return `400 UNSUPPORTED_FILTER_COMBINATION`.
   * `days`: Supports `period` and `date_from`/`date_to` only; preserves `null` on incomplete boundary days (`2011-11-23` [15h], `2014-02-28` [0h]).
   * `coverage`: Supports `period`, `count_band` (`all|Q1|Q2|Q3|Q4|missing`), `stat` only.
+  * `coverage_details`: Supports `period` (`all`, named splits, `YYYY`, `YYYY-MM`) only; disambiguates reporting homes, complete homes, missing half-hour readings in span, and terminal boundary nulls.
   * `weather` / `weather_bins` & `assoc` / `weather_assoc`: Named periods only; supports `season × time_band`, `day_type × time_band`, or (for `period ∈ {all, train}` only) `day_type × hour_bin`. Rejects simultaneous `season × day_type`, `time_band × hour_bin`, `season × hour_bin`, or `hour_bin` on `cv`/`validation`/`test` with `400 UNSUPPORTED_FILTER_COMBINATION`.
   * `recurrence`: Named periods only × `season` × `day_type` × `lag_hours` (`24|168`) × `measure` (`level_pair|lag_difference`). Rejects yearly/monthly periods with `400 UNSUPPORTED_FILTER_COMBINATION`.
+  * `acf`: Contiguous named periods only (`all|train|cv|validation|test`) × `series` (`raw|diff24`) × `lag_hours` (`0..336`). Rejects `season`, `day_type`, or monthly/yearly periods with `400 UNSUPPORTED_FILTER_COMBINATION` because correlograms require continuous hourly grids.
+  * `heatmap`: Named periods only (`all|train|cv|validation|test`) × `season` (`all|DJF|MAM|JJA|SON`) × `weekday` × `hour_bin`, serving exact `7 × 24` weekday-by-hour quantiles and support counts.
 
 **Example (`GET /api/analytics?view=weather&field=wx_temp_c&adjustment=calendar_residual`):**
 ```json

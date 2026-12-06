@@ -211,10 +211,14 @@ export function QuantileChart({
           {/* X-axis labels */}
           {points.map((p, idx) => {
             const step = points.length > 14 ? 2 : 1;
-            if (idx % step !== 0 && idx !== points.length - 1) return null;
+            const isLast = idx === points.length - 1;
+            if (step > 1 && idx === points.length - 2 && (points.length - 1) % step !== 0) {
+              return null;
+            }
+            if (idx % step !== 0 && !isLast) return null;
             const cx = mode === "bar" ? pad.left + (idx + 0.5) * barStep : xPos(idx);
             return (
-              <text key={p.label} x={cx} y={H - 18} textAnchor="middle" fontSize="11" fill="#4b5563">
+              <text key={`${p.label}-${idx}`} x={cx} y={H - 18} textAnchor="middle" fontSize="11" fill="#4b5563">
                 {p.label}
               </text>
             );
