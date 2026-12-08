@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { BenchmarkMethodId, MethodId, Phase, Role, TrainedMethodId } from "./types.js";
 
 export const RECORDED_TS_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/;
@@ -78,6 +79,23 @@ export const CASE_REASONS = new Set<string>([
   "benchmark_win",
   "low_error"
 ]);
+
+export const XAI_SCOPES = new Set<string>(["local", "global", "rule"]);
+export const FEATURE_GROUPS = new Set<string>(["calendar", "interaction", "lag", "history", "weather"]);
+export const FEATURE_STAGES = new Set<string>(["selected", "blocked"]);
+export const ENGINEERING_STAGES = new Set<string>([
+  "raw",
+  "bronze",
+  "silver",
+  "gold",
+  "weather_enrich",
+  "feature_serving"
+]);
+
+export const MAX_PAGE_LIMIT = 500;
+export const DEFAULT_PAGE_LIMIT = 100;
+export const MAX_QUERY_STRING_LENGTH = 2048;
+export const MAX_CURSOR_LENGTH = 512;
 
 export class ValidationError extends Error {
   public readonly status: number;
@@ -160,6 +178,21 @@ export function parseBooleanParam(raw: unknown, field: string, defaultValue: boo
   );
 }
 
+export function parseOptionalBooleanParam(raw: unknown, field: string): boolean | undefined {
+  const val = getSingleQueryParam(raw, field);
+  if (val === undefined) {
+    return undefined;
+  }
+  if (val === "true") return true;
+  if (val === "false") return false;
+  throw new ValidationError(
+    422,
+    "INVALID_BOOLEAN",
+    `Parameter '${field}' must be 'true' or 'false'.`,
+    field
+  );
+}
+
 export function parseHorizonParam(raw: unknown, field = "h"): number {
   const val = getSingleQueryParam(raw, field);
   if (val === undefined) {
@@ -173,6 +206,88 @@ export function parseHorizonParam(raw: unknown, field = "h"): number {
     throw new ValidationError(422, "INVALID_HORIZON", `Parameter '${field}' must be between 1 and 24.`, field);
   }
   return parsed;
+}
+
+export function parsePageLimitParam(
+  raw: unknown,
+  defaultValue: number = DEFAULT_PAGE_LIMIT,
+  maxLimit: number = MAX_PAGE_LIMIT,
+  field = "limit"
+): number {
+  const val = getSingleQueryParam(raw, field);
+  if (val === undefined) {
+    return defaultValue;
+  }
+  if (!/^\d+$/.test(val)) {
+    throw new ValidationError(
+      422,
+      "INVALID_PARAMETER",
+      `Parameter '${field}' must be an integer between 1 and ${maxLimit}.`,
+      field
+    );
+  }
+  const parsed = Number(val);
+  if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > maxLimit) {
+    throw new ValidationError(
+      422,
+      "INVALID_PARAMETER",
+      `Parameter '${field}' must be between 1 and ${maxLimit}.`,
+      field
+    );
+  }
+  return parsed;
+}
+
+export function parseMethodListParam(
+  raw: unknown,
+  field = "methods",
+  required = false
+): MethodId[] | undefined {
+  const val = getSingleQueryParam(raw, field);
+  if (val === undefined) {
+    if (required) {
+      throw new ValidationError(422, "MISSING_PARAMETER", `Parameter '${field}' is required.`, field);
+    }
+    return undefined;
+  }
+  const parts = val
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+  if (parts.length === 0) {
+    throw new ValidationError(422, "INVALID_PARAMETER", `Parameter '${field}' cannot be empty.`, field);
+  }
+  if (parts.length > ALL_METHODS.size) {
+    throw new ValidationError(
+      422,
+      "INVALID_PARAMETER",
+      `Parameter '${field}' cannot contain more than ${ALL_METHODS.size} methods.`,
+      field
+    );
+  }
+  const seen = new Set<string>();
+  const out: MethodId[] = [];
+  for (const m of parts) {
+    if (!ALL_METHODS.has(m as MethodId)) {
+      throw new ValidationError(
+        422,
+        "INVALID_PARAMETER",
+        `Unsupported method '${m}' in '${field}'. Allowed: ${Array.from(ALL_METHODS).join(", ")}.`,
+        field
+      );
+    }
+    if (seen.has(m)) {
+      throw new ValidationError(
+        422,
+        "INVALID_PARAMETER",
+        `Duplicate method '${m}' in '${field}'.`,
+        field
+      );
+    }
+    seen.add(m);
+    out.push(m as MethodId);
+  }
+  return out;
 }
 
 export function assertEnum<T extends string>(
@@ -196,4 +311,94 @@ export function assertEnum<T extends string>(
     );
   }
   return value as T;
+}
+
+function stableStringify(value: unknown): string {
+  if (value === null || typeof value !== "object") {
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((v) => stableStringify(v)).join(",")}]`;
+  }
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([, v]) => v !== undefined)
+    .sort(([a], [b]) => a.localeCompare(b));
+  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableStringify(v)}`).join(",")}}`;
+}
+
+export function computeFilterHash(filters: Record<string, unknown>): string {
+  return crypto.createHash("sha256").update(stableStringify(filters)).digest("hex").slice(0, 16);
+}
+
+interface CursorPayload {
+  v: 1;
+  r: string;
+  h: string;
+  o: number;
+}
+
+export function encodeCursor(release: string, filterHash: string, offset: number): string {
+  const payload: CursorPayload = { v: 1, r: release, h: filterHash, o: offset };
+  return Buffer.from(JSON.stringify(payload), "utf-8").toString("base64url");
+}
+
+export function decodeCursor(
+  cursorRaw: string,
+  expectedRelease: string,
+  expectedFilterHash: string,
+  totalRows: number
+): number {
+  if (cursorRaw.length === 0 || cursorRaw.length > MAX_CURSOR_LENGTH || !/^[A-Za-z0-9_-]+$/.test(cursorRaw)) {
+    throw new ValidationError(422, "INVALID_CURSOR", "Pagination cursor is malformed.", "cursor");
+  }
+  let parsed: unknown;
+  try {
+    const json = Buffer.from(cursorRaw, "base64url").toString("utf-8");
+    parsed = JSON.parse(json) as unknown;
+  } catch {
+    throw new ValidationError(422, "INVALID_CURSOR", "Pagination cursor could not be decoded.", "cursor");
+  }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    throw new ValidationError(422, "INVALID_CURSOR", "Pagination cursor payload is invalid.", "cursor");
+  }
+  const obj = parsed as Record<string, unknown>;
+  if (obj.v !== 1 || typeof obj.r !== "string" || typeof obj.h !== "string" || typeof obj.o !== "number") {
+    throw new ValidationError(422, "INVALID_CURSOR", "Pagination cursor schema is invalid.", "cursor");
+  }
+  if (obj.r !== expectedRelease) {
+    throw new ValidationError(
+      422,
+      "INVALID_CURSOR",
+      "Pagination cursor does not match the active serving release.",
+      "cursor"
+    );
+  }
+  if (obj.h !== expectedFilterHash) {
+    throw new ValidationError(
+      422,
+      "INVALID_CURSOR",
+      "Pagination cursor is bound to a different filter combination.",
+      "cursor"
+    );
+  }
+  if (!Number.isSafeInteger(obj.o) || obj.o < 0 || (totalRows > 0 && obj.o >= totalRows) || (totalRows === 0 && obj.o > 0)) {
+    throw new ValidationError(
+      422,
+      "INVALID_CURSOR",
+      "Pagination cursor offset is out of range for the active result set.",
+      "cursor"
+    );
+  }
+  return obj.o;
+}
+
+export function sanitizeClientErrorMessage(raw: string | undefined, fallback: string): string {
+  if (!raw || raw.trim().length === 0) {
+    return fallback;
+  }
+  // Never expose OS filesystem paths or stack traces to HTTP clients.
+  if (/[A-Za-z]:\\|\/Users\/|\/home\/|\/app\/|\/tmp\/|node_modules|\n\s+at\s/.test(raw)) {
+    return fallback;
+  }
+  return raw;
 }

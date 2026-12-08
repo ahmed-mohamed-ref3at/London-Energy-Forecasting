@@ -1,0 +1,1105 @@
+openapi: 3.1.0
+info:
+  title: Hindcast London V2 — Production Read-Only Backend API
+  version: 1.0.0
+  description: >
+    Reconciled, executable OpenAPI 3.1 contract for the Hindcast London V2 read-only
+    Node.js/Express serving API operating on frozen A4.final scientific artifacts
+    (DATA_MODE=release, synthetic=false), while preserving J3 analytics-only
+    (DATA_MODE=analytics) and J2.fixture (DATA_MODE=fixture) modes.
+    All recorded meter-clock timestamps are timezone-naive (YYYY-MM-DDTHH:MM:SS) under
+    clock_status='assumed_gmt'. Pre-reveal forecast responses strictly omit forecast-day
+    actuals, signed errors, realized weather, and target-day home counts.
+  license:
+    name: Project Internal / Open-Meteo CC-BY-4.0 Weather Attribution
+servers:
+  - url: http://localhost:4000
+    description: Local native or Docker container serving instance
+tags:
+  - name: Operations
+    description: Process liveness and verified scientific readiness
+  - name: Metadata
+    description: Study scope, origin catalog, protocol, governance gates, and provenance
+  - name: Energy Analytics
+    description: Real Y3/Y4 and J3 descriptive analytical tables
+  - name: Forecast Replay
+    description: 24-hour forecast replay and aligned multi-model comparison with reveal boundary
+  - name: Explainability
+    description: Verified model-specific local XAI, deterministic benchmark rules, and global XAI
+  - name: Performance & Cases
+    description: Paginated unified comparison scores, CSV export, and outcome-selected cases
+  - name: Engineering & Experiments
+    description: Data pipeline lineage, feature dictionary/screening, and experiment fit ledgers
+
+paths:
+  /api/live:
+    get:
+      tags: [Operations]
+      operationId: getLiveness
+      summary: Process liveness probe independent of scientific readiness
+      description: Always returns 200 when the HTTP process is alive, even while release loading failed (503 on /api/health).
+      responses:
+        '200':
+          description: Process is alive
+          headers:
+            Cache-Control:
+              schema: { type: string, example: no-store }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    const: alive
+
+  /api/health:
+    get:
+      tags: [Operations]
+      operationId: getHealth
+      summary: Verified scientific release readiness probe
+      description: >
+        Returns 200 only when the full required release passes SHA-256 manifest verification,
+        schema/clock checks, and all 7 P3-03 XAI safeguards. Returns 503 RELEASE_UNAVAILABLE
+        when loading failed or required artifacts are unavailable.
+      responses:
+        '200':
+          description: Release store verified and ready
+          headers:
+            Cache-Control:
+              schema: { type: string, example: no-store }
+            X-Release:
+              schema: { type: string, example: a4-final-v2 }
+            X-Synthetic:
+              schema: { type: string, example: 'false' }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/EnvelopeBase'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/HealthData'
+        '503':
+          $ref: '#/components/responses/ReleaseUnavailable'
+
+  /api/meta:
+    get:
+      tags: [Metadata]
+      operationId: getMeta
+      summary: Release catalog, 392 eligible origins, headline metrics, milestones, and sources
+      responses:
+        '200':
+          description: Authentic release metadata
+          headers:
+            Cache-Control:
+              schema: { type: string, example: 'public, max-age=300' }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/EnvelopeBase'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/MetaData'
+        '503':
+          $ref: '#/components/responses/ReleaseUnavailable'
+
+  /api/methods:
+    get:
+      tags: [Metadata]
+      operationId: getMethods
+      summary: Scientific protocol, clock/weather policy, live governance gates, and accepted limitations
+      responses:
+        '200':
+          description: Protocol, limitations, and provenance
+          headers:
+            Cache-Control:
+              schema: { type: string, example: 'public, max-age=300' }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/EnvelopeBase'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required: [target, unit, clock, weather, exposure_note, reveal_policy, windows, xai_tolerances]
+                        properties:
+                          target: { type: string }
+                          target_definition: { type: string }
+                          unit: { type: string }
+                          protocol_version: { type: string }
+                          protocol_status: { type: string }
+                          clock: { type: object }
+                          weather: { type: object }
+                          weather_alignment: { type: object }
+                          frozen_f1_cutpoints: { type: object }
+                          feature_exclusions: { type: array, items: { type: object } }
+                          sparse_cell_threshold: { type: integer }
+                          exposure_note: { type: string }
+                          reveal_policy: { type: string }
+                          windows: { type: [object, 'null'] }
+                          xai_tolerances: { type: object }
+                          benchmark_rules: { type: [object, 'null'] }
+                          selection_rules: { type: object }
+                          paired_bootstrap: { type: [object, 'null'] }
+                          governance_gates:
+                            type: array
+                            items: { $ref: '#/components/schemas/GovernanceGate' }
+                          accepted_limitations:
+                            type: array
+                            items: { type: object }
+                          reproducibility: { type: object }
+                          sources: { type: array, items: { type: object } }
+        '503':
+          $ref: '#/components/responses/ReleaseUnavailable'
+
+  /api/analytics:
+    get:
+      tags: [Energy Analytics]
+      operationId: getAnalytics
+      summary: Real Y3/Y4 and J3 descriptive analytical tables with strict filter-matrix enforcement
+      description: >
+        Serves precomputed analytical views (profile, days, coverage, coverage_details,
+        weather/weather_bins, assoc/weather_assoc, recurrence, acf, heatmap).
+        Unsupported filter combinations return 400 UNSUPPORTED_FILTER_COMBINATION; invalid scalars return 422.
+      parameters:
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [profile, days, coverage, coverage_details, weather, weather_bins, assoc, weather_assoc, recurrence, acf, heatmap, enriched, availability]
+        - name: period
+          in: query
+          schema: { type: string }
+        - name: season
+          in: query
+          schema: { type: string, enum: [DJF, MAM, JJA, SON, all] }
+        - name: day_type
+          in: query
+          schema: { type: string, enum: [weekday, weekend, all] }
+        - name: weekday
+          in: query
+          schema: { type: string }
+        - name: hour_bin
+          in: query
+          schema: { type: string }
+        - name: time_band
+          in: query
+          schema: { type: string, enum: [overnight, morning, afternoon, evening, late, all] }
+        - name: field
+          in: query
+          schema: { type: string, enum: [wx_temp_c, wx_apparent_c, wx_rh_pct, wx_wind_ms, wx_precip_mm] }
+        - name: adjustment
+          in: query
+          schema: { type: string, enum: [raw, calendar_residual] }
+        - name: count_band
+          in: query
+          schema: { type: string }
+        - name: lag_hours
+          in: query
+          schema: { type: integer, minimum: 0, maximum: 336 }
+        - name: series
+          in: query
+          schema: { type: string, enum: [raw, diff24] }
+        - name: measure
+          in: query
+          schema: { type: string }
+        - name: bin
+          in: query
+          schema: { type: string }
+        - name: stat
+          in: query
+          schema: { type: string }
+        - name: date_from
+          in: query
+          schema: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        - name: date_to
+          in: query
+          schema: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+      responses:
+        '200':
+          description: Filtered analytical slice (or valid empty slice)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/EnvelopeBase'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required: [view, status, rows]
+                        properties:
+                          view: { type: string }
+                          status: { type: string, enum: [ok, empty] }
+                          reason: { type: string }
+                          sparse_cell_threshold: { type: integer }
+                          rows: { type: array, items: { type: object } }
+                          summary: { type: array, items: { type: object } }
+        '400':
+          $ref: '#/components/responses/UnsupportedFilterCombination'
+        '422':
+          $ref: '#/components/responses/InvalidParameter'
+        '503':
+          $ref: '#/components/responses/ReleaseUnavailable'
+
+  /api/forecast:
+    get:
+      tags: [Forecast Replay]
+      operationId: getForecast
+      summary: Single-method 24-hour forecast replay with server-enforced reveal boundary
+      description: >
+        Accepts any of the 7 primary methods (arima, sarimax, ridge, xgboost, yesterday, weekly, four_week),
+        resolving canonical finalist configurations from frozen selection.json (or an explicit config_id control).
+        Pre-reveal (reveal=false, default) emits exact 168h pre-origin history [origin-168h, origin) and 24
+        forecast points with zero actuals, errors, or target-day weather/counts. Post-reveal (reveal=true)
+        returns private no-store cache headers, identical y_pred, plus y_true, signed_error, daily_mae,
+        and 24-hour post_reveal_context.
+      parameters:
+        - name: origin
+          in: query
+          required: true
+          schema: { $ref: '#/components/schemas/Origin' }
+        - name: method_id
+          in: query
+          required: true
+          schema: { $ref: '#/components/schemas/Method' }
+        - name: config_id
+          in: query
+          required: false
+          description: Optional experimental control configuration ID (defaults to frozen selection.json primary config).
+          schema: { type: string }
+        - name: benchmark_id
+          in: query
+          required: false
+          schema: { type: string, enum: [none, yesterday, weekly, four_week] }
+        - name: reveal
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: Pre-reveal BlindDay or post-reveal RevealedDay payload
+          headers:
+            X-Reveal-State:
+              schema: { type: string, enum: [pre_reveal, post_reveal] }
+            Cache-Control:
+              schema: { type: string, description: 'public, max-age=300 for reveal=false; private, no-store for reveal=true' }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/EnvelopeBase'
+                  - type: object
+                    properties:
+                      data:
+                        oneOf:
+                          - $ref: '#/components/schemas/BlindDay'
+                          - $ref: '#/components/schemas/RevealedDay'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InvalidParameter'
+        '503':
+          $ref: '#/components/responses/ReleaseUnavailable'
+
+  /api/forecast/compare:
+    get:
+      tags: [Forecast Replay]
+      operationId: compareForecasts
+      summary: Aligned multi-model 24-hour forecast comparison on exact shared keys
+      description: >
+        Returns 1 to 7 primary methods aligned strictly on (phase, fold_id, origin, target_ts, h)
+        with verified actuals agreement (<= 1e-10), a single shared 168h pre-origin history, and
+        strict pre-reveal vs post-reveal isolation.
+      parameters:
+        - name: origin
+          in: query
+          required: true
+          schema: { $ref: '#/components/schemas/Origin' }
+        - name: methods
+          in: query
+          required: true
+          description: Comma-separated list of 1..7 distinct Method IDs (e.g. xgboost,sarimax,ridge,weekly).
+          schema: { type: string }
+        - name: reveal
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: Aligned multi-model comparison payload
+          headers:
+            X-Reveal-State:
+              schema: { type: string, enum: [pre_reveal, post_reveal] }
+            Cache-Control:
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/EnvelopeBase'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CompareDay'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InvalidParameter'
+        '503':
+          $ref: '#/components/responses/ReleaseUnavailable'
+
+  /api/xai:
+    get:
+      tags: [Explainability]
+      operationId: getXai
+      summary: Local trained-model XAI, deterministic benchmark rule explanation, or global XAI
+      description: >
+        scope=local resolves a verified full 8-field forecast key across all 37,632 primary points
+        and remains strictly blind-safe. scope=rule explains deterministic benchmark lags strictly
+        from pre-origin history. scope=global serves paginated global XAI with explicit scale metadata.
+      parameters:
+        - name: scope
+          in: query
+          required: true
+          schema: { type: string, enum: [local, global, rule] }
+        - name: method_id
+          in: query
+          schema: { $ref: '#/components/schemas/Method' }
+        - name: config_id
+          in: query
+          schema: { type: string }
+        - name: origin
+          in: query
+          schema: { $ref: '#/components/schemas/Origin' }
+        - name: h
+          in: query
+          schema: { $ref: '#/components/schemas/H' }
+        - name: phase
+          in: query
+          schema: { type: string, enum: [cv, validation, test] }
+        - name: fold_id
+          in: query
+          schema: { type: string, enum: [F1, F2, F3, F4, F5, all, none] }
+        - name: fit_id
+          in: query
+          schema: { type: string }
+        - name: group
+          in: query
+          schema: { type: string }
+        - name: stat
+          in: query
+          schema: { type: string }
+        - name: h_or_all
+          in: query
+          schema: { type: string }
+        - name: day_type
+          in: query
+          schema: { type: string, enum: [weekday, weekend, all] }
+        - name: cursor
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 500 }
+      responses:
+        '200':
+          description: Verified local, rule, unavailable, or global XAI response
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/EnvelopeBase'
+                  - type: object
+                    properties:
+                      data:
+                        oneOf:
+                          - $ref: '#/components/schemas/LocalXaiData'
+                          - $ref: '#/components/schemas/RuleXaiData'
+                          - $ref: '#/components/schemas/UnavailableLocalXaiData'
+                          - $ref: '#/components/schemas/GlobalXaiData'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InvalidParameter'
+        '503':
+          $ref: '#/components/responses/ReleaseUnavailable'
+
+  /api/comparison:
+    get:
+      tags: [Performance & Cases]
+      operationId: getComparison
+      summary: Filtered, deterministically sorted, cursor-paginated comparison scores (SCO)
+      description: >
+        Filters all 67,639 verified score rows BEFORE pagination over canonical key order.
+        Opaque base64url cursor is bound to active release and active filter hash; invalid or
+        mismatched cursors fail explicitly with 422 INVALID_CURSOR.
+      parameters:
+        - name: phase
+          in: query
+          schema: { type: string, enum: [cv, validation, test] }
+        - name: fold_id
+          in: query
+          schema: { type: string, enum: [F1, F2, F3, F4, F5, all, none] }
+        - name: methods
+          in: query
+          description: Comma-separated list of Method IDs
+          schema: { type: string }
+        - name: config_id
+          in: query
+          schema: { type: string }
+        - name: role
+          in: query
+          schema: { type: string, enum: [default, reference, candidate, finalist, benchmark] }
+        - name: metric
+          in: query
+          schema: { type: string, enum: [mae, rmse, bias, r2, skill, peak_hour_abs_error, paired_mae_delta] }
+        - name: slice
+          in: query
+          schema: { type: string, enum: [all, horizon, weekday, month, season, evening, demand_band, coverage_band, weekday_horizon] }
+        - name: slice_value
+          in: query
+          schema: { type: string }
+        - name: ref_id
+          in: query
+          schema: { type: string }
+        - name: cursor
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 100 }
+      responses:
+        '200':
+          description: Paginated score rows
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/EnvelopeBase'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ComparisonScoresData'
+        '422':
+          $ref: '#/components/responses/InvalidParameter'
+        '503':
+          $ref: '#/components/responses/ReleaseUnavailable'
+
+  /api/comparison/export:
+    get:
+      tags: [Performance & Cases]
+      operationId: exportComparisonCsv
+      summary: Full filtered comparison score export as UTF-8 CSV (all pages, exact source precision)
+      description: >
+        Applies the identical filter predicate as /api/comparison across all pages, emitting exact
+        SCO columns in canonical key order with unrounded floating-point precision. Empty slices
+        return the header row only.
+      parameters:
+        - name: phase
+          in: query
+          schema: { type: string, enum: [cv, validation, test] }
+        - name: fold_id
+          in: query
+          schema: { type: string, enum: [F1, F2, F3, F4, F5, all, none] }
+        - name: methods
+          in: query
+          schema: { type: string }
+        - name: config_id
+          in: query
+          schema: { type: string }
+        - name: role
+          in: query
+          schema: { type: string, enum: [default, reference, candidate, finalist, benchmark] }
+        - name: metric
+          in: query
+          schema: { type: string, enum: [mae, rmse, bias, r2, skill, peak_hour_abs_error, paired_mae_delta] }
+        - name: slice
+          in: query
+          schema: { type: string, enum: [all, horizon, weekday, month, season, evening, demand_band, coverage_band, weekday_horizon] }
+        - name: slice_value
+          in: query
+          schema: { type: string }
+        - name: ref_id
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: UTF-8 CSV file
+          headers:
+            Content-Disposition:
+              schema: { type: string, example: 'attachment; filename="hindcast-london-comparison.csv"' }
+            X-Release:
+              schema: { type: string }
+            X-Synthetic:
+              schema: { type: string }
+            X-Total-Rows:
+              schema: { type: integer }
+          content:
+            text/csv:
+              schema: { type: string }
+        '422':
+          $ref: '#/components/responses/InvalidParameter'
+        '503':
+          $ref: '#/components/responses/ReleaseUnavailable'
+
+  /api/cases:
+    get:
+      tags: [Performance & Cases]
+      operationId: getCases
+      summary: Outcome-selected representative test cases with replay links
+      parameters:
+        - name: phase
+          in: query
+          schema: { type: string, enum: [cv, validation, test] }
+        - name: method_id
+          in: query
+          schema: { $ref: '#/components/schemas/Method' }
+        - name: ref_id
+          in: query
+          schema: { type: string }
+        - name: reason
+          in: query
+          schema: { type: string, enum: [typical, high_error, trained_win, benchmark_win, low_error] }
+      responses:
+        '200':
+          description: Filtered representative cases
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/EnvelopeBase'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required: [status, retrospective_note, rows]
+                        properties:
+                          status: { type: string, enum: [ok, empty] }
+                          reason: { type: string }
+                          retrospective_note: { type: string }
+                          rows: { type: array, items: { type: object } }
+        '422':
+          $ref: '#/components/responses/InvalidParameter'
+        '503':
+          $ref: '#/components/responses/ReleaseUnavailable'
+
+  /api/engineering:
+    get:
+      tags: [Engineering & Experiments]
+      operationId: getEngineering
+      summary: Pipeline lineage stages, source-audit counts, Silver quarantine rules & documented aggregate lookup
+      description: >
+        Requires DATA_MODE=release. Distinguishes verified repository artifacts, documented source-audit
+        counts, illustrative target-construction math, and unavailable private household logs.
+      parameters:
+        - name: stage
+          in: query
+          schema: { type: string, enum: [raw, bronze, silver, gold, weather_enrich, feature_serving] }
+        - name: target_ts
+          in: query
+          description: Optional timezone-naive recorded timestamp YYYY-MM-DDTHH:MM:SS to retrieve one documented BASE/ENRICH aggregate row.
+          schema: { type: string, pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$' }
+      responses:
+        '200':
+          description: Engineering lineage, quality metrics, and optional documented aggregate
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/EnvelopeBase'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required: [target_definition, construction_illustration, stages, quality, silver_quarantine_reasons, quarantine_overlap_note, unavailable_private_evidence]
+                        properties:
+                          target_definition: { type: string }
+                          construction_illustration: { type: object }
+                          stages: { type: array, items: { $ref: '#/components/schemas/EngineeringStage' } }
+                          quality: { type: array, items: { type: object } }
+                          silver_quarantine_reasons: { type: array, items: { type: object } }
+                          quarantine_overlap_note: { type: string }
+                          unavailable_private_evidence: { type: array, items: { type: object } }
+                          coverage_summary: { type: array, items: { type: object } }
+                          documented_aggregate: { type: object }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InvalidParameter'
+        '503':
+          $ref: '#/components/responses/ReleaseUnavailable'
+
+  /api/features:
+    get:
+      tags: [Engineering & Experiments]
+      operationId: getFeatures
+      summary: Joined feature dictionary, issue-time availability audit, 5-fold screening & model dispositions
+      parameters:
+        - name: group
+          in: query
+          schema: { type: string, enum: [calendar, interaction, lag, history, weather] }
+        - name: feature
+          in: query
+          schema: { type: string }
+        - name: stage
+          in: query
+          schema: { type: string, enum: [selected, blocked] }
+        - name: cursor
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 100 }
+      responses:
+        '200':
+          description: Paginated feature dictionary records
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/EnvelopeBase'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required: [status, total_rows, returned_rows, limit, next_cursor, group_availability_summary, rows]
+                        properties:
+                          status: { type: string, enum: [ok, empty] }
+                          reason: { type: string }
+                          total_rows: { type: integer }
+                          returned_rows: { type: integer }
+                          limit: { type: integer }
+                          next_cursor: { type: [string, 'null'] }
+                          group_availability_summary: { type: array, items: { type: object } }
+                          rows: { type: array, items: { type: object } }
+        '422':
+          $ref: '#/components/responses/InvalidParameter'
+        '503':
+          $ref: '#/components/responses/ReleaseUnavailable'
+
+  /api/experiments:
+    get:
+      tags: [Engineering & Experiments]
+      operationId: getExperiments
+      summary: Joined fit & metric ledgers, frozen selection rationale, ineligible/non-convergent records & bundle metadata
+      parameters:
+        - name: method_id
+          in: query
+          schema: { $ref: '#/components/schemas/Method' }
+        - name: phase
+          in: query
+          schema: { type: string, enum: [cv, validation, test] }
+        - name: role
+          in: query
+          schema: { type: string, enum: [default, reference, candidate, finalist, benchmark, ineligible] }
+        - name: config_id
+          in: query
+          schema: { type: string }
+        - name: eligible
+          in: query
+          schema: { type: boolean }
+        - name: cursor
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 100 }
+      responses:
+        '200':
+          description: Paginated experiment fit records with selection rationale & bundle provenance
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/EnvelopeBase'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required: [status, total_rows, returned_rows, limit, next_cursor, selection_summary, model_bundles, rows]
+                        properties:
+                          status: { type: string, enum: [ok, empty] }
+                          reason: { type: string }
+                          total_rows: { type: integer }
+                          returned_rows: { type: integer }
+                          limit: { type: integer }
+                          next_cursor: { type: [string, 'null'] }
+                          selection_summary: { type: object }
+                          model_bundles: { type: object }
+                          rows: { type: array, items: { type: object } }
+        '422':
+          $ref: '#/components/responses/InvalidParameter'
+        '503':
+          $ref: '#/components/responses/ReleaseUnavailable'
+
+components:
+  responses:
+    UnsupportedFilterCombination:
+      description: Unsupported analytical filter combination or malformed analytical date range
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Requested origin, timestamp, method, or route does not exist
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    InvalidParameter:
+      description: Invalid query parameter, enum, timestamp, horizon, repeated scalar, or invalid cursor
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ReleaseUnavailable:
+      description: Required validated serving release is unavailable (fails closed)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    EnvelopeBase:
+      type: object
+      required: [release, synthetic, applied_filters, data]
+      properties:
+        release: { type: string }
+        synthetic: { type: boolean }
+        applied_filters: { type: object }
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        field: { type: string }
+        subsystems: { type: object }
+
+    Method:
+      type: string
+      enum: [arima, sarimax, ridge, xgboost, yesterday, weekly, four_week]
+
+    TrainedMethod:
+      type: string
+      enum: [arima, sarimax, ridge, xgboost]
+
+    Origin:
+      type: string
+      pattern: '^\d{4}-\d{2}-\d{2}T00:00:00$'
+
+    H:
+      type: integer
+      minimum: 1
+      maximum: 24
+
+    GovernanceGate:
+      type: object
+      required: [checkpoint, responsibility, status]
+      properties:
+        checkpoint: { type: string }
+        responsibility: { type: string }
+        status: { type: string }
+
+    HealthData:
+      type: object
+      required: [status, mode, release, synthetic]
+      properties:
+        status: { type: string, enum: [ready] }
+        mode: { type: string, enum: [fixture, analytics, release] }
+        release: { type: string }
+        synthetic: { type: boolean }
+        analytics_ready: { type: boolean }
+        forecast_ready: { type: boolean }
+        xai_ready: { type: boolean }
+        comparison_ready: { type: boolean }
+        cases_ready: { type: boolean }
+        engineering_ready: { type: boolean }
+        features_ready: { type: boolean }
+        experiments_ready: { type: boolean }
+        manifest_sha256: { type: string }
+        verified_artifacts_count: { type: integer }
+        loaded_at_utc: { type: string }
+        subsystems: { type: object }
+
+    MetaData:
+      type: object
+      required: [available_origins, target, unit, evidence_counts, sources, model_ids, benchmark_ids]
+      properties:
+        product_title: { type: string }
+        header_label: { type: string }
+        target: { type: string }
+        unit: { type: string }
+        protocol_version: { type: string }
+        default_origin: { $ref: '#/components/schemas/Origin' }
+        available_origins:
+          type: array
+          items: { $ref: '#/components/schemas/Origin' }
+        origin_catalog:
+          type: array
+          items:
+            type: object
+            required: [origin, phase, fold_id]
+            properties:
+              origin: { $ref: '#/components/schemas/Origin' }
+              phase: { type: string, enum: [cv, validation, test] }
+              fold_id: { type: string }
+        primary_configs: { type: object }
+        headline_metrics: { type: object }
+        milestones: { type: array, items: { $ref: '#/components/schemas/GovernanceGate' } }
+        evidence_counts: { type: object }
+        model_ids: { type: array, items: { type: string } }
+        benchmark_ids: { type: array, items: { type: string } }
+        sources: { type: array, items: { type: object } }
+
+    ForecastKey:
+      type: object
+      required: [method_id, config_id, fit_id, phase, fold_id, origin, target_ts, h]
+      properties:
+        method_id: { $ref: '#/components/schemas/Method' }
+        config_id: { type: string }
+        fit_id: { type: string }
+        phase: { type: string, enum: [cv, validation, test] }
+        fold_id: { type: string }
+        origin: { $ref: '#/components/schemas/Origin' }
+        target_ts: { type: string }
+        h: { $ref: '#/components/schemas/H' }
+
+    HistoryPoint:
+      type: object
+      required: [target_ts, y]
+      additionalProperties: false
+      properties:
+        target_ts: { type: string }
+        y: { type: [number, 'null'] }
+
+    BlindPoint:
+      type: object
+      required: [h, target_ts, y_pred]
+      additionalProperties: false
+      properties:
+        h: { $ref: '#/components/schemas/H' }
+        target_ts: { type: string }
+        y_pred: { type: number }
+        benchmark_pred: { type: number }
+
+    RevealedPoint:
+      type: object
+      required: [h, target_ts, y_pred, y_true, signed_error]
+      properties:
+        h: { $ref: '#/components/schemas/H' }
+        target_ts: { type: string }
+        y_pred: { type: number }
+        benchmark_pred: { type: number }
+        y_true: { type: number }
+        signed_error: { type: number }
+
+    BlindDay:
+      type: object
+      required: [origin, method_id, config_id, fit_id, phase, fold_id, unit, revealed, history, points]
+      additionalProperties: false
+      properties:
+        origin: { $ref: '#/components/schemas/Origin' }
+        method_id: { $ref: '#/components/schemas/Method' }
+        config_id: { type: string }
+        fit_id: { type: string }
+        phase: { type: string, enum: [cv, validation, test] }
+        fold_id: { type: string }
+        benchmark_id: { type: string }
+        unit: { type: string }
+        revealed: { const: false }
+        history:
+          type: array
+          items: { $ref: '#/components/schemas/HistoryPoint' }
+        points:
+          type: array
+          minItems: 24
+          maxItems: 24
+          items: { $ref: '#/components/schemas/BlindPoint' }
+
+    RevealedDay:
+      type: object
+      required: [origin, method_id, config_id, fit_id, phase, fold_id, unit, revealed, daily_mae, history, points]
+      properties:
+        origin: { $ref: '#/components/schemas/Origin' }
+        method_id: { $ref: '#/components/schemas/Method' }
+        config_id: { type: string }
+        fit_id: { type: string }
+        phase: { type: string, enum: [cv, validation, test] }
+        fold_id: { type: string }
+        benchmark_id: { type: string }
+        unit: { type: string }
+        revealed: { const: true }
+        daily_mae: { type: number }
+        benchmark_daily_mae: { type: number }
+        history:
+          type: array
+          items: { $ref: '#/components/schemas/HistoryPoint' }
+        points:
+          type: array
+          minItems: 24
+          maxItems: 24
+          items: { $ref: '#/components/schemas/RevealedPoint' }
+        post_reveal_context: { type: [object, 'null'] }
+
+    CompareDay:
+      type: object
+      required: [origin, phase, fold_id, unit, revealed, history, target_timestamps, series]
+      properties:
+        origin: { $ref: '#/components/schemas/Origin' }
+        phase: { type: string, enum: [cv, validation, test] }
+        fold_id: { type: string }
+        unit: { type: string }
+        revealed: { type: boolean }
+        history:
+          type: array
+          items: { $ref: '#/components/schemas/HistoryPoint' }
+        target_timestamps:
+          type: array
+          minItems: 24
+          maxItems: 24
+          items: { type: string }
+        actuals:
+          type: array
+          description: Present ONLY when revealed=true.
+          items:
+            type: object
+            required: [h, target_ts, y_true]
+            properties:
+              h: { $ref: '#/components/schemas/H' }
+              target_ts: { type: string }
+              y_true: { type: number }
+        series:
+          type: array
+          items: { type: object }
+        post_reveal_context: { type: [object, 'null'] }
+
+    XaiComponent:
+      type: object
+      required: [component, group, contribution, source_ts, source_utc]
+      additionalProperties: false
+      properties:
+        component: { type: string }
+        group: { type: string }
+        contribution: { type: number }
+        source_ts: { type: [string, 'null'] }
+        source_utc: { type: [string, 'null'] }
+
+    LocalXaiData:
+      type: object
+      required: [scope, status, forecast_key, explanation_method, base, point, unit, reference, components]
+      properties:
+        scope: { const: local }
+        status: { const: ok }
+        forecast_key: { $ref: '#/components/schemas/ForecastKey' }
+        explanation_method: { type: string, enum: [last_innovation, reference_exog, linear_centered, tree_contrib] }
+        base: { type: number }
+        point: { type: number }
+        unit: { type: string }
+        reference: { type: string }
+        components:
+          type: array
+          items: { $ref: '#/components/schemas/XaiComponent' }
+        reconciliation:
+          type: object
+          description: Objective additive/prediction reconciliation & artifact digest provenance (blind-safe).
+
+    RuleXaiData:
+      type: object
+      required: [scope, status, forecast_key, rule, formula, point, unit, inputs, note]
+      properties:
+        scope: { const: rule }
+        status: { const: ok }
+        forecast_key: { $ref: '#/components/schemas/ForecastKey' }
+        rule: { type: string }
+        formula: { type: string }
+        point: { type: number }
+        reconstructed_point: { type: [number, 'null'] }
+        abs_error: { type: [number, 'null'] }
+        unit: { type: string }
+        inputs: { type: array, items: { type: object } }
+        note: { type: string }
+
+    UnavailableLocalXaiData:
+      type: object
+      required: [scope, status, reason, forecast_key, unit, components]
+      additionalProperties: false
+      properties:
+        scope: { const: local }
+        status: { const: unavailable }
+        reason: { type: string }
+        forecast_key: { $ref: '#/components/schemas/ForecastKey' }
+        unit: { type: string }
+        components: { type: array, maxItems: 0 }
+
+    GlobalXaiData:
+      type: object
+      required: [scope, status, scale_note, rows]
+      properties:
+        scope: { const: global }
+        status: { type: string, enum: [ok, empty] }
+        reason: { type: string }
+        scale_note: { type: string }
+        homogeneous_scale: { type: boolean }
+        distinct_units: { type: array, items: { type: string } }
+        distinct_stats: { type: array, items: { type: string } }
+        total_rows: { type: integer }
+        returned_rows: { type: integer }
+        limit: { type: integer }
+        next_cursor: { type: [string, 'null'] }
+        rows: { type: array, items: { type: object } }
+
+    ScoreRow:
+      type: object
+      required: [phase, fold_id, method_id, config_id, role, ref_id, slice, slice_value, metric, value, n_days, n_hours, interval_low, interval_high, unit]
+      properties:
+        phase: { type: string, enum: [cv, validation, test] }
+        fold_id: { type: string }
+        method_id: { $ref: '#/components/schemas/Method' }
+        config_id: { type: string }
+        role: { type: string }
+        ref_id: { type: string }
+        slice: { type: string }
+        slice_value: { type: string }
+        metric: { type: string }
+        value: { type: [number, 'null'] }
+        n_days: { type: integer }
+        n_hours: { type: integer }
+        interval_low: { type: [number, 'null'] }
+        interval_high: { type: [number, 'null'] }
+        unit: { type: string }
+
+    ComparisonScoresData:
+      type: object
+      required: [status, exposure_note, rows]
+      properties:
+        status: { type: string, enum: [ok, empty] }
+        reason: { type: string }
+        exposure_note: { type: string }
+        total_rows: { type: integer }
+        returned_rows: { type: integer }
+        limit: { type: integer }
+        next_cursor: { type: [string, 'null'] }
+        rows:
+          type: array
+          items: { $ref: '#/components/schemas/ScoreRow' }
+
+    EngineeringStage:
+      type: object
+      required: [stage, label, grain, inputs, outputs, rules, evidence, availability]
+      properties:
+        stage: { type: string }
+        label: { type: string }
+        grain: { type: string }
+        inputs: { type: array, items: { type: string } }
+        outputs: { type: array, items: { type: string } }
+        rules: { type: array, items: { type: string } }
+        evidence: { type: array, items: { type: string } }
+        availability: { type: string }
+        scripts: { type: array, items: { type: string } }
+        documented_counts: { type: object }
