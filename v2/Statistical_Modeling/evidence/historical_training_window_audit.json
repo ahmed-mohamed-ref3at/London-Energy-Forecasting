@@ -1,0 +1,57 @@
+{
+  "status": "HISTORICAL_NONCONFORMANCE_DISCLOSED",
+  "approved_training_lower_bound": "2012-07-01T00:00:00",
+  "findings": [
+    {
+      "source": "N2_ARIMA/historical_audit_snapshot_fits.csv",
+      "rows": 66,
+      "arima_rows": 24,
+      "affected_arima_rows": 24,
+      "affected_by_phase": {
+        "cv": 20,
+        "validation": 4
+      },
+      "affected_fit_ids": [
+        "arima_100_cv_F1",
+        "arima_100_cv_F2",
+        "arima_100_cv_F3",
+        "arima_100_cv_F4",
+        "arima_100_cv_F5",
+        "arima_100_validation_none",
+        "arima_101_cv_F1",
+        "arima_101_cv_F2",
+        "arima_101_cv_F3",
+        "arima_101_cv_F4",
+        "arima_101_cv_F5",
+        "arima_101_validation_none",
+        "arima_110_cv_F1",
+        "arima_110_cv_F2",
+        "arima_110_cv_F3",
+        "arima_110_cv_F4",
+        "arima_110_cv_F5",
+        "arima_110_validation_none",
+        "arima_default_cv_F1",
+        "arima_default_cv_F2",
+        "arima_default_cv_F3",
+        "arima_default_cv_F4",
+        "arima_default_cv_F5",
+        "arima_default_validation_none"
+      ],
+      "distinct_arima_train_starts": [
+        "2011-11-23 09:00:00"
+      ]
+    },
+    {
+      "source": "N2_ARIMA/phase4_staged_ledgers/fits.csv",
+      "rows": 50,
+      "arima_rows": 20,
+      "affected_arima_rows": 0,
+      "affected_by_phase": {},
+      "affected_fit_ids": [],
+      "distinct_arima_train_starts": [
+        "2012-07-01T00:00:00"
+      ]
+    }
+  ],
+  "implication": "Historical ARIMA records beginning before the approved lower bound are not accepted as protocol-conformant public evidence. They are preserved only as audit history and are excluded from this release payload."
+}

@@ -1,0 +1,9 @@
+deliverable,path,status,evidence,acceptance
+statSRC,v2/statistical/README.md,PARTIAL_IMPLEMENTED,exists; source and test guidance present,No verified consumer acknowledgement or full guide acceptance.
+statS,v2/out/stat/features.csv,PARTIAL_IMPLEMENTED,required 8-column header verified,Selected configuration acceptance remains unproven.
+statP/statF/statM,"v2/out/stat/{predictions.parquet,fits.csv,metrics.csv}",HISTORICAL_OR_PARTIAL,required schemas verified,Rows not accepted wholesale: historical ARIMA lineage is nonconformant; no official final release.
+BEN,v2/out/benchmarks/predictions.parquet,PARTIAL_IMPLEMENTED,PRED schema verified; strict four-week policy documented,Final benchmark stage blocked by A4.freeze.
+statL/statG,"v2/out/stat/{local_xai.parquet,global_xai.csv}",HISTORICAL_OR_DOCUMENTED_ONLY,LOCAL/GLOBAL schemas verified,No accepted final-XAI evidence is included.
+arimaPK/arimaMD,"v2/models/arima/{bundle.zip,metadata.json}",BLOCKED_FOR_ACCEPTANCE,bundle members and metadata-key surface verified,Existence is not accepted final persistence without A4.freeze/B6.select.
+sarimaxPK/sarimaxMD,"v2/models/sarimax/{bundle.zip,metadata.json}",BLOCKED_FOR_ACCEPTANCE,bundle members and metadata-key surface verified,Existence is not accepted final persistence without A4.freeze/B6.select.
+statQ,v2/out/stat/verification.md,HISTORICAL_OR_DOCUMENTED_ONLY,historical verification report exists,Guide-required accepted-final three-origin replay cannot be claimed.

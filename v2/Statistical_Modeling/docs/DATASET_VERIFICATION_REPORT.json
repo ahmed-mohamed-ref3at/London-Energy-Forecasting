@@ -1,0 +1,52 @@
+{
+  "status": "VERIFIED",
+  "verification_scope": "read_only_dataset_identity",
+  "supplied_dataset": {
+    "requested_filename": "energy_weather_hourly(3).parquet",
+    "located_path": "C:\\Users\\noura\\Downloads\\Telegram Desktop\\energy_weather_hourly.parquet",
+    "requested_filename_present": false,
+    "bytes": 1133261,
+    "sha256": "ef2f5bf1cea54a2a176be4043bc51f5994243977aea83def8c00e8d22bbd4cdc",
+    "rows": 19864,
+    "timestamp_column": "hour_start",
+    "timestamp_min": "2011-11-23T09:00:00",
+    "timestamp_max": "2014-02-28T00:00:00",
+    "target_column": "avg_kwh_per_complete_home",
+    "target_dtype": "float64",
+    "target_nonnull": 19863,
+    "column_count": 26
+  },
+  "comparisons": [
+    {
+      "dataset": "v2/data/derived/energy_weather_hourly.parquet",
+      "bytes": 1133068,
+      "sha256": "51ac9a1c28170fc3755209c8b287f79faec9af5bb7bb05ff135d860c8982ec06",
+      "byte_identical": false,
+      "rows_equal": true,
+      "ordered_schema_equal": true,
+      "timestamps_equal": true,
+      "all_26_field_values_equal": true,
+      "target_values_equal": true,
+      "target_max_abs_diff": 0.0
+    },
+    {
+      "dataset": "Task 2/eda_hourly_history.parquet",
+      "bytes": 904658,
+      "sha256": "a7a334693b8f92534b0367e4be83b0248a514d5fced7c6e78b64a84ac05a7dfe",
+      "byte_identical": false,
+      "rows_equal": true,
+      "timestamps_equal": true,
+      "shared_column_count": 18,
+      "all_shared_field_values_equal": true,
+      "target_values_equal": true,
+      "target_max_abs_diff": 0.0,
+      "additional_derived_fields": ["wx_temp_c", "wx_apparent_c", "wx_rh_pct", "wx_wind_ms", "wx_precip_mm", "wx_utc_candidate", "clock_status", "wx_match_status"]
+    }
+  ],
+  "notebook_references": {
+    "Noura_Statistical_Modeling_FINAL.ipynb": "Task 2/eda_hourly_history.parquet",
+    "Noura_Statistical_Modeling_Master_Submission.ipynb": "Task 2/eda_hourly_history.parquet",
+    "historical_operational_notebooks": "v2/data/derived/energy_weather_hourly.parquet"
+  },
+  "restrictions_observed": ["no dataset modification", "no model fitting", "no final-test evaluation", "no source release modification"]
+}
