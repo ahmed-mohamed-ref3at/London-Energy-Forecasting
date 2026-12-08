@@ -1,0 +1,92 @@
+{
+  "atol": 1e-06,
+  "bundle_members": [
+    "fit.pkl",
+    "metadata.json"
+  ],
+  "clock": "timezone-naive recorded meter clock (assumed_gmt)",
+  "config_id": "arima_101",
+  "dependency_pins": {
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "pyarrow": "23.0.1",
+    "python": "3.14.6",
+    "statsmodels": "0.14.6"
+  },
+  "environment": {
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "pyarrow": "23.0.1",
+    "python": "3.14.6",
+    "python_implementation": "CPython",
+    "statsmodels": "0.14.6"
+  },
+  "feature_dtypes": {},
+  "fit_id": "arima_101_test",
+  "fit_id_alias_resolution": {
+    "also_represents": [],
+    "canonical_fit_id": "arima_101_test",
+    "role": "finalist"
+  },
+  "frozen_selection_sha256": "a4cbf6b477519914b88c0d1d17ca9e75135e9b1938318b87778a49fa00dd0177",
+  "history_and_state": "Persisted in initial pretest filtered state ending inclusively at 2013-08-31T23:00:00 (10,248 training hours; ZERO test observations serialized). To forecast an origin O >= 2013-09-01T00:00:00, replay intervening revealed hours [2013-09-01T00:00:00, O) in chronological order using state.append(..., refit=False) with fixed parameters and original issue-time transformed exog.",
+  "history_assets": [
+    {
+      "output_id": "BASE",
+      "release": "Y1_canonical_v2",
+      "restore_path": "Task 2/eda_hourly_history.parquet",
+      "sha256": "a7a334693b8f92534b0367e4be83b0248a514d5fced7c6e78b64a84ac05a7dfe"
+    },
+    {
+      "output_id": "ORIG",
+      "release": "Y6_canonical_v2",
+      "restore_path": "v2/data/derived/origins.csv",
+      "sha256": "20ef732bcecd409e6ae7fce37fd3690e2336043a76289d6a6428369dedc3272f"
+    }
+  ],
+  "member_sha256": {
+    "fit.pkl": "bf41bbb3051417da376425f41d86d9d41d2281c5cd10b62d92c0ba81e69e92f4"
+  },
+  "method_id": "arima",
+  "missing_policy": "reject_missing_or_nonfinite_inputs",
+  "model_parameters": {
+    "fitted_params": {
+      "ar.L1": 0.9178755895939283,
+      "const": 0.4148272759275292,
+      "ma.L1": 0.7550288632522204,
+      "sigma2": 0.001194773383274531
+    },
+    "order": [
+      1,
+      0,
+      1
+    ],
+    "resid_acf_1": 0.3783708877771309,
+    "resid_acf_168": 0.8946309400372439,
+    "resid_acf_24": 0.8831295321589857,
+    "scale": 1.0,
+    "state_cutoff": "2013-08-31T23:00:00",
+    "statsmodels_version": "0.14.6",
+    "trend": "c"
+  },
+  "n_train": 10248,
+  "ordered_features": [],
+  "phase": "test",
+  "preprocessing": {
+    "method": "none_univariate_target_only"
+  },
+  "protocol_sha256": "2af7ae39290d97e9440bae67a213072afcbb06766aa69d97c69e20afd72c3331",
+  "protocol_version": "2.0",
+  "reference_values": {
+    "zero_final_innovation": 0.0
+  },
+  "reload_command": "python v2/statistical/reload_check.py --bundle v2/models/arima/bundle.zip --metadata v2/models/arima/metadata.json --history Task 2/eda_hourly_history.parquet --predictions v2/out/stat/predictions.parquet --local-xai v2/out/stat/local_xai.parquet --origins 2013-09-01T00:00:00 2013-11-30T00:00:00 2014-02-27T00:00:00",
+  "restore_and_inference_instructions": "1. Verify external metadata.json matches embedded bundle.zip/metadata.json. 2. Unpickle fit.pkl in the pinned Python/statsmodels environment (no .fit() call). 3. Advance state from 2013-09-01T00:00:00 up to <origin> using state.append(..., refit=False). 4. Issue 24-hour forecast via forecast(24) (ARIMA) or get_forecast(24, exog=X_transformed) (SARIMAX).",
+  "state_cutoff": "2013-08-31T23:00:00",
+  "target": "avg_kwh_per_complete_home",
+  "train_end": "2013-09-01T00:00:00",
+  "train_start": "2012-07-01T00:00:00",
+  "transformed_order": [],
+  "unit": "kWh per complete home-hour"
+}

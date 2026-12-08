@@ -1,0 +1,11 @@
+method_id,config_id,stage,group,ordered_features,chosen,evidence_window,reason
+arima,request_v1,request,target_history,[],,,Target history only; no external regressors
+sarimax,request_v1,request,calendar,"[""hour_sin"", ""hour_cos"", ""dow_sin"", ""dow_cos"", ""month_sin"", ""month_cos"", ""is_weekend""]",,,Canonical Youssef calendar harmonics (month-1)/12 and weekend indicator
+sarimax,request_v1,request,interaction,"[""weekend_hour_sin"", ""weekend_hour_cos""]",,,Weekend x daily harmonic interaction block from canonical model_rows.parquet
+sarimax,request_v1,request,lag,"[""y_lag168""]",,,Issue-safe 168-hour weekly lag from canonical model_rows.parquet; interval ends <= origin
+sarimax,request_v1,request,weather,[],,,Weather excluded under Y2/A3 mandatory fallback: historical as-issued vintage and receipt unverified
+arima,arima_101,selected,target_history,[],true,CV_F1_F5_2013-02-01_to_2013-07-01,A4.cv APPROVED locally (2026-12-06): arima_101 selected strictly by F1-F5 CV mean MAE under 1% rule; target history only.
+sarimax,sarimax_lag168,selected,calendar,"[""hour_sin"", ""hour_cos"", ""dow_sin"", ""dow_cos"", ""month_sin"", ""month_cos"", ""is_weekend""]",true,CV_F1_F5_2013-02-01_to_2013-07-01,A4.cv APPROVED locally (2026-12-06): sarimax_lag168 selected strictly by F1-F5 CV mean MAE under 1% rule.
+sarimax,sarimax_lag168,selected,interaction,"[""weekend_hour_sin"", ""weekend_hour_cos""]",true,CV_F1_F5_2013-02-01_to_2013-07-01,A4.cv APPROVED locally (2026-12-06): interaction block status for sarimax_lag168.
+sarimax,sarimax_lag168,selected,lag,"[""y_lag168""]",true,CV_F1_F5_2013-02-01_to_2013-07-01,A4.cv APPROVED locally (2026-12-06): lag168 block status for sarimax_lag168.
+sarimax,sarimax_lag168,selected,weather,[],false,CV_F1_F5_2013-02-01_to_2013-07-01,Excluded under approved A3.weather mandatory fallback (no verified historical receipt).
