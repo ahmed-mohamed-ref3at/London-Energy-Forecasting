@@ -188,6 +188,9 @@ export interface LoadAnalyticsOptions {
 export const SPARSE_CELL_THRESHOLD = 30;
 
 function parseCsvLine(line: string): string[] {
+  if (!line.includes('"')) {
+    return line.split(",");
+  }
   const out: string[] = [];
   let cur = "";
   let inQuotes = false;

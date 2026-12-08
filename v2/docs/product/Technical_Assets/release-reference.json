@@ -1,0 +1,237 @@
+{
+  "source": "scientific_release_final_manifest.json / protected_scientific_identities.protected_artifacts",
+  "checkpoint": "A4.final",
+  "note": "Reference digests for registered release bytes. Build a complete consumer manifest for actual inputs, including existing EDA, evidence, operational and governance files. These 46 entries are not an exhaustive serving manifest. For Git LF/working CRLF distinctions see scientific specification.",
+  "artifacts": [
+    {
+      "path": "Task 2/eda_hourly_history.parquet",
+      "sha256": "a7a334693b8f92534b0367e4be83b0248a514d5fced7c6e78b64a84ac05a7dfe",
+      "size_bytes": 904658
+    },
+    {
+      "path": "v2/data/raw_weather/source_extract.zip",
+      "sha256": "a2f6c2c72050f6dba925514c849daee464bc07feaa456bc340d2a340ae41e279",
+      "size_bytes": 150104
+    },
+    {
+      "path": "v2/data/derived/energy_weather_hourly.parquet",
+      "sha256": "51ac9a1c28170fc3755209c8b287f79faec9af5bb7bb05ff135d860c8982ec06",
+      "size_bytes": 1133068
+    },
+    {
+      "path": "v2/data/derived/model_rows.parquet",
+      "sha256": "56ee4f31d781f47f1a9a838d61bf3f75ccc94e61a215e8e70c2c59be6033af6a",
+      "size_bytes": 873134
+    },
+    {
+      "path": "v2/data/derived/origins.csv",
+      "sha256": "20ef732bcecd409e6ae7fce37fd3690e2336043a76289d6a6428369dedc3272f",
+      "size_bytes": 19018
+    },
+    {
+      "path": "v2/features/dictionary.csv",
+      "sha256": "9164feb343fb2195514ebfbc18d5937d970c335b32426be3bd7e006b002eb02b",
+      "size_bytes": 4427
+    },
+    {
+      "path": "v2/features/availability.csv",
+      "sha256": "d9a9b075b7bca425a6ed96672c3b5823cc72350623323a34ec64b69232703c64",
+      "size_bytes": 552532
+    },
+    {
+      "path": "v2/features/screening.csv",
+      "sha256": "c64c6a899b5b6d32f5f7410df8c2dc3963c9dd0f99579b5829280aa3d2c38097",
+      "size_bytes": 12163
+    },
+    {
+      "path": "v2/docs/weather.md",
+      "sha256": "6307b71e715faf76c126f7e49721cb658af0d262ee2e4cee86341d01134fa83b",
+      "size_bytes": 11350
+    },
+    {
+      "path": "v2/config/protocol.json",
+      "sha256": "2af7ae39290d97e9440bae67a213072afcbb06766aa69d97c69e20afd72c3331",
+      "size_bytes": 10028
+    },
+    {
+      "path": "v2/statistical/stat_contracts.py",
+      "sha256": "db7d7dbccb5ee60862f2180d369c4c493dd6185bf23aab9b0609081c9f81d19b",
+      "size_bytes": 20316
+    },
+    {
+      "path": "v2/statistical/statistical_pipeline.py",
+      "sha256": "df959f2341cb4b0d751ba011d09446533bc6634c729e1a2fba36eef42c75f262",
+      "size_bytes": 46706
+    },
+    {
+      "path": "v2/statistical/reload_check.py",
+      "sha256": "e524963b811f5b9857e249a2044cd8d3baa4bed9926554ddb2cf3f9d5d60e23f",
+      "size_bytes": 8905
+    },
+    {
+      "path": "v2/statistical/requirements.txt",
+      "sha256": "ebb99ff13636ccd8ae566109f9841f9e23e4de4d22bd0c26ceb2d31363a968b9",
+      "size_bytes": 162
+    },
+    {
+      "path": "v2/statistical/tests/test_statistical_foundation.py",
+      "sha256": "6ba50f6ca83af6a54d0c5a5aa411c074eb4094f96114fbcb8d947791bf52dd62",
+      "size_bytes": 8769
+    },
+    {
+      "path": "v2/out/stat/predictions.parquet",
+      "sha256": "c8f6d0a753bcf895de2235256d2549371fcf480d058085a6c1a5ec302d416cbb",
+      "size_bytes": 787233
+    },
+    {
+      "path": "v2/out/stat/fits.csv",
+      "sha256": "0d6dde25c2269578005f192124c0902aca98f2d70c04d612b0a39e9e01e69bc4",
+      "size_bytes": 52871
+    },
+    {
+      "path": "v2/out/stat/metrics.csv",
+      "sha256": "c40ea7a8c5f0e665d1f82e6fb75fff633872540c9c2cfb1bbc76e653807e4e47",
+      "size_bytes": 6710
+    },
+    {
+      "path": "v2/out/stat/features.csv",
+      "sha256": "197e7e6986e9b23fe4363f44109f39c4c6f4095aecb1f290be7ad4eae1caae60",
+      "size_bytes": 1872
+    },
+    {
+      "path": "v2/out/stat/local_xai.parquet",
+      "sha256": "4a153b0de39dfd6c54a1741f13c939351486b6976ae89bd1eaf745fa25abc394",
+      "size_bytes": 864847
+    },
+    {
+      "path": "v2/out/stat/global_xai.csv",
+      "sha256": "93880ff7c40d2290c4aca045e8a573fee7487017adc1c7d24a0309d6d6a0dee4",
+      "size_bytes": 1165058
+    },
+    {
+      "path": "v2/out/stat/verification.md",
+      "sha256": "0cd3aac0de73e0234a5e2f4d4f99329ce286c14c34e3e33a85b98f6682dff990",
+      "size_bytes": 6930
+    },
+    {
+      "path": "v2/out/benchmarks/predictions.parquet",
+      "sha256": "a8a22b7d93820ad82cfe839c2765f0d1e4dd939d22884e88d6aae4ade7812552",
+      "size_bytes": 456693
+    },
+    {
+      "path": "v2/models/arima/bundle.zip",
+      "sha256": "b760759de7890751b15eb4333c8e9552e57c4c58f7ca4305e6708760b9c41a58",
+      "size_bytes": 4353122
+    },
+    {
+      "path": "v2/models/arima/metadata.json",
+      "sha256": "ee5839ce3d7faa44b6e3f7ebc8a80516849225c01fdcae997f33883e271e1dcb",
+      "size_bytes": 3648
+    },
+    {
+      "path": "v2/models/sarimax/bundle.zip",
+      "sha256": "144826f12999db64e357ad4cdeed65f16452e565066f8c60ecca9b9714c62483",
+      "size_bytes": 2799415
+    },
+    {
+      "path": "v2/models/sarimax/metadata.json",
+      "sha256": "f6c27056d94ebd412457e0b73e9143b24b74713ad04f444102d741e44d462f90",
+      "size_bytes": 6494
+    },
+    {
+      "path": "v2/ml/ml_contracts.py",
+      "sha256": "e51ae704025c4b0d85675dec9c04154ba7bcc053622586ddd815243a55d8ce6a",
+      "size_bytes": 23316
+    },
+    {
+      "path": "v2/ml/ml_pipeline.py",
+      "sha256": "196581c669fe2a5be241eb3c75eca847a559b5f756305bc9d6193bd9c12d85dd",
+      "size_bytes": 54961
+    },
+    {
+      "path": "v2/ml/reload_check.py",
+      "sha256": "fecd1c42af253c304ec6815cdfa38822bc50b936028562e9c54393f961ba9cee",
+      "size_bytes": 9308
+    },
+    {
+      "path": "v2/ml/requirements.txt",
+      "sha256": "ffaa782e4105959f129751a943dc3d25e3638f59de6a8d98c262eb597214b13d",
+      "size_bytes": 278
+    },
+    {
+      "path": "v2/ml/tests/test_ml_foundation.py",
+      "sha256": "4e3797596224ec8843a6328b3c1d823a30a579c08efe55f7b357afb335dc9afd",
+      "size_bytes": 8627
+    },
+    {
+      "path": "v2/out/ml/predictions.parquet",
+      "sha256": "5a6ade95e9911d9fa79d34d47940227943364a28783313a8e6b43e13c81538ff",
+      "size_bytes": 960967
+    },
+    {
+      "path": "v2/out/ml/fits.csv",
+      "sha256": "88f799c87beffc0bef369d5228b4a988a17e58ca0c490e5d04e30e87fcfef4da",
+      "size_bytes": 87505
+    },
+    {
+      "path": "v2/out/ml/metrics.csv",
+      "sha256": "d5a5791691ca00abd519fc9ebc9d9b59f0aac31e975c7c0c4df4c391039519ab",
+      "size_bytes": 11468
+    },
+    {
+      "path": "v2/out/ml/features.csv",
+      "sha256": "e08006b1a0fd8a4128250b1b70112c337a308ae27e8c14377cfc55f6e4a39114",
+      "size_bytes": 4788
+    },
+    {
+      "path": "v2/out/ml/local_xai.parquet",
+      "sha256": "3c1f2f1218b41debef805eb5a16d33781e11679583822832886f4dc4e4b31996",
+      "size_bytes": 2111033
+    },
+    {
+      "path": "v2/out/ml/global_xai.csv",
+      "sha256": "d335ff94c2bd911fe6b5fa0de13becac12b07991ca18f0092d89c76cdda1290c",
+      "size_bytes": 2561116
+    },
+    {
+      "path": "v2/out/ml/verification.md",
+      "sha256": "88d19e5cf12ad078b33d4f8274e0a512312ddcdbd35148cef4405c1525c0027d",
+      "size_bytes": 7071
+    },
+    {
+      "path": "v2/models/ridge/bundle.zip",
+      "sha256": "051a0eee1ad89503768df2e1d1f8655d8716e0857852f6ac0238c11f3e6f9acb",
+      "size_bytes": 4702
+    },
+    {
+      "path": "v2/models/ridge/metadata.json",
+      "sha256": "0dc1b60e25ae36dc03151400efc23da3c4f682fba31ece894e19e698c5f540bd",
+      "size_bytes": 8542
+    },
+    {
+      "path": "v2/models/xgboost/bundle.zip",
+      "sha256": "61b11fd6d5c26bf9a44ffbea662cc04179b9fc67b27a54728dcf1a98bad55f79",
+      "size_bytes": 126710
+    },
+    {
+      "path": "v2/models/xgboost/metadata.json",
+      "sha256": "2fd3f53c757f62dc55a2229ac8ee0e84441c047810a26827c0aa0c3c1c497e61",
+      "size_bytes": 5772
+    },
+    {
+      "path": "v2/comparison/selection.json",
+      "sha256": "a4cbf6b477519914b88c0d1d17ca9e75135e9b1938318b87778a49fa00dd0177",
+      "size_bytes": 44123
+    },
+    {
+      "path": "v2/comparison/scores.csv",
+      "sha256": "e43c018f4b99c884a900dbedf67216de62672df5f580d6730fd1f4b34733f947",
+      "size_bytes": 8358058
+    },
+    {
+      "path": "v2/comparison/cases.csv",
+      "sha256": "9ab68c6f4d5388777258dcfdfbb4090331bc2307bdd826d19bcf8fea09fb9dc7",
+      "size_bytes": 490
+    }
+  ]
+}

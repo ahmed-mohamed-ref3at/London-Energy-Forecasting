@@ -1,0 +1,1535 @@
+openapi: 3.1.0
+info:
+  title: Hindcast London • proposed production surface
+  version: 0.1.0-design
+  description: Design contract at source baseline 1a667abe22404ffdff302c7452b201a290ab6aca.
+    Existing path names and selected fields were inspected in source. Proposed extensions
+    are unshipped. Exact legacy view shapes remain normative in the linked handler/types.
+    Scope-dependent requirements are described on each operation.
+externalDocs:
+  url: https://github.com/ahmed-mohamed-ref3at/London-Energy-Forecasting/blob/1a667abe22404ffdff302c7452b201a290ab6aca/v2/web/backend/src/app.ts
+paths:
+  /api/health:
+    get:
+      operationId: health
+      summary: Production succeeds only for a validated required release
+      x-status: source route; strengthen complete-release readiness
+      description: Production succeeds only for a validated required release. Fixture/analytics
+        mode identifies its bounded readiness.
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  release:
+                    type: string
+                  synthetic:
+                    type: boolean
+                  applied_filters:
+                    type: object
+                  data:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+                      mode:
+                        type: string
+                      release:
+                        type: string
+                      synthetic:
+                        type: boolean
+                      analytics_ready:
+                        type: boolean
+                      forecast_ready:
+                        type: boolean
+                    required:
+                    - status
+                    - mode
+                    - release
+                    - synthetic
+                required:
+                - release
+                - synthetic
+                - applied_filters
+                - data
+        '404':
+          description: Unknown or unavailable selection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Invalid filter or parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Required verified scope unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/live:
+    get:
+      operationId: live
+      summary: Process liveness independent of scientific readiness
+      x-status: proposed addition
+      description: Process liveness independent of scientific readiness.
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - status
+                properties:
+                  status:
+                    const: alive
+        '404':
+          description: Unknown or unavailable selection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Invalid filter or parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Required verified scope unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/meta:
+    get:
+      operationId: meta
+      summary: Catalog, real eligible origins, scope, counts, scientific version,
+        milestones and sources
+      x-status: source route; extend release metadata
+      description: Catalog, real eligible origins, scope, counts, scientific version,
+        milestones and sources.
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  release:
+                    type: string
+                  synthetic:
+                    type: boolean
+                  applied_filters:
+                    type: object
+                  data:
+                    type: object
+                    properties:
+                      available_origins:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Origin'
+                      target:
+                        type: string
+                      unit:
+                        type: string
+                      evidence_counts:
+                        type: object
+                      sources:
+                        type: array
+                        items:
+                          type: object
+                      model_ids:
+                        type: array
+                        items:
+                          type: string
+                      benchmark_ids:
+                        type: array
+                        items:
+                          type: string
+                    required:
+                    - available_origins
+                    - target
+                    - unit
+                    - evidence_counts
+                    - sources
+                    - model_ids
+                    - benchmark_ids
+                required:
+                - release
+                - synthetic
+                - applied_filters
+                - data
+        '404':
+          description: Unknown or unavailable selection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Invalid filter or parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Required verified scope unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/methods:
+    get:
+      operationId: methods
+      summary: Protocol, scientific limitations, selection, readiness/governance and
+        provenance
+      x-status: source route; extend evidence
+      description: Protocol, scientific limitations, selection, readiness/governance
+        and provenance.
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  release:
+                    type: string
+                  synthetic:
+                    type: boolean
+                  applied_filters:
+                    type: object
+                  data:
+                    type: object
+                    properties:
+                      windows:
+                        type: object
+                      xai_tolerances:
+                        type: object
+                      reveal_policy:
+                        type: string
+                      clock:
+                        type: object
+                      target:
+                        type: string
+                      unit:
+                        type: string
+                    required:
+                    - windows
+                    - xai_tolerances
+                    - reveal_policy
+                    - clock
+                    - target
+                    - unit
+                required:
+                - release
+                - synthetic
+                - applied_filters
+                - data
+        '404':
+          description: Unknown or unavailable selection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Invalid filter or parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Required verified scope unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/analytics:
+    get:
+      operationId: analytics
+      summary: Per-view filters and response shapes follow analyticsQuery and frontend
+        API types
+      x-status: source route; preserve view contracts
+      description: Per-view filters and response shapes follow analyticsQuery and
+        frontend API types. Reject incompatible parameters. Preserve old links.
+      parameters:
+      - in: query
+        name: view
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: period
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: season
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: day_type
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: weekday
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: hour_bin
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: time_band
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: field
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: adjustment
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: count_band
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: lag_hours
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: series
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: measure
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: bin
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: stat
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: date_from
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: date_to
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  release:
+                    type: string
+                  synthetic:
+                    type: boolean
+                  applied_filters:
+                    type: object
+                  data:
+                    $ref: '#/components/schemas/Rows'
+                required:
+                - release
+                - synthetic
+                - applied_filters
+                - data
+        '404':
+          description: Unknown or unavailable selection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Invalid filter or parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Required verified scope unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Unsupported analytical filter combination or malformed analytical
+            date range.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/forecast:
+    get:
+      operationId: forecast
+      summary: Single series
+      x-status: source route; extend standalone method support
+      description: Single series. Proposed release accepts any of seven primary method
+        IDs; source handler currently accepts trained method_id and optional benchmark_id.
+        For multi-method compare request aligned series in parallel, compare exact
+        keys. reveal defaults false. History contains null for missing measured slots.
+      parameters:
+      - in: query
+        name: origin
+        required: true
+        schema:
+          $ref: '#/components/schemas/Origin'
+      - in: query
+        name: method_id
+        required: true
+        schema:
+          $ref: '#/components/schemas/Method'
+      - in: query
+        name: benchmark_id
+        required: false
+        schema:
+          type: string
+          enum:
+          - none
+          - yesterday
+          - weekly
+          - four_week
+      - in: query
+        name: reveal
+        required: false
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  release:
+                    type: string
+                  synthetic:
+                    type: boolean
+                  applied_filters:
+                    type: object
+                  data:
+                    oneOf:
+                    - $ref: '#/components/schemas/BlindDay'
+                    - $ref: '#/components/schemas/RevealedDay'
+                required:
+                - release
+                - synthetic
+                - applied_filters
+                - data
+        '404':
+          description: Unknown or unavailable selection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Invalid filter or parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Required verified scope unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/xai:
+    get:
+      operationId: xai
+      summary: Local requires trained method_id, origin, h, phase and fold from the
+        selected forecast for unambiguous resolution
+      x-status: source route; enforce seven checks
+      description: Local requires trained method_id, origin, h, phase and fold from
+        the selected forecast for unambiguous resolution. Match returned full key.
+        Local payload remains blind-safe even after reveal. Unsupported optional scope
+        may be unavailable; corrupt required scope returns 503. Global filters operate
+        within model/fit.
+      parameters:
+      - in: query
+        name: scope
+        required: true
+        schema:
+          type: string
+          enum:
+          - local
+          - global
+      - in: query
+        name: method_id
+        required: false
+        schema:
+          $ref: '#/components/schemas/Trained'
+      - in: query
+        name: origin
+        required: false
+        schema:
+          $ref: '#/components/schemas/Origin'
+      - in: query
+        name: h
+        required: false
+        schema:
+          $ref: '#/components/schemas/H'
+      - in: query
+        name: phase
+        required: false
+        schema:
+          type: string
+          enum:
+          - cv
+          - validation
+          - test
+      - in: query
+        name: fold_id
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: fit_id
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: group
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: stat
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: h_or_all
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: day_type
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  release:
+                    type: string
+                  synthetic:
+                    type: boolean
+                  applied_filters:
+                    type: object
+                  data:
+                    oneOf:
+                    - $ref: '#/components/schemas/Local'
+                    - $ref: '#/components/schemas/Global'
+                    - $ref: '#/components/schemas/Unavailable'
+                required:
+                - release
+                - synthetic
+                - applied_filters
+                - data
+        '404':
+          description: Unknown or unavailable selection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Invalid filter or parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Required verified scope unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/comparison:
+    get:
+      operationId: comparison
+      summary: Primary and experimental scores have explicit role
+      x-status: source route; proposed pagination
+      description: Primary and experimental scores have explicit role. Comma-separated
+        methods. Include counts and actual published intervals; null means undefined.
+      parameters:
+      - in: query
+        name: phase
+        required: false
+        schema:
+          type: string
+          enum:
+          - cv
+          - validation
+          - test
+      - in: query
+        name: fold_id
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: role
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: metric
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: slice
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: slice_value
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: ref_id
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: methods
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 100
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  release:
+                    type: string
+                  synthetic:
+                    type: boolean
+                  applied_filters:
+                    type: object
+                  data:
+                    $ref: '#/components/schemas/Scores'
+                required:
+                - release
+                - synthetic
+                - applied_filters
+                - data
+        '404':
+          description: Unknown or unavailable selection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Invalid filter or parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Required verified scope unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/comparison/export:
+    get:
+      operationId: comparison_export
+      summary: CSV has identical filters to comparison across all pages; header keys
+        follow Score schema
+      x-status: source route
+      description: CSV has identical filters to comparison across all pages; header
+        keys follow Score schema. Preserve release/synthetic headers and exact source
+        precision.
+      parameters:
+      - in: query
+        name: phase
+        required: false
+        schema:
+          type: string
+          enum:
+          - cv
+          - validation
+          - test
+      - in: query
+        name: fold_id
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: role
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: metric
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: slice
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: slice_value
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: ref_id
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: methods
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            text/csv:
+              schema:
+                type: string
+        '404':
+          description: Unknown or unavailable selection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Invalid filter or parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Required verified scope unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/cases:
+    get:
+      operationId: cases
+      summary: Outcome-selected cases carry date, selection reason and replay link
+      x-status: source route
+      description: Outcome-selected cases carry date, selection reason and replay
+        link. Make retrospective context explicit.
+      parameters:
+      - in: query
+        name: phase
+        required: false
+        schema:
+          type: string
+          enum:
+          - cv
+          - validation
+          - test
+      - in: query
+        name: method_id
+        required: false
+        schema:
+          $ref: '#/components/schemas/Method'
+      - in: query
+        name: ref_id
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: reason
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  release:
+                    type: string
+                  synthetic:
+                    type: boolean
+                  applied_filters:
+                    type: object
+                  data:
+                    $ref: '#/components/schemas/Rows'
+                required:
+                - release
+                - synthetic
+                - applied_filters
+                - data
+        '404':
+          description: Unknown or unavailable selection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Invalid filter or parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Required verified scope unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/engineering:
+    get:
+      operationId: engineering
+      summary: Pipeline, quality counts with source/grain, availability and stage-specific
+        rules
+      x-status: proposed addition
+      description: Pipeline, quality counts with source/grain, availability and stage-specific
+        rules. Timestamp selects a documented aggregate only.
+      parameters:
+      - in: query
+        name: stage
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: target_ts
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  release:
+                    type: string
+                  synthetic:
+                    type: boolean
+                  applied_filters:
+                    type: object
+                  data:
+                    type: object
+                    properties:
+                      stages:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Stage'
+                      quality:
+                        type: array
+                        items:
+                          type: object
+                      target_definition:
+                        type: string
+                    required:
+                    - stages
+                    - quality
+                    - target_definition
+                required:
+                - release
+                - synthetic
+                - applied_filters
+                - data
+        '404':
+          description: Unknown or unavailable selection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Invalid filter or parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Required verified scope unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/features:
+    get:
+      operationId: features
+      summary: Dictionary entries with unit, source, availability at issue time, screening
+        disposition, provenance
+      x-status: proposed addition
+      description: Dictionary entries with unit, source, availability at issue time,
+        screening disposition, provenance. Filter on stage/group or feature.
+      parameters:
+      - in: query
+        name: group
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: feature
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 100
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  release:
+                    type: string
+                  synthetic:
+                    type: boolean
+                  applied_filters:
+                    type: object
+                  data:
+                    $ref: '#/components/schemas/Rows'
+                required:
+                - release
+                - synthetic
+                - applied_filters
+                - data
+        '404':
+          description: Unknown or unavailable selection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Invalid filter or parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Required verified scope unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/experiments:
+    get:
+      operationId: experiments
+      summary: Selected configurations, settings, control aliases, eligibility, condition-specific
+        failures and selection rationale from approved artifacts
+      x-status: proposed addition
+      description: Selected configurations, settings, control aliases, eligibility,
+        condition-specific failures and selection rationale from approved artifacts.
+      parameters:
+      - in: query
+        name: method_id
+        required: false
+        schema:
+          $ref: '#/components/schemas/Method'
+      - in: query
+        name: phase
+        required: false
+        schema:
+          type: string
+          enum:
+          - cv
+          - validation
+          - test
+      - in: query
+        name: role
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 100
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  release:
+                    type: string
+                  synthetic:
+                    type: boolean
+                  applied_filters:
+                    type: object
+                  data:
+                    $ref: '#/components/schemas/Rows'
+                required:
+                - release
+                - synthetic
+                - applied_filters
+                - data
+        '404':
+          description: Unknown or unavailable selection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Invalid filter or parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Required verified scope unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Method:
+      type: string
+      enum:
+      - arima
+      - sarimax
+      - ridge
+      - xgboost
+      - yesterday
+      - weekly
+      - four_week
+    Trained:
+      type: string
+      enum:
+      - arima
+      - sarimax
+      - ridge
+      - xgboost
+    Origin:
+      type: string
+      pattern: ^\d{4}-\d{2}-\d{2}T00:00:00$
+    H:
+      type: integer
+      minimum: 1
+      maximum: 24
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        field:
+          type: string
+      required:
+      - code
+      - message
+    Key:
+      type: object
+      properties:
+        method_id:
+          $ref: '#/components/schemas/Method'
+        config_id:
+          type: string
+        fit_id:
+          type: string
+        phase:
+          type: string
+          enum:
+          - cv
+          - validation
+          - test
+        fold_id:
+          type: string
+        origin:
+          $ref: '#/components/schemas/Origin'
+        target_ts:
+          type: string
+        h:
+          $ref: '#/components/schemas/H'
+      required:
+      - method_id
+      - config_id
+      - fit_id
+      - phase
+      - fold_id
+      - origin
+      - target_ts
+      - h
+    History:
+      type: object
+      properties:
+        target_ts:
+          type: string
+        y:
+          type:
+          - number
+          - 'null'
+      required:
+      - target_ts
+      - y
+      additionalProperties: false
+    BlindPoint:
+      type: object
+      properties:
+        h:
+          $ref: '#/components/schemas/H'
+        target_ts:
+          type: string
+        y_pred:
+          type: number
+        benchmark_pred:
+          type: number
+      required:
+      - h
+      - target_ts
+      - y_pred
+      additionalProperties: false
+    RevealedPoint:
+      type: object
+      properties:
+        h:
+          $ref: '#/components/schemas/H'
+        target_ts:
+          type: string
+        y_pred:
+          type: number
+        benchmark_pred:
+          type: number
+        y_true:
+          type: number
+        signed_error:
+          type: number
+      required:
+      - h
+      - target_ts
+      - y_pred
+      - y_true
+      - signed_error
+    BlindDay:
+      type: object
+      properties:
+        method_id:
+          $ref: '#/components/schemas/Method'
+        config_id:
+          type: string
+        fit_id:
+          type: string
+        phase:
+          type: string
+          enum:
+          - cv
+          - validation
+          - test
+        fold_id:
+          type: string
+        origin:
+          $ref: '#/components/schemas/Origin'
+        unit:
+          type: string
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/History'
+          minItems: 168
+          maxItems: 168
+        benchmark_id:
+          type: string
+        revealed:
+          const: false
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/BlindPoint'
+          minItems: 24
+          maxItems: 24
+      required:
+      - method_id
+      - config_id
+      - fit_id
+      - phase
+      - fold_id
+      - origin
+      - unit
+      - history
+      - revealed
+      - points
+      additionalProperties: false
+    RevealedDay:
+      type: object
+      properties:
+        method_id:
+          $ref: '#/components/schemas/Method'
+        config_id:
+          type: string
+        fit_id:
+          type: string
+        phase:
+          type: string
+          enum:
+          - cv
+          - validation
+          - test
+        fold_id:
+          type: string
+        origin:
+          $ref: '#/components/schemas/Origin'
+        unit:
+          type: string
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/History'
+          minItems: 168
+          maxItems: 168
+        benchmark_id:
+          type: string
+        revealed:
+          const: true
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/RevealedPoint'
+          minItems: 24
+          maxItems: 24
+        daily_mae:
+          type: number
+        post_reveal_context:
+          type:
+          - object
+          - 'null'
+        benchmark_daily_mae:
+          type: number
+      required:
+      - method_id
+      - config_id
+      - fit_id
+      - phase
+      - fold_id
+      - origin
+      - unit
+      - history
+      - revealed
+      - points
+      - daily_mae
+    Component:
+      type: object
+      properties:
+        component:
+          type: string
+        group:
+          type: string
+        contribution:
+          type: number
+        source_ts:
+          type:
+          - string
+          - 'null'
+        source_utc:
+          type:
+          - string
+          - 'null'
+      required:
+      - component
+      - group
+      - contribution
+      - source_ts
+      - source_utc
+      additionalProperties: false
+    Local:
+      type: object
+      properties:
+        scope:
+          const: local
+        status:
+          const: ok
+        forecast_key:
+          $ref: '#/components/schemas/Key'
+        unit:
+          type: string
+        reference:
+          type: string
+        explanation_method:
+          type: string
+          enum:
+          - tree_contrib
+          - linear_centered
+          - reference_exog
+          - last_innovation
+        base:
+          type: number
+        point:
+          type: number
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/Component'
+      required:
+      - scope
+      - status
+      - forecast_key
+      - unit
+      - reference
+      - explanation_method
+      - base
+      - point
+      - components
+      additionalProperties: false
+    Rows:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+          - empty
+        reason:
+          type: string
+        rows:
+          type: array
+          items:
+            type: object
+        next_cursor:
+          type:
+          - string
+          - 'null'
+      required:
+      - status
+      - rows
+    Global:
+      type: object
+      properties:
+        scope:
+          const: global
+        status:
+          type: string
+          enum:
+          - ok
+          - empty
+        rows:
+          type: array
+          items:
+            type: object
+        scale_note:
+          type: string
+      required:
+      - scope
+      - status
+      - rows
+    Unavailable:
+      type: object
+      properties:
+        scope:
+          const: local
+        status:
+          const: unavailable
+        reason:
+          type: string
+        forecast_key:
+          $ref: '#/components/schemas/Key'
+        unit:
+          type: string
+        components:
+          type: array
+          maxItems: 0
+      required:
+      - scope
+      - status
+      - reason
+      - forecast_key
+      - unit
+      - components
+      additionalProperties: false
+    Score:
+      type: object
+      properties:
+        phase:
+          type: string
+        fold_id:
+          type: string
+        method_id:
+          type: string
+        config_id:
+          type: string
+        role:
+          type: string
+        ref_id:
+          type: string
+        slice:
+          type: string
+        slice_value:
+          type: string
+        metric:
+          type: string
+        value:
+          type:
+          - number
+          - 'null'
+        n_days:
+          type: integer
+        n_hours:
+          type: integer
+        interval_low:
+          type:
+          - number
+          - 'null'
+        interval_high:
+          type:
+          - number
+          - 'null'
+        unit:
+          type: string
+      required:
+      - phase
+      - fold_id
+      - method_id
+      - config_id
+      - role
+      - ref_id
+      - slice
+      - slice_value
+      - metric
+      - value
+      - n_days
+      - n_hours
+      - interval_low
+      - interval_high
+      - unit
+    Scores:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+          - empty
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/Score'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+        exposure_note:
+          type: string
+      required:
+      - status
+      - rows
+      - exposure_note
+    Stage:
+      type: object
+      properties:
+        stage:
+          type: string
+        grain:
+          type: string
+        inputs:
+          type: array
+          items:
+            type: string
+        outputs:
+          type: array
+          items:
+            type: string
+        rules:
+          type: array
+          items:
+            type: string
+        evidence:
+          type: array
+          items:
+            type: string
+        availability:
+          type: string
+      required:
+      - stage
+      - grain
+      - inputs
+      - outputs
+      - rules
+      - evidence
+      - availability
