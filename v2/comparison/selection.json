@@ -1,0 +1,1319 @@
+{
+  "acceptance_sha256_at_b6_select": "f75d0956b0b2d70aab2c64ad82839e94d8c9da621f9bbef8e20d1d64a2ed16e3",
+  "approval_context": "Owner explicit conditional Phase 2D authorization on 2026-12-06, activated locally after focused Task 3 historical reference closure verified all four CV finalists and validation leaders (xgboost, weekly) unchanged. Remote GitHub PR/commit integration is deferred to Phase 4 under owner local-only policy.",
+  "approved_by": "Ahmed Refaat",
+  "benchmarks": {
+    "four_week": {
+      "config_id": "rule_v1",
+      "cv_mean_fold_mae": 0.03662866569961687,
+      "cv_pooled": {
+        "bias": 0.022081543571327127,
+        "mae": 0.03662866569961686,
+        "paired_mae_delta": 0.0018644472519669941,
+        "peak_hour_abs_error": 0.4066666666666667,
+        "r2": 0.881790843984255,
+        "rmse": 0.050666298747416245,
+        "skill": -0.053631214369872726
+      },
+      "cv_support": {
+        "n_folds": 5,
+        "n_hours": 3600,
+        "n_origins": 150
+      },
+      "fit_id": "no_fit",
+      "validation": {
+        "bias": 0.004965222490141851,
+        "mae": 0.012416052330667742,
+        "paired_mae_delta": 0.0021309395462475837,
+        "peak_hour_abs_error": 0.3870967741935484,
+        "r2": 0.9618718949927908,
+        "rmse": 0.01586813071318517,
+        "skill": -0.20718679424454356
+      },
+      "validation_support": {
+        "n_hours": 1488,
+        "n_origins": 62
+      }
+    },
+    "weekly": {
+      "config_id": "rule_v1",
+      "cv_mean_fold_mae": 0.034764218447649875,
+      "cv_pooled": {
+        "bias": 0.007803469885331926,
+        "mae": 0.03476421844764987,
+        "peak_hour_abs_error": 0.4866666666666667,
+        "r2": 0.8979513286584355,
+        "rmse": 0.047075755502026834
+      },
+      "cv_support": {
+        "n_folds": 5,
+        "n_hours": 3600,
+        "n_origins": 150
+      },
+      "fit_id": "no_fit",
+      "validation": {
+        "bias": 0.0014178752858983105,
+        "mae": 0.010285112784420158,
+        "peak_hour_abs_error": 0.3870967741935484,
+        "r2": 0.9693247708197508,
+        "rmse": 0.014233020235862466
+      },
+      "validation_support": {
+        "n_hours": 1488,
+        "n_origins": 62
+      }
+    },
+    "yesterday": {
+      "config_id": "rule_v1",
+      "cv_mean_fold_mae": 0.024744507863685723,
+      "cv_pooled": {
+        "bias": 0.0007847905026055838,
+        "mae": 0.02474450786368572,
+        "paired_mae_delta": -0.010019710583964149,
+        "peak_hour_abs_error": 0.36,
+        "r2": 0.9335398861841526,
+        "rmse": 0.037990425836355986,
+        "skill": 0.2882190663671169
+      },
+      "cv_support": {
+        "n_folds": 5,
+        "n_hours": 3600,
+        "n_origins": 150
+      },
+      "fit_id": "no_fit",
+      "validation": {
+        "bias": 0.0003614154832884655,
+        "mae": 0.013388012989802314,
+        "paired_mae_delta": 0.003102900205382156,
+        "peak_hour_abs_error": 0.3387096774193548,
+        "r2": 0.942799761612795,
+        "rmse": 0.019435784638444215,
+        "skill": -0.3016884958308299
+      },
+      "validation_support": {
+        "n_hours": 1488,
+        "n_origins": 62
+      }
+    }
+  },
+  "best_benchmark": "weekly",
+  "best_trained": "xgboost",
+  "case_selection_rules": {
+    "categories": {
+      "benchmark_win": "date with most positive (day_mae - ref_mae) where day_mae > ref_mae (if present)",
+      "high_error": "date with daily xgboost MAE closest to linear P90 of 180 daily xgboost MAEs",
+      "low_error": "date with daily xgboost MAE closest to linear P10 of 180 daily xgboost MAEs",
+      "trained_win": "date with most negative (day_mae - ref_mae) where day_mae < ref_mae (if present)",
+      "typical": "date with daily xgboost MAE closest to linear median (P50) of 180 daily xgboost MAEs"
+    },
+    "phase": "test",
+    "quantile_method": "linear",
+    "reference_method_id": "weekly",
+    "required_n_hours_per_day": 24,
+    "tie_break": "earliest_date",
+    "trained_method_id": "xgboost"
+  },
+  "chosen_cv": {
+    "arima": {
+      "eligible_mean_maes": {
+        "arima_101": 0.09597933560261555,
+        "arima_110": 0.34271356885391996,
+        "arima_default": 0.11878395239558667
+      },
+      "excluded": {
+        "arima_100": [
+          "F3",
+          "F4"
+        ]
+      },
+      "min_mean_fold_mae": 0.09597933560261555,
+      "threshold_1pct": 0.09693912895864171,
+      "winner": "arima_101",
+      "within_1pct": [
+        "arima_101"
+      ]
+    },
+    "ridge": {
+      "eligible_mean_maes": {
+        "ridge_cal_a1": 0.0766598060408942,
+        "ridge_cal_int_a1": 0.07577921624379871,
+        "ridge_cal_int_lag_hist_a0p1": 0.022466705853427794,
+        "ridge_cal_int_lag_hist_a1": 0.0224582473567127,
+        "ridge_cal_int_lag_hist_a10p0": 0.02239628086877703
+      },
+      "excluded": {
+        "ridge_weather_blocked": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      },
+      "min_mean_fold_mae": 0.02239628086877703,
+      "threshold_1pct": 0.0226202436774648,
+      "winner": "ridge_cal_int_lag_hist_a0p1",
+      "within_1pct": [
+        "ridge_cal_int_lag_hist_a0p1",
+        "ridge_cal_int_lag_hist_a1",
+        "ridge_cal_int_lag_hist_a10p0"
+      ]
+    },
+    "sarimax": {
+      "eligible_mean_maes": {
+        "sarimax_interaction": 0.02283697224032248,
+        "sarimax_lag168": 0.02209257072711133,
+        "sarimax_order000_c": 0.07666135533460836,
+        "sarimax_reference": 0.023958240916658973
+      },
+      "excluded": {
+        "sarimax_installed_default": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ],
+        "sarimax_seasonal_ma": [
+          "F5"
+        ],
+        "sarimax_weather_blocked": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      },
+      "min_mean_fold_mae": 0.02209257072711133,
+      "threshold_1pct": 0.022313496434382442,
+      "winner": "sarimax_lag168",
+      "within_1pct": [
+        "sarimax_lag168"
+      ]
+    },
+    "xgboost": {
+      "eligible_mean_maes": {
+        "xgb_cal_default": 0.036779527150651956,
+        "xgb_cal_int_default": 0.036873562933632795,
+        "xgb_cal_int_lag_hist_d2_lr0p05_n250": 0.022980184621202382,
+        "xgb_cal_int_lag_hist_d2_lr0p1_n150": 0.022868016972320958,
+        "xgb_cal_int_lag_hist_d4_lr0p05_n250": 0.02194637478672386,
+        "xgb_cal_int_lag_hist_d4_lr0p1_n150": 0.02238500422347478,
+        "xgb_cal_int_lag_hist_default": 0.02115407804948076,
+        "xgb_cal_reference": 0.0330848772690719,
+        "xgb_cal_reg_control": 0.03726034109189953
+      },
+      "excluded": {
+        "xgb_weather_blocked": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      },
+      "min_mean_fold_mae": 0.021154078049480808,
+      "threshold_1pct": 0.021365618829975615,
+      "winner": "xgb_cal_int_lag_hist_default",
+      "within_1pct": [
+        "xgb_cal_int_lag_hist_default"
+      ]
+    }
+  },
+  "coverage_band_edges": {
+    "bins": {
+      "Q1": "(0, 4758.0]",
+      "Q2": "(4758.0, 5262.5]",
+      "Q3": "(5262.5, 5512.0]",
+      "Q4": "(5512.0, +inf)",
+      "missing": "0 or NaN"
+    },
+    "edges": [
+      4758.0,
+      5262.5,
+      5512.0
+    ],
+    "source": "Y4 F1-train homes_complete quartiles (v2/analytics/README.md)"
+  },
+  "decision_date": "2026-12-06",
+  "declared_final_test_controls": {
+    "arima": [
+      {
+        "bundle_persisted": false,
+        "config_id": "arima_default",
+        "role": "default"
+      },
+      {
+        "bundle_persisted": true,
+        "config_id": "arima_101",
+        "role": "finalist"
+      }
+    ],
+    "policy": "Predeclared before A4.freeze. Scored on final test [2013-09-01, 2014-02-28) (4,320h) after refit on [2012-07-01, 2013-09-01) (10,248h) and stored in statP/mlP with explicit control roles; excluded from the primary 7-method SCO leaderboard.",
+    "ridge": [
+      {
+        "bundle_persisted": false,
+        "config_id": "ridge_cal_a1",
+        "role": "default"
+      },
+      {
+        "bundle_persisted": false,
+        "config_id": "ridge_cal_int_lag_hist_a1",
+        "role": "candidate"
+      },
+      {
+        "bundle_persisted": true,
+        "config_id": "ridge_cal_int_lag_hist_a0p1",
+        "role": "finalist"
+      }
+    ],
+    "sarimax": [
+      {
+        "bundle_persisted": false,
+        "config_id": "sarimax_installed_default",
+        "note": "Preserved honestly if non-convergent.",
+        "role": "default"
+      },
+      {
+        "bundle_persisted": false,
+        "config_id": "sarimax_order000_c",
+        "role": "candidate"
+      },
+      {
+        "bundle_persisted": false,
+        "config_id": "sarimax_reference",
+        "role": "reference"
+      },
+      {
+        "bundle_persisted": true,
+        "config_id": "sarimax_lag168",
+        "role": "finalist"
+      }
+    ],
+    "xgboost": [
+      {
+        "bundle_persisted": false,
+        "config_id": "xgb_cal_default",
+        "role": "default"
+      },
+      {
+        "bundle_persisted": false,
+        "config_id": "xgb_cal_reference",
+        "role": "reference"
+      },
+      {
+        "bundle_persisted": true,
+        "config_id": "xgb_cal_int_lag_hist_default",
+        "role": "finalist"
+      }
+    ]
+  },
+  "dev_artifact_hashes_at_freeze": {
+    "benchmarks_predictions_dev": "6ff85b85b6b2b411dcd9210bffe7206b3bcbaebe609af3f4d08f9e52e84a1943",
+    "ml_fits_dev": "68163e56c3cc21f174c071787f9fa9b41392f253bde64fcfe880f1cc9b2727e5",
+    "ml_metrics_dev": "570079dee658ef4ff348f16c80c45e12312f5d35693cabdd46ff1f403df953b8",
+    "ml_predictions_dev": "01774c096e55f52e1411e5c509a4bbd90c627b9e962bd9a8943f7cfb27f5041d",
+    "protocol_json": "2af7ae39290d97e9440bae67a213072afcbb06766aa69d97c69e20afd72c3331",
+    "scores_csv_dev": "cb306329db78707a68ad98d24ab4a2ba9a3cedcf14cdb9e400fee1f13730542a",
+    "stat_fits_dev": "9845e73080e670e7e62e0696fd61cae2ea768091403ee25d442bf5cb1c1d6968",
+    "stat_metrics_dev": "091ea8ab43388a2af423c054a2d8fd4cbafd218df63c526ea758b8872e17c337",
+    "stat_predictions_dev": "0e00276bf761e862660bb050d43da5a7aec49b34df5d61affcaab523b74e43bf"
+  },
+  "dev_p90_threshold": {
+    "method": "linear",
+    "n_hours": 8760,
+    "value": 0.6586198742806925,
+    "window": [
+      "2012-07-01T00:00:00",
+      "2013-07-01T00:00:00"
+    ]
+  },
+  "eligibility_and_exclusions": {
+    "all_four_finalists_eligible_cv_and_validation": true,
+    "failed_or_blocked_fit_count": 24,
+    "partial_support_cv_diagnostics": {
+      "arima_100": {
+        "config_id": "arima_100",
+        "diagnostic_matched_weekly": {
+          "folds_matched": [
+            "F1",
+            "F2",
+            "F5"
+          ],
+          "mae_model_matched": 0.116434661179204,
+          "mae_ref_matched": 0.03668682186609055,
+          "n_folds": 3,
+          "n_hours_matched": 2160,
+          "ref_id": "weekly",
+          "skill_matched": -2.1737461915943173
+        },
+        "diagnostic_matched_yesterday": {
+          "folds_matched": [
+            "F1",
+            "F2",
+            "F5"
+          ],
+          "mae_model_matched": 0.116434661179204,
+          "mae_ref_matched": 0.02624284182636019,
+          "n_folds": 3,
+          "n_hours_matched": 2160,
+          "ref_id": "yesterday",
+          "skill_matched": -3.4368160258561886
+        },
+        "failed_folds": [
+          "F3",
+          "F4"
+        ],
+        "method_id": "arima",
+        "official_5fold_eligible": false,
+        "official_5fold_skill_weekly": null,
+        "official_5fold_skill_yesterday": null
+      },
+      "sarimax_seasonal_ma": {
+        "config_id": "sarimax_seasonal_ma",
+        "diagnostic_matched_weekly": {
+          "folds_matched": [
+            "F1",
+            "F2",
+            "F3",
+            "F4"
+          ],
+          "mae_model_matched": 0.02673960853433262,
+          "mae_ref_matched": 0.03869085273374299,
+          "n_folds": 4,
+          "n_hours_matched": 2880,
+          "ref_id": "weekly",
+          "skill_matched": 0.308890690046422
+        },
+        "diagnostic_matched_yesterday": {
+          "folds_matched": [
+            "F1",
+            "F2",
+            "F3",
+            "F4"
+          ],
+          "mae_model_matched": 0.02673960853433262,
+          "mae_ref_matched": 0.026348144741856542,
+          "n_folds": 4,
+          "n_hours_matched": 2880,
+          "ref_id": "yesterday",
+          "skill_matched": -0.014857356990839676
+        },
+        "failed_folds": [
+          "F5"
+        ],
+        "method_id": "sarimax",
+        "official_5fold_eligible": false,
+        "official_5fold_skill_weekly": null,
+        "official_5fold_skill_yesterday": null
+      }
+    },
+    "records": [
+      {
+        "config_id": "arima_100",
+        "converged": false,
+        "eligible": false,
+        "fit_id": "arima_100_cv_F3",
+        "fold_id": "F3",
+        "method_id": "arima",
+        "phase": "cv",
+        "reason": "non-convergent, unresolved convergence warning, or non-positive innovation variance"
+      },
+      {
+        "config_id": "arima_100",
+        "converged": false,
+        "eligible": false,
+        "fit_id": "arima_100_cv_F4",
+        "fold_id": "F4",
+        "method_id": "arima",
+        "phase": "cv",
+        "reason": "non-convergent, unresolved convergence warning, or non-positive innovation variance"
+      },
+      {
+        "config_id": "sarimax_installed_default",
+        "converged": false,
+        "eligible": false,
+        "fit_id": "sarimax_installed_default_cv_F1",
+        "fold_id": "F1",
+        "method_id": "sarimax",
+        "phase": "cv",
+        "reason": "non-convergent, unresolved convergence warning, or non-positive innovation variance"
+      },
+      {
+        "config_id": "sarimax_weather_blocked",
+        "converged": false,
+        "eligible": false,
+        "fit_id": "sarimax_weather_blocked_cv_F1",
+        "fold_id": "F1",
+        "method_id": "sarimax",
+        "phase": "cv",
+        "reason": "blocked: predictive weather excluded under approved A3.weather mandatory fallback"
+      },
+      {
+        "config_id": "sarimax_installed_default",
+        "converged": false,
+        "eligible": false,
+        "fit_id": "sarimax_installed_default_cv_F2",
+        "fold_id": "F2",
+        "method_id": "sarimax",
+        "phase": "cv",
+        "reason": "non-convergent, unresolved convergence warning, or non-positive innovation variance"
+      },
+      {
+        "config_id": "sarimax_weather_blocked",
+        "converged": false,
+        "eligible": false,
+        "fit_id": "sarimax_weather_blocked_cv_F2",
+        "fold_id": "F2",
+        "method_id": "sarimax",
+        "phase": "cv",
+        "reason": "blocked: predictive weather excluded under approved A3.weather mandatory fallback"
+      },
+      {
+        "config_id": "sarimax_installed_default",
+        "converged": false,
+        "eligible": false,
+        "fit_id": "sarimax_installed_default_cv_F3",
+        "fold_id": "F3",
+        "method_id": "sarimax",
+        "phase": "cv",
+        "reason": "non-convergent, unresolved convergence warning, or non-positive innovation variance"
+      },
+      {
+        "config_id": "sarimax_weather_blocked",
+        "converged": false,
+        "eligible": false,
+        "fit_id": "sarimax_weather_blocked_cv_F3",
+        "fold_id": "F3",
+        "method_id": "sarimax",
+        "phase": "cv",
+        "reason": "blocked: predictive weather excluded under approved A3.weather mandatory fallback"
+      },
+      {
+        "config_id": "sarimax_installed_default",
+        "converged": false,
+        "eligible": false,
+        "fit_id": "sarimax_installed_default_cv_F4",
+        "fold_id": "F4",
+        "method_id": "sarimax",
+        "phase": "cv",
+        "reason": "non-convergent, unresolved convergence warning, or non-positive innovation variance"
+      },
+      {
+        "config_id": "sarimax_weather_blocked",
+        "converged": false,
+        "eligible": false,
+        "fit_id": "sarimax_weather_blocked_cv_F4",
+        "fold_id": "F4",
+        "method_id": "sarimax",
+        "phase": "cv",
+        "reason": "blocked: predictive weather excluded under approved A3.weather mandatory fallback"
+      },
+      {
+        "config_id": "sarimax_installed_default",
+        "converged": false,
+        "eligible": false,
+        "fit_id": "sarimax_installed_default_cv_F5",
+        "fold_id": "F5",
+        "method_id": "sarimax",
+        "phase": "cv",
+        "reason": "non-convergent, unresolved convergence warning, or non-positive innovation variance"
+      },
+      {
+        "config_id": "sarimax_seasonal_ma",
+        "converged": false,
+        "eligible": false,
+        "fit_id": "sarimax_seasonal_ma_cv_F5",
+        "fold_id": "F5",
+        "method_id": "sarimax",
+        "phase": "cv",
+        "reason": "non-convergent, unresolved convergence warning, or non-positive innovation variance"
+      },
+      {
+        "config_id": "sarimax_weather_blocked",
+        "converged": false,
+        "eligible": false,
+        "fit_id": "sarimax_weather_blocked_cv_F5",
+        "fold_id": "F5",
+        "method_id": "sarimax",
+        "phase": "cv",
+        "reason": "blocked: predictive weather excluded under approved A3.weather mandatory fallback"
+      },
+      {
+        "config_id": "sarimax_installed_default",
+        "converged": false,
+        "eligible": false,
+        "fit_id": "sarimax_installed_default_validation",
+        "fold_id": "none",
+        "method_id": "sarimax",
+        "phase": "validation",
+        "reason": "non-convergent, unresolved convergence warning, or non-positive innovation variance"
+      },
+      {
+        "config_id": "ridge_weather_blocked",
+        "converged": null,
+        "eligible": false,
+        "fit_id": "ridge_weather_blocked_cv_F1",
+        "fold_id": "F1",
+        "method_id": "ridge",
+        "phase": "cv",
+        "reason": "blocked: predictive weather excluded under approved A3.weather mandatory fallback"
+      },
+      {
+        "config_id": "ridge_weather_blocked",
+        "converged": null,
+        "eligible": false,
+        "fit_id": "ridge_weather_blocked_cv_F2",
+        "fold_id": "F2",
+        "method_id": "ridge",
+        "phase": "cv",
+        "reason": "blocked: predictive weather excluded under approved A3.weather mandatory fallback"
+      },
+      {
+        "config_id": "ridge_weather_blocked",
+        "converged": null,
+        "eligible": false,
+        "fit_id": "ridge_weather_blocked_cv_F3",
+        "fold_id": "F3",
+        "method_id": "ridge",
+        "phase": "cv",
+        "reason": "blocked: predictive weather excluded under approved A3.weather mandatory fallback"
+      },
+      {
+        "config_id": "ridge_weather_blocked",
+        "converged": null,
+        "eligible": false,
+        "fit_id": "ridge_weather_blocked_cv_F4",
+        "fold_id": "F4",
+        "method_id": "ridge",
+        "phase": "cv",
+        "reason": "blocked: predictive weather excluded under approved A3.weather mandatory fallback"
+      },
+      {
+        "config_id": "ridge_weather_blocked",
+        "converged": null,
+        "eligible": false,
+        "fit_id": "ridge_weather_blocked_cv_F5",
+        "fold_id": "F5",
+        "method_id": "ridge",
+        "phase": "cv",
+        "reason": "blocked: predictive weather excluded under approved A3.weather mandatory fallback"
+      },
+      {
+        "config_id": "xgb_weather_blocked",
+        "converged": null,
+        "eligible": false,
+        "fit_id": "xgb_weather_blocked_cv_F1",
+        "fold_id": "F1",
+        "method_id": "xgboost",
+        "phase": "cv",
+        "reason": "blocked: predictive weather excluded under approved A3.weather mandatory fallback"
+      },
+      {
+        "config_id": "xgb_weather_blocked",
+        "converged": null,
+        "eligible": false,
+        "fit_id": "xgb_weather_blocked_cv_F2",
+        "fold_id": "F2",
+        "method_id": "xgboost",
+        "phase": "cv",
+        "reason": "blocked: predictive weather excluded under approved A3.weather mandatory fallback"
+      },
+      {
+        "config_id": "xgb_weather_blocked",
+        "converged": null,
+        "eligible": false,
+        "fit_id": "xgb_weather_blocked_cv_F3",
+        "fold_id": "F3",
+        "method_id": "xgboost",
+        "phase": "cv",
+        "reason": "blocked: predictive weather excluded under approved A3.weather mandatory fallback"
+      },
+      {
+        "config_id": "xgb_weather_blocked",
+        "converged": null,
+        "eligible": false,
+        "fit_id": "xgb_weather_blocked_cv_F4",
+        "fold_id": "F4",
+        "method_id": "xgboost",
+        "phase": "cv",
+        "reason": "blocked: predictive weather excluded under approved A3.weather mandatory fallback"
+      },
+      {
+        "config_id": "xgb_weather_blocked",
+        "converged": null,
+        "eligible": false,
+        "fit_id": "xgb_weather_blocked_cv_F5",
+        "fold_id": "F5",
+        "method_id": "xgboost",
+        "phase": "cv",
+        "reason": "blocked: predictive weather excluded under approved A3.weather mandatory fallback"
+      }
+    ]
+  },
+  "exposure": "The final historical test period was previously exposed in V1. It is not a genuinely unseen test set.",
+  "finalists": {
+    "arima": {
+      "config_id": "arima_101",
+      "cv_mean_fold_mae": 0.09597933560261555,
+      "cv_pooled": {
+        "bias": -0.026211897307118474,
+        "mae": 0.09597933560261557,
+        "paired_mae_delta": 0.0612151171549657,
+        "peak_hour_abs_error": 8.533333333333333,
+        "r2": 0.23834391763002227,
+        "rmse": 0.12860950851247802,
+        "skill": -1.760865622425749
+      },
+      "cv_support": {
+        "n_folds": 5,
+        "n_hours": 3600,
+        "n_origins": 150
+      },
+      "eligible_cv": true,
+      "eligible_validation": true,
+      "features": {
+        "groups": [
+          "target_history"
+        ],
+        "ordered_features": [],
+        "weather_excluded": true
+      },
+      "final_refit_recipe": {
+        "bundle_path": "v2/models/arima/bundle.zip",
+        "config_id": "arima_101",
+        "expected_n_train": 10248,
+        "library": "statsmodels.tsa.arima.model.ARIMA",
+        "order": [
+          1,
+          0,
+          1
+        ],
+        "ordered_features": [],
+        "state_cutoff": "2013-08-31T23:00:00",
+        "train_window": [
+          "2012-07-01T00:00:00",
+          "2013-09-01T00:00:00"
+        ],
+        "trend": "c"
+      },
+      "validation": {
+        "bias": 0.03223427167515707,
+        "mae": 0.05172252583415941,
+        "paired_mae_delta": 0.04143741304973925,
+        "peak_hour_abs_error": 2.629032258064516,
+        "r2": 0.3933542838541628,
+        "rmse": 0.06329519269191157,
+        "skill": -4.028872985477461
+      },
+      "validation_fit_id": "arima_101_validation",
+      "validation_support": {
+        "n_hours": 1488,
+        "n_origins": 62
+      }
+    },
+    "ridge": {
+      "config_id": "ridge_cal_int_lag_hist_a0p1",
+      "cv_mean_fold_mae": 0.022466705853427794,
+      "cv_pooled": {
+        "bias": 0.0006944720466122176,
+        "mae": 0.022466705853427794,
+        "paired_mae_delta": -0.012297512594222074,
+        "peak_hour_abs_error": 0.37333333333333335,
+        "r2": 0.9561686087224862,
+        "rmse": 0.0308522079047685,
+        "skill": 0.35374051663898143
+      },
+      "cv_support": {
+        "n_folds": 5,
+        "n_hours": 3600,
+        "n_origins": 150
+      },
+      "eligible_cv": true,
+      "eligible_validation": true,
+      "features": {
+        "groups": [
+          "calendar",
+          "interaction",
+          "lag",
+          "history"
+        ],
+        "ordered_features": [
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "month_sin",
+          "month_cos",
+          "is_weekend",
+          "weekend_hour_sin",
+          "weekend_hour_cos",
+          "y_lag24",
+          "y_lag48",
+          "y_lag168",
+          "y_samehour_4w",
+          "y_prevday_mean",
+          "y_prevday_max"
+        ],
+        "weather_excluded": true
+      },
+      "final_refit_recipe": {
+        "alpha": 0.1,
+        "bundle_path": "v2/models/ridge/bundle.zip",
+        "config_id": "ridge_cal_int_lag_hist_a0p1",
+        "expected_n_train": 10248,
+        "fit_intercept": true,
+        "library": "sklearn.linear_model.Ridge",
+        "ordered_features": [
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "month_sin",
+          "month_cos",
+          "is_weekend",
+          "weekend_hour_sin",
+          "weekend_hour_cos",
+          "y_lag24",
+          "y_lag48",
+          "y_lag168",
+          "y_samehour_4w",
+          "y_prevday_mean",
+          "y_prevday_max"
+        ],
+        "preprocessing": "train_prefix_only_StandardScaler_continuous_passthrough_is_weekend",
+        "state_cutoff": "2013-08-31T23:00:00",
+        "train_window": [
+          "2012-07-01T00:00:00",
+          "2013-09-01T00:00:00"
+        ]
+      },
+      "validation": {
+        "bias": -0.000492840146322231,
+        "mae": 0.010148023209881642,
+        "paired_mae_delta": -0.00013708957453851568,
+        "peak_hour_abs_error": 0.2903225806451613,
+        "r2": 0.9713958949869179,
+        "rmse": 0.013744132732280942,
+        "skill": 0.01332893254667833
+      },
+      "validation_fit_id": "ridge_cal_int_lag_hist_a0p1_validation",
+      "validation_support": {
+        "n_hours": 1488,
+        "n_origins": 62
+      }
+    },
+    "sarimax": {
+      "config_id": "sarimax_lag168",
+      "cv_mean_fold_mae": 0.02209257072711133,
+      "cv_pooled": {
+        "bias": 0.0019830199955547688,
+        "mae": 0.022092570727111325,
+        "paired_mae_delta": -0.012671647720538543,
+        "peak_hour_abs_error": 0.5333333333333333,
+        "r2": 0.9527635983418954,
+        "rmse": 0.03202816260085809,
+        "skill": 0.3645025916408937
+      },
+      "cv_support": {
+        "n_folds": 5,
+        "n_hours": 3600,
+        "n_origins": 150
+      },
+      "eligible_cv": true,
+      "eligible_validation": true,
+      "features": {
+        "groups": [
+          "calendar",
+          "interaction",
+          "lag"
+        ],
+        "ordered_features": [
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "month_sin",
+          "month_cos",
+          "is_weekend",
+          "weekend_hour_sin",
+          "weekend_hour_cos",
+          "y_lag168"
+        ],
+        "weather_excluded": true
+      },
+      "final_refit_recipe": {
+        "bundle_path": "v2/models/sarimax/bundle.zip",
+        "concentrate_scale": true,
+        "config_id": "sarimax_lag168",
+        "enforce_invertibility": false,
+        "enforce_stationarity": false,
+        "expected_n_train": 10248,
+        "library": "statsmodels.tsa.statespace.sarimax.SARIMAX",
+        "low_memory": true,
+        "maxiter": 200,
+        "optimizer": "lbfgs",
+        "order": [
+          1,
+          0,
+          0
+        ],
+        "ordered_features": [
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "month_sin",
+          "month_cos",
+          "is_weekend",
+          "weekend_hour_sin",
+          "weekend_hour_cos",
+          "y_lag168"
+        ],
+        "preprocessing": "train_prefix_only_zscore_y_lag168",
+        "seasonal_order": [
+          1,
+          0,
+          0,
+          24
+        ],
+        "state_cutoff": "2013-08-31T23:00:00",
+        "train_window": [
+          "2012-07-01T00:00:00",
+          "2013-09-01T00:00:00"
+        ],
+        "trend": "c"
+      },
+      "validation": {
+        "bias": 0.0011885277853936982,
+        "mae": 0.00978338486086615,
+        "paired_mae_delta": -0.000501727923554008,
+        "peak_hour_abs_error": 0.3548387096774194,
+        "r2": 0.9701974134335375,
+        "rmse": 0.014029110560768967,
+        "skill": 0.04878195641315897
+      },
+      "validation_fit_id": "sarimax_lag168_validation",
+      "validation_support": {
+        "n_hours": 1488,
+        "n_origins": 62
+      }
+    },
+    "xgboost": {
+      "config_id": "xgb_cal_int_lag_hist_default",
+      "cv_mean_fold_mae": 0.021154078049480808,
+      "cv_pooled": {
+        "bias": 0.00517958361122259,
+        "mae": 0.021154078049480808,
+        "paired_mae_delta": -0.01361014039816906,
+        "peak_hour_abs_error": 0.4066666666666667,
+        "r2": 0.9573550381321743,
+        "rmse": 0.030431789167971155,
+        "skill": 0.39149852940499896
+      },
+      "cv_support": {
+        "n_folds": 5,
+        "n_hours": 3600,
+        "n_origins": 150
+      },
+      "eligible_cv": true,
+      "eligible_validation": true,
+      "features": {
+        "groups": [
+          "calendar",
+          "interaction",
+          "lag",
+          "history"
+        ],
+        "ordered_features": [
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "month_sin",
+          "month_cos",
+          "is_weekend",
+          "weekend_hour_sin",
+          "weekend_hour_cos",
+          "y_lag24",
+          "y_lag48",
+          "y_lag168",
+          "y_samehour_4w",
+          "y_prevday_mean",
+          "y_prevday_max"
+        ],
+        "weather_excluded": true
+      },
+      "final_refit_recipe": {
+        "bundle_path": "v2/models/xgboost/bundle.zip",
+        "config_id": "xgb_cal_int_lag_hist_default",
+        "early_stopping": false,
+        "expected_n_train": 10248,
+        "library": "xgboost.XGBRegressor",
+        "n_jobs": 1,
+        "objective": "reg:squarederror",
+        "ordered_features": [
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "month_sin",
+          "month_cos",
+          "is_weekend",
+          "weekend_hour_sin",
+          "weekend_hour_cos",
+          "y_lag24",
+          "y_lag48",
+          "y_lag168",
+          "y_samehour_4w",
+          "y_prevday_mean",
+          "y_prevday_max"
+        ],
+        "preprocessing": "none_raw_numeric_fixed_order",
+        "random_state": 42,
+        "resolved_defaults": {
+          "learning_rate": 0.3,
+          "max_depth": 6,
+          "n_estimators": 100
+        },
+        "state_cutoff": "2013-08-31T23:00:00",
+        "train_window": [
+          "2012-07-01T00:00:00",
+          "2013-09-01T00:00:00"
+        ],
+        "verified_effective_booster_params": {
+          "boost_from_average": true,
+          "colsample_bylevel": 1.0,
+          "colsample_bynode": 1.0,
+          "colsample_bytree": 1.0,
+          "early_stopping": false,
+          "enable_categorical": true,
+          "gamma": 0.0,
+          "grow_policy": "depthwise",
+          "iteration_range": [
+            0,
+            100
+          ],
+          "learning_rate": 0.3,
+          "max_bin": 256,
+          "max_depth": 6,
+          "min_child_weight": 1.0,
+          "n_estimators": 100,
+          "n_jobs": 1,
+          "num_boosted_rounds": 100,
+          "objective": "reg:squarederror",
+          "random_state": 42,
+          "reg_alpha": 0.0,
+          "reg_lambda": 1.0,
+          "subsample": 1.0,
+          "tree_method": "auto",
+          "updater": "grow_quantile_histmaker",
+          "xgboost_version": "3.4.1"
+        }
+      },
+      "validation": {
+        "bias": 0.003164674444516197,
+        "mae": 0.009836771407105472,
+        "paired_mae_delta": -0.0004483413773146861,
+        "peak_hour_abs_error": 0.3870967741935484,
+        "r2": 0.9736369809621098,
+        "rmse": 0.013194736762861916,
+        "skill": 0.043591294204749165
+      },
+      "validation_fit_id": "xgb_cal_int_lag_hist_default_validation",
+      "validation_support": {
+        "n_hours": 1488,
+        "n_origins": 62
+      }
+    }
+  },
+  "historical_reference_audit": {
+    "arima": "Authenticated against Task 3 PDF: ARIMA-00 (0,0,0)+c matches arima_default; ARIMA-03 (1,0,1)+c matches arima_101.",
+    "ridge": "Authenticated against Task 3 PDF: Ridge Regression is ABSENT from Task 3 (which evaluated ARIMA, SARIMAX, and XGBoost only). No authenticated historical Task 3 Ridge recipe exists; limitation preserved honestly with zero fabricated recipe and no historical-reference alias on ridge_cal_a1 (EXP-3 installed default).",
+    "sarimax": "Authenticated against Task 3 PDF: SARIMAX-00 (1,0,0)x(0,0,0,0) trend=None maxiter=50 matches sarimax_installed_default (non-convergent in Task 3 and V2; preserved honestly without relaxing optimizer); SARIMAX-04 (1,0,0)x(1,0,0,24) trend=c L-BFGS maxiter=200 CALENDAR_7 matches sarimax_reference (V2 uses canonical unscaled CALENDAR_7 per EXP-2 vs Task 3 cyclical StandardScaler; scores match within 0.00005).",
+    "task3_report_file": "London_Energy_Forecasting_Task_3_Technical_Report.pdf",
+    "task3_report_sha256": "14358cedb3dc2edb3ca2b458f9a043a8b0d990d66e22e053faeda5628d26b427",
+    "xgboost": "Authenticated against Task 3 PDF (pp. 7-9, 20-22, 35-36, 39, 42, 44): historical Task 3 finalist XGBoost-09 is Pipeline(ColumnTransformer(StandardScaler(CYCLICAL_6), passthrough(is_weekend)), XGBRegressor(objective='reg:squarederror', max_depth=6, learning_rate=0.03, n_estimators=150, random_state=42, n_jobs=1)) on CALENDAR_7. Re-executed in V2 as xgb_cal_reference (CV mean MAE 0.033085 vs Task 3 0.03308; Val MAE 0.015558 vs Task 3 0.01556). Prior Phase 2A-2C regularized control (depth=4, lr=0.05, n=200, sub=0.8, col=0.8) preserved verbatim without refitting as xgb_cal_reg_control (role='candidate')."
+  },
+  "locked_controls": {
+    "arima": {
+      "finalist": "arima_101",
+      "historical_reference": "arima_default (Task 3 ARIMA-00) / arima_101 (Task 3 ARIMA-03)",
+      "installed_default": "arima_default"
+    },
+    "ridge": {
+      "finalist": "ridge_cal_int_lag_hist_a0p1",
+      "historical_reference": "none_in_task3 (Ridge absent from Task 3 PDF; honestly documented)",
+      "installed_default": "ridge_cal_a1",
+      "selected_block_untuned": "ridge_cal_int_lag_hist_a1"
+    },
+    "sarimax": {
+      "finalist": "sarimax_lag168",
+      "historical_reference": "sarimax_reference (authenticated Task 3 SARIMAX-04 / EXP-2 M)",
+      "installed_default": "sarimax_installed_default",
+      "installed_default_eligibility": "ineligible_non_convergent_cv_and_validation (preserved honestly without relaxing optimizer)",
+      "preserved_noura_pr9_calendar_baseline": "sarimax_order000_c",
+      "selected_block_untuned": "sarimax_lag168"
+    },
+    "xgboost": {
+      "finalist": "xgb_cal_int_lag_hist_default",
+      "historical_reference": "xgb_cal_reference (authenticated Task 3 XGBoost-09)",
+      "installed_default": "xgb_cal_default (matches Task 3 XGBoost-00)",
+      "preserved_phase2a_2c_regularized_control": "xgb_cal_reg_control",
+      "selected_block_untuned": "xgb_cal_int_lag_hist_default"
+    }
+  },
+  "paired_bootstrap_spec": {
+    "loss_difference": "daily_mae_xgboost - daily_mae_weekly",
+    "paired_days": 180,
+    "percentiles": [
+      2.5,
+      97.5
+    ],
+    "primary_block_days": 7,
+    "reference_config_id": "rule_v1",
+    "reference_method_id": "weekly",
+    "replicates": 2000,
+    "sco_placement": "phase='test', fold_id='none', method_id='xgboost', ref_id='weekly', slice='all', slice_value='all', metric='paired_mae_delta'",
+    "seed": 42,
+    "sensitivity_block_days": 14,
+    "sensitivity_placement": "v2/docs/findings.md (separately labeled 14-day sensitivity)",
+    "trained_config_id": "xgb_cal_int_lag_hist_default",
+    "trained_method_id": "xgboost"
+  },
+  "protocol_sha256": "2af7ae39290d97e9440bae67a213072afcbb06766aa69d97c69e20afd72c3331",
+  "protocol_version": "2.0",
+  "role_aliases": [
+    {
+      "also_represents": [
+        "selected_block_untuned"
+      ],
+      "canonical_role": "candidate",
+      "config_id": "sarimax_lag168",
+      "equivalence_basis": "Identical (1,0,0)x(1,0,0,24) trend='c' structure, 10 ordered features, train-prefix y_lag168 standardization, training windows, and fitted predictions.",
+      "method_id": "sarimax",
+      "phase": "cv"
+    },
+    {
+      "also_represents": [
+        "selected_block_untuned"
+      ],
+      "canonical_role": "finalist",
+      "config_id": "sarimax_lag168",
+      "equivalence_basis": "Identical (1,0,0)x(1,0,0,24) trend='c' structure, 10 ordered features, 8,760h training prefix, and fitted validation predictions.",
+      "method_id": "sarimax",
+      "phase": "validation"
+    },
+    {
+      "also_represents": [
+        "selected_block_untuned"
+      ],
+      "canonical_role": "candidate",
+      "config_id": "ridge_cal_int_lag_hist_a1",
+      "equivalence_basis": "Identical alpha=1.0 untuned default on the selected 15-feature block.",
+      "method_id": "ridge",
+      "phase": "cv"
+    },
+    {
+      "also_represents": [
+        "selected_block_untuned"
+      ],
+      "canonical_role": "candidate",
+      "config_id": "ridge_cal_int_lag_hist_a1",
+      "equivalence_basis": "Identical alpha=1.0 untuned default on the selected 15-feature block (8,760h training prefix).",
+      "method_id": "ridge",
+      "phase": "validation"
+    },
+    {
+      "also_represents": [
+        "selected_block_untuned"
+      ],
+      "canonical_role": "candidate",
+      "config_id": "xgb_cal_int_lag_hist_default",
+      "equivalence_basis": "Identical installed XGBRegressor defaults (depth=6, lr=0.3, n=100) on the selected 15-feature block.",
+      "method_id": "xgboost",
+      "phase": "cv"
+    },
+    {
+      "also_represents": [
+        "selected_block_untuned"
+      ],
+      "canonical_role": "finalist",
+      "config_id": "xgb_cal_int_lag_hist_default",
+      "equivalence_basis": "Identical installed XGBRegressor defaults (depth=6, lr=0.3, n=100) on the selected 15-feature block (8,760h training prefix); scored once without duplicate rows.",
+      "method_id": "xgboost",
+      "phase": "validation"
+    },
+    {
+      "also_represents": [
+        "selected_block_untuned"
+      ],
+      "canonical_role": "finalist",
+      "config_id": "sarimax_lag168",
+      "equivalence_basis": "Identical (1,0,0)x(1,0,0,24) trend='c' structure, 10 ordered features, 10,248h training prefix, and fitted final test predictions.",
+      "method_id": "sarimax",
+      "phase": "test"
+    },
+    {
+      "also_represents": [
+        "selected_block_untuned"
+      ],
+      "canonical_role": "candidate",
+      "config_id": "ridge_cal_int_lag_hist_a1",
+      "equivalence_basis": "Identical alpha=1.0 untuned default on the selected 15-feature block (10,248h training prefix).",
+      "method_id": "ridge",
+      "phase": "test"
+    },
+    {
+      "also_represents": [
+        "selected_block_untuned"
+      ],
+      "canonical_role": "finalist",
+      "config_id": "xgb_cal_int_lag_hist_default",
+      "equivalence_basis": "Identical installed XGBRegressor defaults (depth=6, lr=0.3, n=100) on the selected 15-feature block (10,248h training prefix); scored once without duplicate rows.",
+      "method_id": "xgboost",
+      "phase": "test"
+    }
+  ],
+  "rule": "Validation trained selection: eligible family finalists only; lowest validation MAE; within 1% of minimum prefer lower mean CV fold MAE, then simpler model (arima < ridge < sarimax < xgboost), then lexical method_id. Benchmark selection separately by lowest validation MAE; exact ties weekly > yesterday > four_week.",
+  "selection_rationale": {
+    "benchmark_decision_explanation": "weekly achieved the lowest validation MAE (0.010285), outperforming four_week (0.012416) and yesterday (0.013388) without tie.",
+    "product_retention_statement": "Selecting best_trained='xgboost' and best_benchmark='weekly' identifies validation leaders only; all four scientifically eligible trained model families (ARIMA, SARIMAX, Ridge, XGBoost) and all three benchmarks (Yesterday, Weekly, Four-week) remain retained for Phase 2D final refit/evaluation/persistence and Phase 5 website replay.",
+    "tie_breaker_invoked": "within_1pct_lower_cv_mae",
+    "trained_1pct_threshold": 0.009881218709474811,
+    "trained_candidates_within_1pct": [
+      {
+        "config_id": "sarimax_lag168",
+        "cv_mean_fold_mae": 0.02209257072711133,
+        "method_id": "sarimax",
+        "pct_above_min_validation_mae": 0.0,
+        "simplicity_rank": 3,
+        "validation_mae": 0.00978338486086615
+      },
+      {
+        "config_id": "xgb_cal_int_lag_hist_default",
+        "cv_mean_fold_mae": 0.021154078049480808,
+        "method_id": "xgboost",
+        "pct_above_min_validation_mae": 0.5456858438930453,
+        "simplicity_rank": 4,
+        "validation_mae": 0.009836771407105472
+      }
+    ],
+    "trained_decision_explanation": "sarimax (sarimax_lag168) achieved the lowest raw validation MAE (0.009783), giving a 1% threshold of 0.009881. xgboost (xgb_cal_int_lag_hist_default) achieved validation MAE 0.009837 (+0.546% <= 1.000%), placing both within the 1% tolerance band. Applying the locked protocol tie-breaker (prefer lower mean CV fold MAE) selects xgboost (CV mean MAE 0.021154 < sarimax 0.022093). ridge (0.010148, +3.727%) and arima (0.051723) lie outside the 1% band.",
+    "trained_min_validation_family": "sarimax",
+    "trained_min_validation_mae": 0.00978338486086615
+  },
+  "status": "frozen",
+  "validation_control_metrics": {
+    "arima::arima_101": {
+      "bias": 0.032234271675157,
+      "mae": 0.0517225258341594,
+      "n_hours": 1488,
+      "n_origins": 62,
+      "r2": 0.3933542838541628,
+      "rmse": 0.0632951926919115,
+      "role": "finalist"
+    },
+    "arima::arima_default": {
+      "bias": 0.0977065667235727,
+      "mae": 0.1061901016836707,
+      "n_hours": 1488,
+      "n_origins": 62,
+      "r2": -1.4455768629197498,
+      "rmse": 0.1270848607067963,
+      "role": "default"
+    },
+    "ridge::ridge_cal_a1": {
+      "bias": 0.0022940272987688,
+      "mae": 0.0549175735276307,
+      "n_hours": 1488,
+      "n_origins": 62,
+      "r2": 0.3075644757847948,
+      "rmse": 0.0676227501349988,
+      "role": "default"
+    },
+    "ridge::ridge_cal_int_lag_hist_a0p1": {
+      "bias": -0.0004928401463222,
+      "mae": 0.0101480232098816,
+      "n_hours": 1488,
+      "n_origins": 62,
+      "r2": 0.971395894986918,
+      "rmse": 0.0137441327322809,
+      "role": "finalist"
+    },
+    "ridge::ridge_cal_int_lag_hist_a1": {
+      "bias": -0.0004865121736735,
+      "mae": 0.0101460584145563,
+      "n_hours": 1488,
+      "n_origins": 62,
+      "r2": 0.971416195719414,
+      "rmse": 0.0137392546652199,
+      "role": "candidate"
+    },
+    "sarimax::sarimax_lag168": {
+      "bias": 0.0011885277853936,
+      "mae": 0.0097833848608661,
+      "n_hours": 1488,
+      "n_origins": 62,
+      "r2": 0.9701974134335376,
+      "rmse": 0.0140291105607689,
+      "role": "finalist"
+    },
+    "sarimax::sarimax_order000_c": {
+      "bias": 0.0022911508070577,
+      "mae": 0.0549243933273466,
+      "n_hours": 1488,
+      "n_origins": 62,
+      "r2": 0.3073650014854231,
+      "rmse": 0.0676324896911795,
+      "role": "candidate"
+    },
+    "sarimax::sarimax_reference": {
+      "bias": 0.0036571505121016,
+      "mae": 0.0138388459609641,
+      "n_hours": 1488,
+      "n_origins": 62,
+      "r2": 0.9428776470489524,
+      "rmse": 0.0194225479784806,
+      "role": "reference"
+    },
+    "xgboost::xgb_cal_default": {
+      "bias": 0.0101136422793105,
+      "mae": 0.0148460064739792,
+      "n_hours": 1488,
+      "n_origins": 62,
+      "r2": 0.9471511446199125,
+      "rmse": 0.0186818960645025,
+      "role": "default"
+    },
+    "xgboost::xgb_cal_int_lag_hist_default": {
+      "bias": 0.0031646744445161,
+      "mae": 0.0098367714071054,
+      "n_hours": 1488,
+      "n_origins": 62,
+      "r2": 0.9736369809621098,
+      "rmse": 0.0131947367628619,
+      "role": "finalist"
+    },
+    "xgboost::xgb_cal_reference": {
+      "bias": 0.0119068634593073,
+      "mae": 0.015557636198722,
+      "n_hours": 1488,
+      "n_origins": 62,
+      "r2": 0.9453139026052646,
+      "rmse": 0.0190038513454105,
+      "role": "reference"
+    },
+    "xgboost::xgb_cal_reg_control": {
+      "bias": 0.0105510758803772,
+      "mae": 0.0156881465481423,
+      "n_hours": 1488,
+      "n_origins": 62,
+      "r2": 0.9413877936864018,
+      "rmse": 0.0196742050578382,
+      "role": "candidate"
+    }
+  },
+  "version": "2.0"
+}

@@ -1,5 +1,0 @@
-pytest
-numpy
-pandas
-pyarrow
-statsmodels

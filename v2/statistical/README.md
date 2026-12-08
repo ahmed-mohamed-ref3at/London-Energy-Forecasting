@@ -1,23 +1,96 @@
-# Noura Statistical Modeling v1.1.3 — Dataset-Verified Copy
+# Hindcast London V2 — Statistical Modeling (`v2/statistical/`, `statSRC`)
 
-Open `notebooks/Noura_Statistical_Modeling_Master_Submission.ipynb` for the primary reviewer narrative. This public-safe package is **not** a production release and does not claim governance approval. It contains aggregate pre-test EDA, contracts, historical audit disclosures, and Phase 10A experimental evidence. No raw dataset, final-test ledger, model binary, or production bundle is included.
+- **Track Owner:** Noura (`noura/statistical-modeling`)
+- **Consolidated Operational Guide:** See **`v2/docs/operation_guide.md`** for full setup, restore paths, Mode A vs. Mode B boundaries, troubleshooting, and future website integration prerequisites, and **`v2/docs/scientific_release_decisions.md`** for Phase 3B owner dispositions (`P3-01`–`P3-04`).
+- **Provenance:** Core scientific contracts, benchmark rules, ARIMA last-innovation counterfactual logic, and state-space rolling issuance recovered from Noura's PR #9 (`b598136`), relocated to `v2/statistical/`, and completed through final refit, XAI, model persistence, and cold-reload verification.
 
-## Primary unified notebook
+---
 
-Open `notebooks/Noura_Statistical_Modeling_UNIFIED_Master.ipynb` first. It is the single, executed handover notebook that merges the scientific narrative, public-release safety audit, guide-compliance evidence, dataset verification, N1–N6 ledger, and reproducibility evidence. See `docs/UNIFIED_NOTEBOOK_MERGE_REPORT.md` for the source-to-section merge record and execution result.
+## 1. Operating Modes & Boundaries (`P3-01`, `P3-02`)
 
-## Primary team handover notebook
+- **Mode A — Operational Release (Recommended):** Open the four executed notebooks without retraining, load persisted initial pretest bundles (`v2/models/{arima,sarimax}/`), run fresh-process cold-reload checks (`reload_check.py`), and run `pytest` against the verified ledgers (`v2/out/stat/*`, `v2/out/benchmarks/predictions.parquet`).
+- **Mode B — Scientific Experimentation:** `v2/statistical/statistical_pipeline.py` supports final-stage execution (`--stage benchmarks-final | final-fit | final-xai | all-final`) and **requires existing CV and validation ledgers** in `v2/out/stat/` and `v2/out/benchmarks/predictions.parquet`. A canonical-inputs-only checkout cannot currently regenerate all CV/validation ledgers via the delivered CLI commands (`P3-01`, accepted operational limitation). Running the four notebooks loads verified ledgers and executes live verification/reload checks rather than retraining models from scratch. Identical Python package versions alone do not guarantee bit-identical optimized `SARIMAX` L-BFGS parameters across differing numerical threading environments (`P3-02`, accepted limitation); Mode A replay uses the persisted pretest bundle directly.
 
-Open `notebooks/Noura_Complete_Statistical_Workstream_Handover.ipynb` first. It is the executed, evidence-driven entrypoint that brings N1–N6, Phase 4/10A evidence, source inventory, results, diagnostics, dataset verification, artifact status, and genuine blockers into one notebook. See `docs/COMPLETE_MASTER_NOTEBOOK_EXECUTION_REPORT.md` and `docs/COMPLETE_MASTER_NOTEBOOK_SOURCE_MAP.md` for its clean-kernel execution evidence and source-to-section traceability.
+## 2. Primary Notebooks & Supporting Utilities
 
-## Guide compliance
+| File | Role | Checkpoints |
+| --- | --- | --- |
+| `v2/statistical/01_ARIMA.ipynb` | Univariate `ARIMA(1,0,1)+c` overview, diagnostics, CV/Val/Test verification, persistence & limitations | `N1`, `N2.cv`, `N6.val`, `N6.fit` |
+| `v2/statistical/02_SARIMAX.ipynb` | Seasonal `SARIMAX(1,0,0)x(1,0,0,24)+c` (`sarimax_lag168`), controls (`sarimax_installed_default`, `sarimax_order000_c`, `sarimax_reference`), CV/Val/Test verification & persistence | `N1`, `N3.cv`, `N6.val`, `N6.fit` |
+| `v2/statistical/03_Benchmarks.ipynb` | Deterministic benchmarks (`yesterday`, `weekly`, `four_week`), pinned `2013-02-04` check & full 28,224-row recomputation | `N4.slice`, `N4.dev`, `N4.final` |
+| `v2/statistical/04_Statistical_XAI_and_Verification.ipynb` | ARIMA `last_innovation` & SARIMAX `reference_exog` XAI audit (`103,488` rows) + live fresh-process cold reload (`statQ`) | `N5.dev`, `N5.final`, `N6.verify` |
+| `v2/statistical/stat_contracts.py` | Canonical loaders, schema/bundle validators, strict CSV serializer, and live governance gate checks (`P3-03` validator hardening deferred to integration safeguards) | Shared |
+| `v2/statistical/statistical_pipeline.py` | Supported Mode B final-stage CLI (`benchmarks-final`, `final-fit`, `final-xai`, `all-final`; requires existing dev ledgers) | `N4.final`, `N6.fit`, `N5.final` |
+| `v2/statistical/reload_check.py` | Isolated fresh-process cold-reload CLI (zero `.fit()` calls; `atol = 1e-6`; missing-column rejection for SARIMAX) | `N6.verify` |
+| `v2/statistical/tests/test_statistical_foundation.py` | Automated `pytest` regression suite (`10` statistical tests) | QA |
 
-`docs/GUIDE_COMPLIANCE_REPORT.md` and its CSV matrices are the authoritative strict acceptance review. They distinguish actual implementation from historical, experimental, documented-only, and blocked work.
+## 3. Verified Runnable Commands (Run from Repository Root)
 
-## Final notebook audit
+```powershell
+# Environment setup (Python 3.14.6 tested)
+pip install -r v2/statistical/requirements.txt
 
-Open `notebooks/Noura_Statistical_Modeling_FINAL.ipynb` for the audited final notebook. See `docs/FINAL_NOTEBOOK_AUDIT.md`, `docs/NOTEBOOK_SOURCE_RECONCILIATION.csv`, and `docs/UNRESOLVED_BLOCKERS.md` for the strict submission-readiness result.
+# Mode A — Automated regression tests (use --basetemp=.pytest_tmp if Windows restricts default temp)
+python -m pytest -v v2/statistical/tests
 
-## Dataset identity
+# Mode A — Fresh-process cold-reload verification (zero .fit() calls, 3 real final origins x 24h)
+python v2/statistical/reload_check.py --bundle v2/models/arima/bundle.zip --metadata v2/models/arima/metadata.json --history "Task 2/eda_hourly_history.parquet" --predictions v2/out/stat/predictions.parquet --local-xai v2/out/stat/local_xai.parquet --origins 2013-09-01T00:00:00 2013-11-30T00:00:00 2014-02-27T00:00:00
+python v2/statistical/reload_check.py --bundle v2/models/sarimax/bundle.zip --metadata v2/models/sarimax/metadata.json --history v2/data/derived/model_rows.parquet --predictions v2/out/stat/predictions.parquet --local-xai v2/out/stat/local_xai.parquet --origins 2013-09-01T00:00:00 2013-11-30T00:00:00 2014-02-27T00:00:00
 
-`docs/DATASET_VERIFICATION_REPORT.md` records the supplied file's schema, target, temporal coverage, hashes, and content-level comparisons with the project BASE and derived datasets. The supplied and derived Parquet files have distinct byte hashes but identical 26-field table contents; the BASE dataset has identical timestamps and shared target fields. No dataset was copied into this public-safe package or substituted during verification.
+# Mode B — Final-stage CLI (REQUIRES existing CV & validation rows in v2/out/stat/ and v2/out/benchmarks/)
+python v2/statistical/statistical_pipeline.py --stage benchmarks-final
+python v2/statistical/statistical_pipeline.py --stage final-fit --max-workers 4
+python v2/statistical/statistical_pipeline.py --stage final-xai
+```
+
+## 4. Required Exogenous Feature Groups (`v2/out/stat/features.csv`)
+
+Preserves both `stage=request` (`config_id=request_v1`) and `stage=selected` rows:
+- `arima` (`arima_101`): `target_history` (`[]` — strictly univariate, zero exogenous regressors).
+- `sarimax` (`sarimax_lag168`): `calendar` (7), `interaction` (2), `lag` (`y_lag168`, train-prefix standardized); `weather` excluded under `A3.weather` (`assumed_gmt`).
+
+## 5. Synthetic Statistical XAI Examples (`N1` Interface Reference — Explicitly Synthetic)
+
+```json
+{
+  "synthetic": true,
+  "arima_local_example": {
+    "method_id": "arima",
+    "config_id": "arima_100",
+    "fit_id": "synthetic_arima_fit",
+    "phase": "cv",
+    "fold_id": "F1",
+    "origin": "2013-02-04T00:00:00",
+    "target_ts": "2013-02-04T19:00:00",
+    "h": 20,
+    "explanation_method": "last_innovation",
+    "component": "state",
+    "group": "state",
+    "base": 0.4410,
+    "contribution": 0.0085,
+    "point": 0.4495,
+    "source_ts": "2013-02-03T23:00:00",
+    "source_utc": null,
+    "reference": "zero final innovation"
+  },
+  "sarimax_local_example": {
+    "method_id": "sarimax",
+    "config_id": "sarimax_interaction",
+    "fit_id": "synthetic_sarimax_fit",
+    "phase": "cv",
+    "fold_id": "F1",
+    "origin": "2013-02-04T00:00:00",
+    "target_ts": "2013-02-04T19:00:00",
+    "h": 20,
+    "explanation_method": "reference_exog",
+    "base": 0.5200,
+    "grouped_contributions": {
+      "calendar": 0.2400,
+      "interaction": -0.0150,
+      "lag": 0.0450
+    },
+    "point": 0.7900,
+    "reference": "training transformed-exog mean"
+  }
+}
+```
