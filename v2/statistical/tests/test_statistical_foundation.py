@@ -77,12 +77,15 @@ def test_csv_strict_lowercase_booleans_and_empty_nulls(tmp_path: Path):
 
 
 def test_governance_gates_phase2d_stop_boundary_and_mock(tmp_path: Path):
-    # Real working_repository has A2.lock..A4.freeze approved locally; A4.final/A5.*/A6 MUST remain blocked!
+    # Real repository has A2.lock..A4.final approved; A5.slice/A5.candidate/A6 MUST remain blocked!
     res_ok = sc.check_approval_gates(
-        REPO_ROOT, required_gates=["A2.lock", "A3.weather", "A3.features", "A3.data", "A4.cv", "A4.freeze"], raise_on_block=True
+        REPO_ROOT,
+        required_gates=["A2.lock", "A3.weather", "A3.features", "A3.data", "A4.cv", "A4.freeze", "A4.final"],
+        raise_on_block=True,
     )
     assert res_ok.authorized and res_ok.protocol_version == "2.0" and res_ok.protocol_status == "approved"
-    for blocked in (["A4.final"], ["A5.slice"], ["A5.candidate"], ["A6"]):
+    assert res_ok.gate_statuses["A4.final"] == "approved"
+    for blocked in (["A5.slice"], ["A5.candidate"], ["A6"]):
         with pytest.raises(sc.GateBlockedError):
             sc.check_approval_gates(REPO_ROOT, required_gates=blocked, raise_on_block=True)
 

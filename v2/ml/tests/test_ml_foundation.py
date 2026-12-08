@@ -33,10 +33,12 @@ def test_ml_features_csv_request_and_selected_contract():
 
 def test_ml_governance_gates_phase2d_stop_boundary_and_mock(tmp_path: Path):
     res_ok = mc.check_approval_gates(
-        REPO_ROOT, required_gates=["A2.lock", "A3.weather", "A3.features", "A3.data", "A4.cv", "A4.freeze"], raise_on_block=True
+        REPO_ROOT,
+        required_gates=["A2.lock", "A3.weather", "A3.features", "A3.data", "A4.cv", "A4.freeze", "A4.final"],
+        raise_on_block=True,
     )
-    assert res_ok.authorized
-    for blocked in (["A4.final"], ["A5.slice"], ["A5.candidate"], ["A6"]):
+    assert res_ok.authorized and res_ok.gate_statuses["A4.final"] == "approved"
+    for blocked in (["A5.slice"], ["A5.candidate"], ["A6"]):
         with pytest.raises(mc.GateBlockedError):
             mc.check_approval_gates(REPO_ROOT, required_gates=blocked, raise_on_block=True)
 
