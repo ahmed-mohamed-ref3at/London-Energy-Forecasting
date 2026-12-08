@@ -1,0 +1,21 @@
+method_id,config_id,stage,group,ordered_features,chosen,evidence_window,reason
+ridge,request_v1,request,calendar,"[""hour_sin"", ""hour_cos"", ""dow_sin"", ""dow_cos"", ""month_sin"", ""month_cos"", ""is_weekend""]",,,Deterministic recorded-clock harmonics and weekend indicator known at issue.
+ridge,request_v1,request,interaction,"[""weekend_hour_sin"", ""weekend_hour_cos""]",,,Weekend x daily harmonic interactions for weekend load shape.
+ridge,request_v1,request,lag,"[""y_lag24"", ""y_lag48"", ""y_lag168""]",,,"Issue-safe lagged target levels (24h, 48h, 168h); all intervals end at or before origin O."
+ridge,request_v1,request,history,"[""y_samehour_4w"", ""y_prevday_mean"", ""y_prevday_max""]",,,"Origin-safe 4-week same-hour average and previous-day [O-24h, O) summary statistics."
+ridge,request_v1,request,weather,"[""wx_hist_temp_mean_c"", ""wx_hist_cold_c"", ""wx_hist_temp_evening""]",,,Origin-safe past-temperature summary if historical vintage/receipt passes A3.weather; otherwise blocked.
+xgboost,request_v1,request,calendar,"[""hour_sin"", ""hour_cos"", ""dow_sin"", ""dow_cos"", ""month_sin"", ""month_cos"", ""is_weekend""]",,,Deterministic recorded-clock harmonics and weekend indicator known at issue.
+xgboost,request_v1,request,interaction,"[""weekend_hour_sin"", ""weekend_hour_cos""]",,,Weekend x daily harmonic interactions for weekend load shape.
+xgboost,request_v1,request,lag,"[""y_lag24"", ""y_lag48"", ""y_lag168""]",,,"Issue-safe lagged target levels (24h, 48h, 168h); all intervals end at or before origin O."
+xgboost,request_v1,request,history,"[""y_samehour_4w"", ""y_prevday_mean"", ""y_prevday_max""]",,,"Origin-safe 4-week same-hour average and previous-day [O-24h, O) summary statistics."
+xgboost,request_v1,request,weather,"[""wx_hist_temp_mean_c"", ""wx_hist_cold_c"", ""wx_hist_temp_evening""]",,,Origin-safe past-temperature summary if historical vintage/receipt passes A3.weather; otherwise blocked.
+ridge,ridge_cal_int_lag_hist_a1,selected,calendar,"[""hour_sin"", ""hour_cos"", ""dow_sin"", ""dow_cos"", ""month_sin"", ""month_cos"", ""is_weekend""]",1.0,CV_F1_F5_2013-02-01_to_2013-07-01,Selected by CV mean fold MAE on development folds F1-F5.
+ridge,ridge_cal_int_lag_hist_a1,selected,interaction,"[""weekend_hour_sin"", ""weekend_hour_cos""]",1.0,CV_F1_F5_2013-02-01_to_2013-07-01,Selected by CV mean fold MAE on development folds F1-F5.
+ridge,ridge_cal_int_lag_hist_a1,selected,lag,"[""y_lag24"", ""y_lag48"", ""y_lag168""]",1.0,CV_F1_F5_2013-02-01_to_2013-07-01,Selected by CV mean fold MAE on development folds F1-F5.
+ridge,ridge_cal_int_lag_hist_a1,selected,history,"[""y_samehour_4w"", ""y_prevday_mean"", ""y_prevday_max""]",1.0,CV_F1_F5_2013-02-01_to_2013-07-01,Selected by CV mean fold MAE on development folds F1-F5.
+ridge,ridge_cal_int_lag_hist_a1,selected,weather,"[""wx_hist_temp_mean_c"", ""wx_hist_cold_c"", ""wx_hist_temp_evening""]",0.0,CV_F1_F5_2013-02-01_to_2013-07-01,Blocked in Y2 due to unverified historical weather publication time.
+xgboost,xgb_cal_int_lag_hist_d4_lr0p05_n250,selected,calendar,"[""hour_sin"", ""hour_cos"", ""dow_sin"", ""dow_cos"", ""month_sin"", ""month_cos"", ""is_weekend""]",1.0,CV_F1_F5_2013-02-01_to_2013-07-01,Selected by CV mean fold MAE on development folds F1-F5.
+xgboost,xgb_cal_int_lag_hist_d4_lr0p05_n250,selected,interaction,"[""weekend_hour_sin"", ""weekend_hour_cos""]",1.0,CV_F1_F5_2013-02-01_to_2013-07-01,Selected by CV mean fold MAE on development folds F1-F5.
+xgboost,xgb_cal_int_lag_hist_d4_lr0p05_n250,selected,lag,"[""y_lag24"", ""y_lag48"", ""y_lag168""]",1.0,CV_F1_F5_2013-02-01_to_2013-07-01,Selected by CV mean fold MAE on development folds F1-F5.
+xgboost,xgb_cal_int_lag_hist_d4_lr0p05_n250,selected,history,"[""y_samehour_4w"", ""y_prevday_mean"", ""y_prevday_max""]",1.0,CV_F1_F5_2013-02-01_to_2013-07-01,Selected by CV mean fold MAE on development folds F1-F5.
+xgboost,xgb_cal_int_lag_hist_d4_lr0p05_n250,selected,weather,"[""wx_hist_temp_mean_c"", ""wx_hist_cold_c"", ""wx_hist_temp_evening""]",0.0,CV_F1_F5_2013-02-01_to_2013-07-01,Blocked in Y2 due to unverified historical weather publication time.
