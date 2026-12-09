@@ -2,12 +2,14 @@
   "name": "hindcast-london-frontend",
   "version": "0.1.0",
   "private": true,
-  "description": "Hindcast London V2 React + TypeScript product frontend (J3)",
+  "description": "Hindcast London V2 React + TypeScript Energy Intelligence Platform frontend",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --port 5173"
+    "preview": "vite preview --port 5173",
+    "test:analytics": "node --test tests/analytics-filter-state.test.mjs",
+    "test:e2e": "node --test tests/functional-release.test.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",
