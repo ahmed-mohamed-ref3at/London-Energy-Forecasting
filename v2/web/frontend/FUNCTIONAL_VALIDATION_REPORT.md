@@ -1,9 +1,9 @@
 # Phase 5 Functional Validation Report — Hindcast London Frontend (`F0`–`F6`)
 
-**Date:** `2026-12-09`  
-**Repository:** `ahmed-mohamed-ref3at/London-Energy-Forecasting`  
-**Branch:** `ahmed/phase5-functional` (base commit `fe1b9dc43446e7ec98e4a6348ca7affa62e90f8b`, tree `5cfd95849c047c7185c8133f7094c12fe49aec2c`)  
-**Release Served:** `a4-final-v2` (`DATA_MODE=release`, `synthetic: false`, 43 SHA-256 verified artifacts)  
+**Date:** `2026-12-09`\
+**Repository:** `ahmed-mohamed-ref3at/London-Energy-Forecasting`\
+**Branch:** `ahmed/phase5-functional` (base commit `fe1b9dc43446e7ec98e4a6348ca7affa62e90f8b`, tree `5cfd95849c047c7185c8133f7094c12fe49aec2c`)\
+**Release Served:** `a4-final-v2` (`DATA_MODE=release`, `synthetic: false`, 43 SHA-256 verified artifacts)\
 **Runtime Environment:** Windows (`Node v24.22.1`, Vite `6.4.6`, TypeScript `5.8.2`, Microsoft Edge headless & interactive browser)
 
 ---
