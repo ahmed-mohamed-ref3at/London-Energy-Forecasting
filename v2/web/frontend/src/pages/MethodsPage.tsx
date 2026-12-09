@@ -1,49 +1,56 @@
 import { CSSProperties, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ApiClientError, fetchMethods } from "../api/client";
-import { MethodsData } from "../types/api";
+import { ErrorBanner, LoadingPanel } from "../components/States";
+import { MethodsData, TrainedMethodId } from "../types/api";
+import { METHOD_LABELS, TRAINED_METHOD_LIST } from "../utils/time";
 
 export function MethodsPage() {
   const [methods, setMethods] = useState<MethodsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<ApiClientError | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
+    let cancelled = false;
     setLoading(true);
     setError(null);
     fetchMethods(controller.signal)
-      .then((env) => setMethods(env.data))
+      .then((env) => {
+        if (!cancelled) setMethods(env.data);
+      })
       .catch((err) => {
-        if (err instanceof DOMException && err.name === "AbortError") return;
+        if (cancelled || (err instanceof DOMException && err.name === "AbortError")) return;
         setError(err instanceof ApiClientError ? err : new ApiClientError(0, "UNKNOWN", String(err)));
       })
-      .finally(() => setLoading(false));
-    return () => controller.abort();
-  }, []);
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [retryCount]);
 
   return (
     <div>
       <div className="page-header">
-        <h1>Data &amp; Methodology</h1>
+        <h1>Scientific Methodology &amp; Governance</h1>
         <p className="page-subtitle">
-          Full scientific provenance, clock alignment, weather eligibility, frozen F1 cutpoints, and feature exclusions
-          governing Hindcast London V2.
+          Full scientific provenance, clock alignment, weather eligibility, frozen F1 cutpoints, governance gates,
+          selection rules, accepted limitations, and saved model bundle integrity governing Hindcast London V2.
         </p>
       </div>
 
-      {error && (
-        <div className="notice notice-error" role="alert">
-          <strong>{error.code}:</strong> {error.message}
-        </div>
-      )}
-
-      {loading && <div className="skeleton-chart" aria-label="Loading methodology details" />}
+      {error && <ErrorBanner error={error} onRetry={() => setRetryCount((n) => n + 1)} />}
+      {loading && <LoadingPanel label="Loading scientific methodology and governance metadata..." />}
 
       {methods && (
         <>
+          {/* 1 & 2. Target & Clock Alignment */}
           <div className="two-col-grid">
-            <section className="card card-accent-left" style={{ "--card-accent": "#0369a1" } as CSSProperties}>
+            <section className="card card-accent-left" style={{ "--card-accent": "#225885" } as CSSProperties}>
               <h2>1. Target Definition &amp; Panel Scope</h2>
               <p>
                 <strong>Target:</strong> <span className="mono">{methods.target}</span> ({methods.unit})
@@ -55,9 +62,12 @@ export function MethodsPage() {
               <div className="notice notice-warn">
                 <strong>Exposure Disclosure:</strong> {methods.exposure_note}
               </div>
+              <p className="field-hint">
+                <strong>Reveal Policy:</strong> {methods.reveal_policy}
+              </p>
             </section>
 
-            <section className="card card-accent-left" style={{ "--card-accent": "#0f766e" } as CSSProperties}>
+            <section className="card card-accent-left" style={{ "--card-accent": "#205F55" } as CSSProperties}>
               <h2>2. Meter Clock &amp; Weather Alignment</h2>
               <p>
                 <strong>Recorded Clock:</strong> {methods.clock.recorded_clock} (
@@ -67,7 +77,9 @@ export function MethodsPage() {
               {methods.weather_alignment && (
                 <>
                   <p>
-                    <strong>Instantaneous Weather ({methods.weather_alignment.instantaneous_fields.join(", ")}):</strong>{" "}
+                    <strong>
+                      Instantaneous Weather ({methods.weather_alignment.instantaneous_fields.join(", ")}):
+                    </strong>{" "}
                     {methods.weather_alignment.instantaneous_rule}
                   </p>
                   <p>
@@ -82,14 +94,15 @@ export function MethodsPage() {
             </section>
           </div>
 
-          <section className="card card-accent-left" style={{ "--card-accent": "#c2410c" } as CSSProperties}>
+          {/* 3. Predictive Weather Eligibility & Feature Exclusions */}
+          <section className="card card-accent-left" style={{ "--card-accent": "#8D453A" } as CSSProperties}>
             <h2>3. Predictive Weather Eligibility &amp; Feature Exclusions</h2>
             <p>
               <strong>Provider &amp; Attribution:</strong> {methods.weather.provider} — {methods.weather.attribution}
             </p>
             <p>
               <strong>Predictive Weather Verdict:</strong>{" "}
-              <span className="badge badge-warn">{methods.weather.predictive_status}</span>
+              <span className="badge badge-blocked">{methods.weather.predictive_status}</span>
             </p>
             <p>{methods.weather.predictive_note}</p>
 
@@ -117,8 +130,9 @@ export function MethodsPage() {
             )}
           </section>
 
+          {/* 4. Frozen F1-Train Cutpoints */}
           {methods.frozen_f1_cutpoints && (
-            <section className="card card-accent-left" style={{ "--card-accent": "#9d174d" } as CSSProperties}>
+            <section className="card card-accent-left" style={{ "--card-accent": "#6E5278" } as CSSProperties}>
               <h2>4. Frozen F1-Train Cutpoints &amp; Binning Rules</h2>
               <p className="page-subtitle">
                 Fitted exclusively on the initial F1 training prefix{" "}
@@ -188,9 +202,10 @@ export function MethodsPage() {
             </section>
           )}
 
+          {/* 5. Evaluation Windows, Selection Rules & Paired Bootstrap */}
           {methods.windows && (
             <section className="card">
-              <h2>5. Evaluation Windows &amp; XAI Reconciliation Tolerances</h2>
+              <h2>5. Evaluation Windows, Selection Rules &amp; XAI Tolerances</h2>
               <div className="table-wrap">
                 <table className="data-table">
                   <thead>
@@ -228,6 +243,44 @@ export function MethodsPage() {
                   </tbody>
                 </table>
               </div>
+
+              {methods.selection_rules && (
+                <div style={{ marginTop: "0.85rem" }}>
+                  <h3>Frozen Selection &amp; Tie-Breaking Rules</h3>
+                  <dl className="kv-list">
+                    {methods.selection_rules.rule && (
+                      <>
+                        <dt>Selection Rule</dt>
+                        <dd>{methods.selection_rules.rule}</dd>
+                      </>
+                    )}
+                    <dt>Best Trained Finalist</dt>
+                    <dd className="mono">{METHOD_LABELS[methods.selection_rules.best_trained]}</dd>
+                    <dt>Best Benchmark Reference</dt>
+                    <dd className="mono">{METHOD_LABELS[methods.selection_rules.best_benchmark]}</dd>
+                    {methods.selection_rules.tie_handling && (
+                      <>
+                        <dt>Tie-Handling</dt>
+                        <dd className="mono">{JSON.stringify(methods.selection_rules.tie_handling)}</dd>
+                      </>
+                    )}
+                    <dt>Frozen Selection SHA-256</dt>
+                    <dd className="mono" style={{ wordBreak: "break-all" }}>
+                      {methods.selection_rules.frozen_selection_sha256}
+                    </dd>
+                  </dl>
+                </div>
+              )}
+
+              {methods.paired_bootstrap && (
+                <div style={{ marginTop: "0.75rem" }}>
+                  <h3>Paired Moving-Block Bootstrap</h3>
+                  <p className="mono" style={{ fontSize: "0.82rem", whiteSpace: "pre-wrap" }}>
+                    {JSON.stringify(methods.paired_bootstrap, null, 2)}
+                  </p>
+                </div>
+              )}
+
               <p style={{ marginTop: "0.75rem" }}>
                 <strong>XAI Absolute Reconciliation Tolerances:</strong>{" "}
                 <span className="mono">
@@ -239,8 +292,141 @@ export function MethodsPage() {
             </section>
           )}
 
+          {/* 6. Governance Gates & Accepted Limitations */}
+          <div className="two-col-grid">
+            {methods.governance_gates && methods.governance_gates.length > 0 && (
+              <section className="card">
+                <h2>6. Governance Approval Gates</h2>
+                <p className="field-hint" style={{ marginBottom: "0.65rem" }}>
+                  Live milestone status sourced from <span className="mono">v2/docs/acceptance.md</span>. Website
+                  gates (<span className="mono">A5.slice</span>, <span className="mono">A5.candidate</span>,{" "}
+                  <span className="mono">A6</span>) remain pending until explicit owner sign-off.
+                </p>
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Checkpoint</th>
+                        <th>Status</th>
+                        <th>Responsibility</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {methods.governance_gates.map((g) => (
+                        <tr key={g.checkpoint}>
+                          <td className="mono">
+                            <strong>{g.checkpoint}</strong>
+                          </td>
+                          <td>
+                            <span
+                              className={
+                                g.status.toLowerCase().includes("approved") ? "badge badge-ok" : "badge badge-warn"
+                              }
+                            >
+                              {g.status}
+                            </span>
+                          </td>
+                          <td style={{ whiteSpace: "normal", minWidth: "180px" }}>{g.responsibility}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+
+            {methods.accepted_limitations && methods.accepted_limitations.length > 0 && (
+              <section className="card">
+                <h2>7. Accepted Scientific &amp; Operational Limitations</h2>
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Severity</th>
+                        <th>Status</th>
+                        <th>Summary</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {methods.accepted_limitations.map((lim) => (
+                        <tr key={lim.id}>
+                          <td className="mono">{lim.id}</td>
+                          <td>
+                            <span className="badge badge-neutral">{lim.severity}</span>
+                          </td>
+                          <td>
+                            <span className="badge badge-warn">{lim.status}</span>
+                          </td>
+                          <td style={{ whiteSpace: "normal", minWidth: "200px" }}>{lim.summary}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+          </div>
+
+          {/* 8. Reproducibility & Saved Model Bundles */}
+          {methods.reproducibility && (
+            <section className="card">
+              <h2>8. Reproducibility &amp; Saved Model Bundles</h2>
+              <dl className="kv-list">
+                <dt>Operational Mode</dt>
+                <dd>{methods.reproducibility.operational_mode}</dd>
+                <dt>Verified Artifacts</dt>
+                <dd className="mono">{methods.reproducibility.verified_artifacts_count} SHA-256 verified files</dd>
+                <dt>Consumer Manifest</dt>
+                <dd className="mono">{methods.reproducibility.manifest_path}</dd>
+                <dt>Manifest SHA-256</dt>
+                <dd className="mono" style={{ wordBreak: "break-all" }}>
+                  {methods.reproducibility.manifest_sha256}
+                </dd>
+              </dl>
+
+              {methods.reproducibility.model_bundles && (
+                <div className="table-wrap" style={{ marginTop: "0.75rem" }}>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Model Family</th>
+                        <th>Config ID</th>
+                        <th>Fit ID</th>
+                        <th>Train Rows</th>
+                        <th>Bundle Members</th>
+                        <th>Phase</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {TRAINED_METHOD_LIST.map((m: TrainedMethodId) => {
+                        const b = methods.reproducibility?.model_bundles?.[m];
+                        if (!b) return null;
+                        return (
+                          <tr key={m}>
+                            <td>
+                              <strong>{METHOD_LABELS[m]}</strong>
+                            </td>
+                            <td className="mono">{b.config_id}</td>
+                            <td className="mono">{b.fit_id}</td>
+                            <td className="mono">{b.n_train.toLocaleString()}</td>
+                            <td className="mono">{b.bundle_members.join(", ")}</td>
+                            <td>
+                              <span className="badge badge-ok">{b.phase}</span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* 9. Sources & Navigation */}
           <section className="card">
-            <h2>6. Sources, Artifact Traceability &amp; Navigation</h2>
+            <h2>9. Sources, Artifact Traceability &amp; Platform Navigation</h2>
             <ul>
               {methods.sources.map((src) => (
                 <li key={src.url}>
@@ -257,11 +443,26 @@ export function MethodsPage() {
               </p>
             )}
             <div className="cta-row">
-              <Link to="/analytics" className="btn btn-primary">
-                Return to Energy Analytics
+              <Link to="/overview" className="btn">
+                Overview
               </Link>
-              <Link to="/" className="btn">
-                Return to Overview
+              <Link to="/analytics" className="btn">
+                Energy Analytics
+              </Link>
+              <Link to="/forecast" className="btn btn-primary">
+                Forecast Lab
+              </Link>
+              <Link to="/models" className="btn">
+                Model Performance
+              </Link>
+              <Link to="/xai" className="btn">
+                Explainable AI
+              </Link>
+              <Link to="/engineering" className="btn">
+                Data Engineering
+              </Link>
+              <Link to="/contributors" className="btn">
+                Contributors
               </Link>
             </div>
           </section>
