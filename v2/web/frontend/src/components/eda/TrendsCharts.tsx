@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+﻿import { useMemo, useState } from "react";
 import { DayAnalyticsRow } from "../../types/api";
 import { fmtInt, fmtSigned, fmtVal, MONTH_NAMES } from "./edaConstants";
 
@@ -117,11 +117,11 @@ export function MonthlyEvolutionDualChart({
       <div className="eda-chart-topbar">
         <div className="eda-legend">
           <span>
-            <span className="legend-swatch" style={{ background: "#1e40af" }} />
+            <span className="legend-swatch" style={{ background: "#79C9F2" }} />
             Monthly Median (kWh/home-hr)
           </span>
           <span>
-            <span className="legend-swatch" style={{ background: "#bfdbfe", border: "1px solid #60a5fa" }} />
+            <span className="legend-swatch" style={{ background: "rgba(121, 201, 242, 0.28)", border: "1px solid #60a5fa" }} />
             IQR (Q25–Q75)
           </span>
           <button
@@ -130,11 +130,11 @@ export function MonthlyEvolutionDualChart({
             aria-pressed={showMean}
             onClick={onToggleMean}
           >
-            <span className="legend-swatch" style={{ background: "#0f766e", marginRight: 0 }} />
+            <span className="legend-swatch" style={{ background: "#64D8AD", marginRight: 0 }} />
             {showMean ? "Mean Overlay: On" : "Show Mean Overlay"}
           </button>
           <span>
-            <span className="legend-swatch" style={{ background: "#64748b" }} />
+            <span className="legend-swatch" style={{ background: "#A0AFC3" }} />
             Median Complete Homes (lower panel)
           </span>
         </div>
@@ -164,8 +164,8 @@ export function MonthlyEvolutionDualChart({
             const y = yE(tv);
             return (
               <g key={`et-${i}`}>
-                <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="#e2e8f0" strokeWidth={1} />
-                <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="11" fill="#475569">
+                <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="rgba(168, 184, 203, 0.14)" strokeWidth={1} />
+                <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="11" fill="#A8B8CB">
                   {tv.toFixed(2)}
                 </text>
               </g>
@@ -173,11 +173,11 @@ export function MonthlyEvolutionDualChart({
           })}
 
           {/* IQR & Median & Mean */}
-          {iqrPath && <path d={iqrPath} fill="#bfdbfe" opacity={0.5} />}
+          {iqrPath && <path d={iqrPath} fill="rgba(121, 201, 242, 0.24)" opacity={0.5} />}
           {showMean && meanPath && (
-            <path d={meanPath} fill="none" stroke="#0f766e" strokeWidth={1.9} strokeDasharray="5 3" />
+            <path d={meanPath} fill="none" stroke="#64D8AD" strokeWidth={1.9} strokeDasharray="5 3" />
           )}
-          {medPath && <path d={medPath} fill="none" stroke="#1e40af" strokeWidth={2.5} strokeLinejoin="round" />}
+          {medPath && <path d={medPath} fill="none" stroke="#79C9F2" strokeWidth={2.5} strokeLinejoin="round" />}
 
           {/* Peak & Trough badges */}
           {peakIdx >= 0 && points[peakIdx].median !== null && (
@@ -186,8 +186,8 @@ export function MonthlyEvolutionDualChart({
                 cx={xPos(peakIdx)}
                 cy={yE(points[peakIdx].median!)}
                 r={5.5}
-                fill="#c2410c"
-                stroke="#ffffff"
+                fill="#EDBE70"
+                stroke="#070E1A"
                 strokeWidth={1.6}
               />
               <text
@@ -196,7 +196,7 @@ export function MonthlyEvolutionDualChart({
                 textAnchor={peakIdx > points.length * 0.7 ? "end" : "start"}
                 fontSize="10.5"
                 fontWeight="700"
-                fill="#9a3412"
+                fill="#EDBE70"
               >
                 {`Peak ${points[peakIdx].ym}: ${points[peakIdx].median!.toFixed(3)}`}
               </text>
@@ -208,8 +208,8 @@ export function MonthlyEvolutionDualChart({
                 cx={xPos(troughIdx)}
                 cy={yE(points[troughIdx].median!)}
                 r={5.5}
-                fill="#0f766e"
-                stroke="#ffffff"
+                fill="#64D8AD"
+                stroke="#070E1A"
                 strokeWidth={1.6}
               />
               <text
@@ -218,7 +218,7 @@ export function MonthlyEvolutionDualChart({
                 textAnchor={troughIdx > points.length * 0.75 ? "end" : "middle"}
                 fontSize="10.5"
                 fontWeight="700"
-                fill="#115e59"
+                fill="#64D8AD"
               >
                 {`Trough ${points[troughIdx].ym}: ${points[troughIdx].median!.toFixed(3)}`}
               </text>
@@ -226,15 +226,15 @@ export function MonthlyEvolutionDualChart({
           )}
 
           {/* Panel 2 subtitle & grid */}
-          <text x={padL} y={p2Top - 10} fontSize="11" fontWeight="700" fill="#334155">
+          <text x={padL} y={p2Top - 10} fontSize="11" fontWeight="700" fill="#D5E0EC">
             Cohort Context: Monthly Median Complete Homes (0-anchored)
           </text>
           {hTicks.map((hv, i) => {
             const y = yH(hv);
             return (
               <g key={`ht-${i}`}>
-                <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="#e2e8f0" strokeWidth={1} />
-                <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10.5" fill="#475569">
+                <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="rgba(168, 184, 203, 0.14)" strokeWidth={1} />
+                <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10.5" fill="#A8B8CB">
                   {hv.toLocaleString()}
                 </text>
               </g>
@@ -247,7 +247,7 @@ export function MonthlyEvolutionDualChart({
             const x = xPos(idx);
             const y = yH(ch);
             const barFill =
-              p.ym <= "2012-04" ? "#0284c7" : p.ym <= "2012-12" ? "#d97706" : "#475569";
+              p.ym <= "2012-04" ? "#79C9F2" : p.ym <= "2012-12" ? "#EDBE70" : "#64D8AD";
             return (
               <rect
                 key={`bar-${p.ym}`}
@@ -269,7 +269,7 @@ export function MonthlyEvolutionDualChart({
               y1={p1Top}
               x2={xPos(hoverIdx)}
               y2={p2Bottom}
-              stroke="#1e40af"
+              stroke="#79C9F2"
               strokeWidth={1.2}
               strokeDasharray="3 3"
             />
@@ -290,11 +290,11 @@ export function MonthlyEvolutionDualChart({
                     cx={xPos(idx)}
                     cy={yE(p.median)}
                     r={hoverIdx === idx ? 5 : 3.2}
-                    fill={hoverIdx === idx ? "#1e3a8a" : "#1e40af"}
+                    fill={hoverIdx === idx ? "#79C9F2" : "#79C9F2"}
                   />
                 )}
                 {showLabel && (
-                  <text x={xPos(idx)} y={H - 14} textAnchor={anchor} fontSize="10.5" fill="#475569">
+                  <text x={xPos(idx)} y={H - 14} textAnchor={anchor} fontSize="10.5" fill="#A8B8CB">
                     {p.ym}
                   </text>
                 )}
@@ -319,7 +319,7 @@ export function MonthlyEvolutionDualChart({
             y={p1Top + p1H / 2}
             textAnchor="middle"
             fontSize="11"
-            fill="#475569"
+            fill="#A8B8CB"
             transform={`rotate(-90 16 ${p1Top + p1H / 2})`}
           >
             kWh / home-hr
@@ -329,7 +329,7 @@ export function MonthlyEvolutionDualChart({
             y={p2Top + p2H / 2}
             textAnchor="middle"
             fontSize="10.5"
-            fill="#475569"
+            fill="#A8B8CB"
             transform={`rotate(-90 16 ${p2Top + p2H / 2})`}
           >
             Homes
@@ -343,9 +343,9 @@ export function MonthlyEvolutionDualChart({
 export type DailySeriesMetric = "daily_panel_sum" | "peak_level" | "eve_spread";
 
 const SPLIT_WINDOWS = [
-  { label: "Train", start: "2012-07-01", end: "2013-06-30", fill: "#dbeafe", ink: "#1e40af" },
-  { label: "Val", start: "2013-07-01", end: "2013-08-31", fill: "#fef3c7", ink: "#92400e" },
-  { label: "Exposed Test", start: "2013-09-01", end: "2014-02-27", fill: "#fce7f3", ink: "#9d174d" }
+  { label: "Train", start: "2012-07-01", end: "2013-06-30", fill: "rgba(121, 201, 242, 0.12)", ink: "#79C9F2" },
+  { label: "Val", start: "2013-07-01", end: "2013-08-31", fill: "rgba(237, 190, 112, 0.12)", ink: "#EDBE70" },
+  { label: "Exposed Test", start: "2013-09-01", end: "2014-02-27", fill: "rgba(182, 160, 225, 0.12)", ink: "#B6A0E1" }
 ];
 
 export function DailyZoomSeriesChart({
@@ -555,15 +555,15 @@ export function DailyZoomSeriesChart({
             const y = yPos(tv);
             return (
               <g key={i}>
-                <line x1={pad.left} y1={y} x2={W - pad.right} y2={y} stroke="#e2e8f0" strokeWidth={1} />
-                <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="11" fill="#475569">
+                <line x1={pad.left} y1={y} x2={W - pad.right} y2={y} stroke="rgba(168, 184, 203, 0.14)" strokeWidth={1} />
+                <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="11" fill="#A8B8CB">
                   {tv.toFixed(2)}
                 </text>
               </g>
             );
           })}
 
-          <path d={pathD} fill="none" stroke="#1e40af" strokeWidth={visible.length > 250 ? 1.45 : 2.0} strokeLinejoin="round" />
+          <path d={pathD} fill="none" stroke="#79C9F2" strokeWidth={visible.length > 250 ? 1.45 : 2.0} strokeLinejoin="round" />
 
           {/* Incomplete boundary day markers */}
           {incompleteVisible.map(({ r, idx }) => (
@@ -573,7 +573,7 @@ export function DailyZoomSeriesChart({
                 y1={pad.top}
                 x2={xPos(idx)}
                 y2={H - pad.bottom}
-                stroke="#d97706"
+                stroke="#EDBE70"
                 strokeWidth={1.5}
                 strokeDasharray="3 3"
               />
@@ -587,7 +587,7 @@ export function DailyZoomSeriesChart({
                 y1={pad.top}
                 x2={xPos(hoverIdx)}
                 y2={H - pad.bottom}
-                stroke="#0f172a"
+                stroke="#EDBE70"
                 strokeWidth={1.1}
                 strokeDasharray="3 2"
               />
@@ -596,8 +596,8 @@ export function DailyZoomSeriesChart({
                   cx={xPos(hoverIdx)}
                   cy={yPos(getVal(visible[hoverIdx])!)}
                   r={4.5}
-                  fill="#c2410c"
-                  stroke="#ffffff"
+                  fill="#EDBE70"
+                  stroke="#070E1A"
                   strokeWidth={1.5}
                 />
               )}
@@ -609,7 +609,7 @@ export function DailyZoomSeriesChart({
             if (!r) return null;
             const anchor = idx === 0 ? "start" : idx === visible.length - 1 ? "end" : "middle";
             return (
-              <text key={`lbl-${r.date}`} x={xPos(idx)} y={H - 14} textAnchor={anchor} fontSize="10.5" fill="#475569">
+              <text key={`lbl-${r.date}`} x={xPos(idx)} y={H - 14} textAnchor={anchor} fontSize="10.5" fill="#A8B8CB">
                 {r.date}
               </text>
             );
@@ -620,7 +620,7 @@ export function DailyZoomSeriesChart({
             y={pad.top + innerH / 2}
             textAnchor="middle"
             fontSize="10.5"
-            fill="#475569"
+            fill="#A8B8CB"
             transform={`rotate(-90 16 ${pad.top + innerH / 2})`}
           >
             {metric === "daily_panel_sum" ? "kWh / home-day" : "kWh / home-hr"}
@@ -698,12 +698,12 @@ export function PeakHourDistributionChart({ rows }: { rows: DayAnalyticsRow[] })
                 style={{
                   width: `${Math.max(2, (b.pct / maxPct) * 100)}%`,
                   height: "100%",
-                  background: b.hour >= 18 && b.hour <= 21 ? "#1e40af" : "#64748b",
+                  background: b.hour >= 18 && b.hour <= 21 ? "#79C9F2" : "#64748b",
                   borderRadius: "4px"
                 }}
               />
             </div>
-            <span style={{ textAlign: "right", fontVariantNumeric: "tabular-nums", color: "#334155" }}>
+            <span style={{ textAlign: "right", fontVariantNumeric: "tabular-nums", color: "var(--text-secondary)" }}>
               <strong>{b.pct.toFixed(1)}%</strong> ({b.count}d)
             </span>
           </div>
@@ -817,11 +817,11 @@ export function YoYComparisonChart({
       <div className="eda-chart-topbar">
         <div className="eda-legend">
           <span>
-            <span className="legend-swatch" style={{ background: "#1d4ed8" }} />
+            <span className="legend-swatch" style={{ background: "#79C9F2" }} />
             2012 Monthly Median (Leap Year · 366d)
           </span>
           <span>
-            <span className="legend-swatch" style={{ background: "#c2410c" }} />
+            <span className="legend-swatch" style={{ background: "#EDBE70" }} />
             2013 Monthly Median (Full Year · 365d)
           </span>
           <button type="button" className="eda-legend-btn" aria-pressed={showIqr} onClick={onToggleIqr}>
@@ -871,8 +871,8 @@ export function YoYComparisonChart({
             const y = yE(tv);
             return (
               <g key={i}>
-                <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="#e2e8f0" strokeWidth={1} />
-                <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="11" fill="#475569">
+                <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="rgba(168, 184, 203, 0.14)" strokeWidth={1} />
+                <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="11" fill="#A8B8CB">
                   {tv.toFixed(2)}
                 </text>
               </g>
@@ -881,36 +881,36 @@ export function YoYComparisonChart({
 
           {showIqr && (
             <>
-              <path d={buildBand((r) => r.q25_2012, (r) => r.q75_2012)} fill="#bfdbfe" opacity={0.35} />
+              <path d={buildBand((r) => r.q25_2012, (r) => r.q75_2012)} fill="rgba(121, 201, 242, 0.24)" opacity={0.35} />
               <path d={buildBand((r) => r.q25_2013, (r) => r.q75_2013)} fill="#fed7aa" opacity={0.38} />
             </>
           )}
 
-          <path d={buildLine((r) => r.med2012)} fill="none" stroke="#1d4ed8" strokeWidth={2.5} />
+          <path d={buildLine((r) => r.med2012)} fill="none" stroke="#79C9F2" strokeWidth={2.5} />
           <path
             d={buildLine((r) => r.med2013)}
             fill="none"
-            stroke="#c2410c"
+            stroke="#EDBE70"
             strokeWidth={2.5}
             strokeDasharray="6 3"
           />
 
           {/* Lower panel: Diverging YoY shift */}
-          <text x={padL} y={p2Top - 10} fontSize="11" fontWeight="700" fill="#334155">
+          <text x={padL} y={p2Top - 10} fontSize="11" fontWeight="700" fill="#D5E0EC">
             {deltaMode === "pct"
               ? "2013 minus 2012 Relative Change (%)"
               : "2013 minus 2012 Absolute Change (kWh / home-hr)"}
           </text>
-          <line x1={padL} y1={p2Top} x2={W - padR} y2={p2Top} stroke="#e2e8f0" strokeWidth={1} />
-          <line x1={padL} y1={p2Bottom} x2={W - padR} y2={p2Bottom} stroke="#e2e8f0" strokeWidth={1} />
+          <line x1={padL} y1={p2Top} x2={W - padR} y2={p2Top} stroke="rgba(168, 184, 203, 0.14)" strokeWidth={1} />
+          <line x1={padL} y1={p2Bottom} x2={W - padR} y2={p2Bottom} stroke="rgba(168, 184, 203, 0.14)" strokeWidth={1} />
           <line x1={padL} y1={zeroY} x2={W - padR} y2={zeroY} stroke="#64748b" strokeWidth={1.2} />
-          <text x={padL - 8} y={p2Top + 4} textAnchor="end" fontSize="10" fill="#475569">
+          <text x={padL - 8} y={p2Top + 4} textAnchor="end" fontSize="10" fill="#A8B8CB">
             {deltaMode === "pct" ? `+${maxAbsDelta.toFixed(0)}%` : `+${maxAbsDelta.toFixed(2)}`}
           </text>
-          <text x={padL - 8} y={zeroY + 4} textAnchor="end" fontSize="10" fill="#475569">
+          <text x={padL - 8} y={zeroY + 4} textAnchor="end" fontSize="10" fill="#A8B8CB">
             0
           </text>
-          <text x={padL - 8} y={p2Bottom + 4} textAnchor="end" fontSize="10" fill="#475569">
+          <text x={padL - 8} y={p2Bottom + 4} textAnchor="end" fontSize="10" fill="#A8B8CB">
             {deltaMode === "pct" ? `-${maxAbsDelta.toFixed(0)}%` : `-${maxAbsDelta.toFixed(2)}`}
           </text>
 
@@ -920,7 +920,7 @@ export function YoYComparisonChart({
               y1={p1Top}
               x2={xPos(hoverIdx)}
               y2={p2Bottom}
-              stroke="#334155"
+              stroke="#EDBE70"
               strokeWidth={1.1}
               strokeDasharray="3 3"
             />
@@ -935,7 +935,7 @@ export function YoYComparisonChart({
             return (
               <g key={r.monthLabel}>
                 {r.med2012 !== null && (
-                  <circle cx={x} cy={yE(r.med2012)} r={hoverIdx === i ? 5 : 3.8} fill="#1d4ed8" />
+                  <circle cx={x} cy={yE(r.med2012)} r={hoverIdx === i ? 5 : 3.8} fill="#79C9F2" />
                 )}
                 {r.med2013 !== null && (
                   <rect
@@ -943,7 +943,7 @@ export function YoYComparisonChart({
                     y={yE(r.med2013) - (hoverIdx === i ? 4.5 : 3.4)}
                     width={hoverIdx === i ? 9 : 6.8}
                     height={hoverIdx === i ? 9 : 6.8}
-                    fill="#c2410c"
+                    fill="#EDBE70"
                   />
                 )}
                 <rect
@@ -951,11 +951,11 @@ export function YoYComparisonChart({
                   y={Math.min(zeroY, dy)}
                   width={barW}
                   height={Math.max(1.5, Math.abs(dy - zeroY))}
-                  fill={isPos ? "#c2410c" : "#0284c7"}
+                  fill={isPos ? "#EDBE70" : "#79C9F2"}
                   opacity={hoverIdx === i ? 0.95 : 0.78}
                   rx={2}
                 />
-                <text x={x} y={H - 12} textAnchor="middle" fontSize="11" fontWeight="600" fill="#334155">
+                <text x={x} y={H - 12} textAnchor="middle" fontSize="11" fontWeight="600" fill="#D5E0EC">
                   {r.monthLabel}
                 </text>
                 <rect
@@ -978,7 +978,7 @@ export function YoYComparisonChart({
             y={p1Top + p1H / 2}
             textAnchor="middle"
             fontSize="11"
-            fill="#475569"
+            fill="#A8B8CB"
             transform={`rotate(-90 16 ${p1Top + p1H / 2})`}
           >
             kWh / home-hr

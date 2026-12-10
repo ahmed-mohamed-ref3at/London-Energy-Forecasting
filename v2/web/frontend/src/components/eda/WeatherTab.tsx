@@ -1,4 +1,4 @@
-import { CSSProperties, useLayoutEffect, useMemo, useState } from "react";
+﻿import { CSSProperties, useLayoutEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ApiClientError, fetchAnalytics } from "../../api/client";
 import { QuantilePoint } from "../Charts";
@@ -325,9 +325,9 @@ export function WeatherTab({
                     aria-pressed={isActive}
                     style={
                       {
-                        "--pill-bg": isActive ? th.soft : "#ffffff",
+                        "--pill-bg": isActive ? th.soft : "var(--bg-inset)",
                         "--pill-border": isActive ? th.accent : th.border,
-                        "--pill-ink": isActive ? th.ink : "#334155"
+                        "--pill-ink": isActive ? th.ink : "var(--text-secondary)"
                       } as CSSProperties
                     }
                     onClick={() => onUpdateParams({ season: s, day_type: "all", hour_bin: "all" })}
@@ -393,7 +393,7 @@ export function WeatherTab({
               </span>
             </div>
 
-            <div className="eda-kpi-card" style={{ "--kpi-accent": "#0284c7" } as CSSProperties}>
+            <div className="eda-kpi-card" style={{ "--kpi-accent": "#79C9F2" } as CSSProperties}>
               <span className="eda-kpi-label">Strongest Residual Covariate</span>
               <span className="eda-kpi-value">
                 {strongestResidual
@@ -403,7 +403,7 @@ export function WeatherTab({
               <span className="eda-kpi-sub">After subtracting F1-train hour × day-type median</span>
             </div>
 
-            <div className="eda-kpi-card" style={{ "--kpi-accent": "#0f766e" } as CSSProperties}>
+            <div className="eda-kpi-card" style={{ "--kpi-accent": "#64D8AD" } as CSSProperties}>
               <span className="eda-kpi-label">Eligible Sample Support</span>
               <span className="eda-kpi-value">{fmtInt(activeFieldAssoc?.n_hours)} hours</span>
               <span className="eda-kpi-sub">
@@ -413,7 +413,7 @@ export function WeatherTab({
 
             <div
               className="eda-kpi-card"
-              style={{ "--kpi-accent": sparseBinCount > 0 ? "#d97706" : "#059669" } as CSSProperties}
+              style={{ "--kpi-accent": sparseBinCount > 0 ? "#EDBE70" : "#059669" } as CSSProperties}
             >
               <span className="eda-kpi-label">Weather Bin Support Audit</span>
               <span className="eda-kpi-value">

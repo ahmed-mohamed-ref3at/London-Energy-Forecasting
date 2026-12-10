@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ApiClientError, fetchGlobalXai, fetchLocalXai, fetchRuleXai } from "../api/client";
 import { EmptyState, ErrorBanner, LoadingPanel, UnavailableNotice } from "../components/States";
+import { EditorialPageHeader } from "../components/WestminsterBrand";
 import { WaterfallItem, XaiWaterfallChart } from "../components/XaiWaterfallChart";
 import { useRelease } from "../context/ReleaseContext";
 import {
@@ -385,13 +386,12 @@ export function XaiPage() {
         </div>
       )}
 
-      <div className="page-header">
-        <h1>Explainable AI</h1>
-        <p className="page-subtitle">
-          Inspect why a model forecast moved up or down for a specific hour, verify deterministic benchmark rules, or
-          explore model-specific global behavior across phases.
-        </p>
-      </div>
+      <EditorialPageHeader
+        compact
+        eyebrow="Model-Specific Attribution · Blind-Safe Decomposition"
+        title="Explainable AI"
+        subtitle="Inspect why a model forecast moved up or down for a specific hour, verify deterministic benchmark rules, or explore model-specific global behavior across phases."
+      />
 
       {/* Scope Tabs */}
       <div className="tab-strip" role="tablist" aria-label="Explanation scope">
@@ -658,40 +658,40 @@ export function XaiPage() {
                 </div>
 
                 <div className="kpi-grid" style={{ marginTop: "0.85rem" }}>
-                  <div className="kpi-card">
+                  <div className="kpi-card" style={{ borderTopColor: "var(--benchmark-neutral)" }}>
                     <div className="kpi-label">Baseline (base)</div>
                     <div className="kpi-value mono">{formatFixed(localData.base, 4)}</div>
-                    <div className="kpi-sub">{localData.unit}</div>
+                    <div className="kpi-note">{localData.unit}</div>
                   </div>
-                  <div className="kpi-card">
+                  <div className="kpi-card" style={{ borderTopColor: localData.point - localData.base >= 0 ? "var(--accent-mint)" : "var(--accent-coral)" }}>
                     <div className="kpi-label">Net Shift (point − base)</div>
                     <div
                       className="kpi-value mono"
-                      style={{ color: localData.point - localData.base >= 0 ? "#205F55" : "#8D453A" }}
+                      style={{ color: localData.point - localData.base >= 0 ? "var(--accent-mint)" : "var(--accent-coral)" }}
                     >
                       {formatSigned(localData.point - localData.base, 4)}
                     </div>
-                    <div className="kpi-sub">Sum of {localData.components.length} component(s)</div>
+                    <div className="kpi-note">Sum of {localData.components.length} component(s)</div>
                   </div>
-                  <div className="kpi-card">
+                  <div className="kpi-card" style={{ borderTopColor: "var(--accent-blue)" }}>
                     <div className="kpi-label">Model Forecast (point)</div>
-                    <div className="kpi-value mono" style={{ color: "#225885" }}>
+                    <div className="kpi-value mono" style={{ color: "var(--accent-blue)" }}>
                       {formatFixed(localData.point, 4)}
                     </div>
-                    <div className="kpi-sub">
+                    <div className="kpi-note">
                       Phase: {localData.forecast_key.phase}
                       {localData.forecast_key.fold_id !== "none" ? ` (${localData.forecast_key.fold_id})` : ""}
                       {currentOriginMeta ? ` · ${formatRecordedDate(currentOriginMeta.origin)}` : ""}
                     </div>
                   </div>
-                  <div className="kpi-card">
+                  <div className="kpi-card" style={{ borderTopColor: "var(--accent-mint)" }}>
                     <div className="kpi-label">Additive Reconciliation</div>
-                    <div className="kpi-value mono" style={{ color: "#205F55" }}>
+                    <div className="kpi-value mono" style={{ color: "var(--accent-mint)" }}>
                       {localData.reconciliation
                         ? formatSci(localData.reconciliation.additive_abs_error)
                         : "Verified"}
                     </div>
-                    <div className="kpi-sub">
+                    <div className="kpi-note">
                       {localData.reconciliation
                         ? `Tolerance ≤ ${formatSci(localData.reconciliation.tolerance)}`
                         : "base + Σ contributions = point"}
@@ -721,7 +721,7 @@ export function XaiPage() {
                       <strong>{METHOD_LABELS[localData.forecast_key.method_id]}</strong> prediction{" "}
                       <strong
                         style={{
-                          color: selectedWaterfallItem.contribution >= 0 ? "#205F55" : "#8D453A"
+                          color: selectedWaterfallItem.contribution >= 0 ? "var(--accent-mint)" : "var(--accent-coral)"
                         }}
                       >
                         {selectedWaterfallItem.contribution >= 0 ? "up" : "down"} by{" "}
@@ -784,7 +784,7 @@ export function XaiPage() {
                           return (
                             <tr
                               key={rowId}
-                              style={isSelected ? { background: "#eaf2f8" } : undefined}
+                              className={isSelected ? "row-highlighted" : undefined}
                               onClick={() => {
                                 setViewMode("all");
                                 setSelectedDriverId(rowId);
@@ -794,7 +794,7 @@ export function XaiPage() {
                               <td className="mono">{c.group}</td>
                               <td
                                 className="mono"
-                                style={{ color: c.contribution >= 0 ? "#205F55" : "#8D453A", fontWeight: 600 }}
+                                style={{ color: c.contribution >= 0 ? "var(--accent-mint)" : "var(--accent-coral)", fontWeight: 600 }}
                               >
                                 {formatSigned(c.contribution, 6)}
                               </td>
@@ -1216,7 +1216,7 @@ export function XaiPage() {
                                     className="bar-list-fill"
                                     style={{
                                       width: `${Math.max(1.5, pct)}%`,
-                                      background: isNeg ? "#8D453A" : "#225885"
+                                      background: isNeg ? "var(--accent-coral)" : "var(--accent-blue)"
                                     }}
                                   />
                                 </div>

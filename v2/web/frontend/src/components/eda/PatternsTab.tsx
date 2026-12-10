@@ -312,9 +312,9 @@ export function PatternsTab({
                     aria-pressed={isActive}
                     style={
                       {
-                        "--pill-bg": isActive ? th.soft : "#ffffff",
-                        "--pill-border": isActive ? th.accent : th.border,
-                        "--pill-ink": isActive ? th.ink : "#334155"
+                        "--pill-bg": isActive ? th.soft : "var(--bg-inset)",
+                        "--pill-border": isActive ? th.accent : "var(--border-structural)",
+                        "--pill-ink": isActive ? th.ink : "var(--text-secondary)"
                       } as CSSProperties
                     }
                     onClick={() => onUpdateParams({ season: s })}
@@ -375,7 +375,7 @@ export function PatternsTab({
         <>
           {/* Dynamic KPI Strip */}
           <section className="eda-kpi-grid" aria-label="Consumption pattern key metrics">
-            <div className="eda-kpi-card" style={{ "--kpi-accent": "#c2410c" } as CSSProperties}>
+            <div className="eda-kpi-card" style={{ "--kpi-accent": "var(--accent-gold)" } as CSSProperties}>
               <span className="eda-kpi-label">Intraday Peak Hour</span>
               <span className="eda-kpi-value">
                 {intradayStats ? `${intradayStats.peak.label} (${fmtVal(intradayStats.peak.median)})` : "Empty Slice"}
@@ -387,7 +387,7 @@ export function PatternsTab({
               </span>
             </div>
 
-            <div className="eda-kpi-card" style={{ "--kpi-accent": "#0f766e" } as CSSProperties}>
+            <div className="eda-kpi-card" style={{ "--kpi-accent": "var(--accent-mint)" } as CSSProperties}>
               <span className="eda-kpi-label">Overnight Trough Hour</span>
               <span className="eda-kpi-value">
                 {intradayStats ? `${intradayStats.trough.label} (${fmtVal(intradayStats.trough.median)})` : "—"}
@@ -399,7 +399,7 @@ export function PatternsTab({
               </span>
             </div>
 
-            <div className="eda-kpi-card" style={{ "--kpi-accent": "#1e40af" } as CSSProperties}>
+            <div className="eda-kpi-card" style={{ "--kpi-accent": "var(--accent-blue)" } as CSSProperties}>
               <span className="eda-kpi-label">Peak-to-Trough Ratio</span>
               <span className="eda-kpi-value">
                 {intradayStats?.ratio ? `${intradayStats.ratio.toFixed(2)}×` : "—"}
@@ -411,7 +411,7 @@ export function PatternsTab({
               </span>
             </div>
 
-            <div className="eda-kpi-card" style={{ "--kpi-accent": "#7c3aed" } as CSSProperties}>
+            <div className="eda-kpi-card" style={{ "--kpi-accent": "var(--accent-lavender)" } as CSSProperties}>
               <span className="eda-kpi-label">Evening − Overnight Spread</span>
               <span className="eda-kpi-value">{fmtSigned(eveMinusOff?.median, 4)} kWh</span>
               <span className="eda-kpi-sub">
@@ -685,7 +685,7 @@ export function PatternsTab({
                 {/* Top 5 Highest & Lowest Consumption Cells (matches Notebook A5 output) */}
                 <div className="eda-equal-grid">
                   <div className="eda-chart-frame">
-                    <strong style={{ fontSize: "0.85rem", color: "#9a3412" }}>
+                    <strong style={{ fontSize: "0.85rem", color: "var(--accent-gold)" }}>
                       Top 5 Highest Median Consumption Cells
                     </strong>
                     <ol className="eda-rank-list">
@@ -697,7 +697,7 @@ export function PatternsTab({
                           </span>
                           <span>
                             <strong>{fmtVal(c.median)} kWh</strong>{" "}
-                            <span style={{ color: "#64748b", fontSize: "0.76rem" }}>(n={c.n_hours}h)</span>
+                            <span style={{ color: "var(--text-muted)", fontSize: "0.76rem" }}>(n={c.n_hours}h)</span>
                           </span>
                         </li>
                       ))}
@@ -705,7 +705,7 @@ export function PatternsTab({
                   </div>
 
                   <div className="eda-chart-frame">
-                    <strong style={{ fontSize: "0.85rem", color: "#0f766e" }}>
+                    <strong style={{ fontSize: "0.85rem", color: "var(--accent-mint)" }}>
                       Top 5 Lowest Median Consumption Cells
                     </strong>
                     <ol className="eda-rank-list">
@@ -717,7 +717,7 @@ export function PatternsTab({
                           </span>
                           <span>
                             <strong>{fmtVal(c.median)} kWh</strong>{" "}
-                            <span style={{ color: "#64748b", fontSize: "0.76rem" }}>(n={c.n_hours}h)</span>
+                            <span style={{ color: "var(--text-muted)", fontSize: "0.76rem" }}>(n={c.n_hours}h)</span>
                           </span>
                         </li>
                       ))}

@@ -6,6 +6,7 @@ import { EDA_TABS, EdaTabId } from "../components/eda/edaConstants";
 import { PatternsTab } from "../components/eda/PatternsTab";
 import { TrendsTab } from "../components/eda/TrendsTab";
 import { WeatherTab } from "../components/eda/WeatherTab";
+import { EditorialPageHeader } from "../components/WestminsterBrand";
 import "../styles/eda.css";
 
 function resolveActiveTab(searchParams: URLSearchParams): EdaTabId {
@@ -105,20 +106,20 @@ export function AnalyticsPage() {
 
   return (
     <div className="eda-root">
-      {/* Research-Grade Header Banner */}
-      <header className="eda-hero">
-        <div className="eda-hero-top">
-          <div>
-            <div className="eda-hero-eyebrow">Track A Historical EDA &amp; Youssef Y4 Analytical Suite</div>
-            <h1>Energy Analytics</h1>
-            <p className="eda-hero-sub">
-              Interactive scientific exploration of participating London smart-meter households (Nov 2011–Feb 2014).
-              Every chart, quantile, and diagnostic traces directly to verified <span className="mono">ENRICH</span>{" "}
-              and <span className="mono">Y4</span> records in{" "}
-              <strong>kWh per complete home-hour</strong> (<span className="mono">avg_kwh_per_complete_home</span>).
-            </p>
-          </div>
-
+      {/* Refinement C Editorial Header Banner */}
+      <EditorialPageHeader
+        compact
+        eyebrow="Historical EDA · Youssef Y4 Analytical Suite"
+        title="Energy Analytics"
+        subtitle={
+          <>
+            Empirical exploration of participating London smart-meter households (Nov 2011–Feb 2014). Every chart,
+            quantile, and diagnostic traces directly to verified <span className="mono">ENRICH</span> and{" "}
+            <span className="mono">Y4</span> records in <strong>kWh per complete home-hour</strong> (
+            <span className="mono">avg_kwh_per_complete_home</span>).
+          </>
+        }
+        metaPills={
           <div className="eda-meta-pills" aria-label="Dataset scope summary">
             <span className="eda-meta-pill eda-meta-pill-ok">19,864 grid hrs · 19,863 valid y</span>
             <span className="eda-meta-pill">827 complete 24h days</span>
@@ -126,8 +127,8 @@ export function AnalyticsPage() {
               ERA5 weather: observational only · <Link to="/methods">Methods →</Link>
             </span>
           </div>
-        </div>
-      </header>
+        }
+      />
 
       {/* Accessible 5-Tab Navigation (Left/Right/Home/End keyboard navigation supported) */}
       <div className="eda-tablist" role="tablist" aria-label="Energy Analytics sections">

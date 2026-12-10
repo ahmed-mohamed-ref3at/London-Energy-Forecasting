@@ -72,13 +72,13 @@ export const METHOD_LABELS: Record<MethodId, string> = {
 };
 
 export const METHOD_COLORS: Record<MethodId, string> = {
-  xgboost: "#225885",
-  sarimax: "#0f766e",
-  ridge: "#7c3aed",
-  arima: "#b45309",
-  weekly: "#4b6062",
-  yesterday: "#64748b",
-  four_week: "#9d174d"
+  xgboost: "#79C9F2",
+  sarimax: "#D0AE73",
+  ridge: "#B6A0E1",
+  arima: "#EB8580",
+  weekly: "#A0AFC3",
+  yesterday: "#8196AD",
+  four_week: "#627991"
 };
 
 export const PHASE_LABELS: Record<string, string> = {

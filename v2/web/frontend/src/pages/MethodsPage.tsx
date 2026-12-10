@@ -2,6 +2,7 @@ import { CSSProperties, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ApiClientError, fetchMethods } from "../api/client";
 import { ErrorBanner, LoadingPanel } from "../components/States";
+import { EditorialPageHeader } from "../components/WestminsterBrand";
 import { MethodsData, TrainedMethodId } from "../types/api";
 import { METHOD_LABELS, TRAINED_METHOD_LIST } from "../utils/time";
 
@@ -35,13 +36,12 @@ export function MethodsPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <h1>Scientific Methodology &amp; Governance</h1>
-        <p className="page-subtitle">
-          Full scientific provenance, clock alignment, weather eligibility, frozen F1 cutpoints, governance gates,
-          selection rules, accepted limitations, and saved model bundle integrity governing Hindcast London V2.
-        </p>
-      </div>
+      <EditorialPageHeader
+        compact
+        eyebrow="Scientific Monograph · Protocol v2.0 & Governance"
+        title="Scientific Methodology & Governance"
+        subtitle="Full scientific provenance, clock alignment, weather eligibility, frozen F1 cutpoints, governance gates, selection rules, accepted limitations, and saved model bundle integrity governing Hindcast London V2."
+      />
 
       {error && <ErrorBanner error={error} onRetry={() => setRetryCount((n) => n + 1)} />}
       {loading && <LoadingPanel label="Loading scientific methodology and governance metadata..." />}
@@ -50,7 +50,7 @@ export function MethodsPage() {
         <>
           {/* 1 & 2. Target & Clock Alignment */}
           <div className="two-col-grid">
-            <section className="card card-accent-left" style={{ "--card-accent": "#225885" } as CSSProperties}>
+            <section className="card card-accent-left" style={{ "--card-accent": "var(--accent-blue)" } as CSSProperties}>
               <h2>1. Target Definition &amp; Panel Scope</h2>
               <p>
                 <strong>Target:</strong> <span className="mono">{methods.target}</span> ({methods.unit})
@@ -67,7 +67,7 @@ export function MethodsPage() {
               </p>
             </section>
 
-            <section className="card card-accent-left" style={{ "--card-accent": "#205F55" } as CSSProperties}>
+            <section className="card card-accent-left" style={{ "--card-accent": "var(--accent-mint)" } as CSSProperties}>
               <h2>2. Meter Clock &amp; Weather Alignment</h2>
               <p>
                 <strong>Recorded Clock:</strong> {methods.clock.recorded_clock} (
@@ -95,7 +95,7 @@ export function MethodsPage() {
           </div>
 
           {/* 3. Predictive Weather Eligibility & Feature Exclusions */}
-          <section className="card card-accent-left" style={{ "--card-accent": "#8D453A" } as CSSProperties}>
+          <section className="card card-accent-left" style={{ "--card-accent": "var(--accent-coral)" } as CSSProperties}>
             <h2>3. Predictive Weather Eligibility &amp; Feature Exclusions</h2>
             <p>
               <strong>Provider &amp; Attribution:</strong> {methods.weather.provider} — {methods.weather.attribution}
@@ -132,7 +132,7 @@ export function MethodsPage() {
 
           {/* 4. Frozen F1-Train Cutpoints */}
           {methods.frozen_f1_cutpoints && (
-            <section className="card card-accent-left" style={{ "--card-accent": "#6E5278" } as CSSProperties}>
+            <section className="card card-accent-left" style={{ "--card-accent": "var(--accent-lavender)" } as CSSProperties}>
               <h2>4. Frozen F1-Train Cutpoints &amp; Binning Rules</h2>
               <p className="page-subtitle">
                 Fitted exclusively on the initial F1 training prefix{" "}

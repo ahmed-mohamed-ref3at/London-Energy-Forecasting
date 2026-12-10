@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useRelease } from "../context/ReleaseContext";
+import { RoyalSpireLogo } from "./WestminsterBrand";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -20,13 +21,28 @@ export const WORKSPACE_NAV_ITEMS = [
 export function Layout({ children }: LayoutProps) {
   const { synthetic, release, health, error, retry } = useRelease();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
     setMenuOpen(false);
   }, [location.pathname, location.search]);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 36);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const isLanding = location.pathname === "/";
+  const headerClass = [
+    "app-header",
+    isLanding ? "app-header-midnight" : "",
+    scrolled ? "app-header-scrolled" : ""
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <>
@@ -51,19 +67,25 @@ export function Layout({ children }: LayoutProps) {
         </div>
       )}
 
-      <header className={isLanding ? "app-header app-header-midnight" : "app-header"}>
+      <header className={headerClass}>
         <div className="header-accent-bar" aria-hidden="true" />
         <div className="header-inner">
           <div className="header-top">
+            <div className="header-meta-left">
+              <span className="trial-badge">London Trial · Nov 2011–Feb 2014</span>
+            </div>
+
             <div className="brand-group">
-              <NavLink to="/" className="brand-title">
-                Hindcast London
+              <NavLink to="/" className="brand-title" aria-label="Hindcast London — Home">
+                <RoyalSpireLogo size={scrolled ? 26 : 30} />
+                <span className="brand-wordmark">
+                  Hindcast <span className="brand-wordmark-accent">London</span>
+                </span>
               </NavLink>
-              <span className="trial-badge">Historical London trial · Nov 2011–Feb 2014</span>
             </div>
 
             <div className="header-actions-right">
-              <span className="unit-pill">kWh / complete home-hour · assumed_gmt</span>
+              <span className="unit-pill">kWh / home-hour · assumed_gmt</span>
               <button
                 type="button"
                 className="btn btn-sm mobile-menu-btn"

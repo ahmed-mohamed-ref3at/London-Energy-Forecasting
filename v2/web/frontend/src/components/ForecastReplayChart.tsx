@@ -45,9 +45,9 @@ export function ForecastReplayChart({
   compact = false
 }: ForecastReplayChartProps) {
   const showHistory = displayMode === "with-history";
-  const W = 860;
-  const H = compact ? 250 : 320;
-  const pad = { top: 30, right: 20, bottom: 50, left: 62 };
+  const W = showHistory ? 900 : 1040;
+  const H = compact ? 255 : showHistory ? 320 : 352;
+  const pad = { top: 32, right: 24, bottom: 52, left: 64 };
   const innerW = W - pad.left - pad.right;
   const innerH = H - pad.top - pad.bottom;
 
@@ -56,7 +56,7 @@ export function ForecastReplayChart({
   const histW = innerW * splitRatio;
   const fcstW = innerW * (1 - splitRatio);
   const originX = pad.left + histW;
-  const xInset = showHistory ? 0 : 18;
+  const xInset = showHistory ? 0 : 22;
 
   const allVals: number[] = [];
   if (showHistory) {
@@ -81,7 +81,7 @@ export function ForecastReplayChart({
     minY = Math.max(0, minY - 0.1);
     maxY += 0.1;
   }
-  const yMargin = (maxY - minY) * 0.1;
+  const yMargin = (maxY - minY) * 0.12;
   minY = Math.max(0, minY - yMargin);
   maxY += yMargin;
 
@@ -121,6 +121,30 @@ export function ForecastReplayChart({
     }
   }
 
+  // Subtle area fill beneath primary forecast curve (only in forecast-only instrument view)
+  let primaryAreaPath = "";
+  if (!showHistory && primarySeries && primarySeries.points.length > 1) {
+    const pts = primarySeries.points;
+    const baseY = pad.top + innerH;
+    primaryAreaPath =
+      `M ${fcstX(pts[0].h).toFixed(1)} ${baseY.toFixed(1)} ` +
+      pts.map((pt) => `L ${fcstX(pt.h).toFixed(1)} ${yPos(pt.y_pred).toFixed(1)}`).join(" ") +
+      ` L ${fcstX(pts[pts.length - 1].h).toFixed(1)} ${baseY.toFixed(1)} Z`;
+  }
+
+  // Subtle residual ribbon between primary forecast and observed actuals (strictly post-reveal)
+  let residualRibbonPath = "";
+  if (revealed && actuals && actuals.length > 1 && primarySeries && primarySeries.points.length === actuals.length) {
+    const upper = primarySeries.points
+      .map((pt, i) => `${i === 0 ? "M" : "L"} ${fcstX(pt.h).toFixed(1)} ${yPos(pt.y_pred).toFixed(1)}`)
+      .join(" ");
+    const lower = [...actuals]
+      .reverse()
+      .map((a) => `L ${fcstX(a.h).toFixed(1)} ${yPos(a.y_true).toFixed(1)}`)
+      .join(" ");
+    residualRibbonPath = `${upper} ${lower} Z`;
+  }
+
   // Sample clickable history markers only when showHistory + onSelectHistoryTs
   const historyMarkerIndices = new Set<number>();
   if (showHistory && onSelectHistoryTs) {
@@ -133,13 +157,14 @@ export function ForecastReplayChart({
   }
 
   const forecastTicks = showHistory ? [1, 7, 13, 19, 24] : [1, 4, 7, 10, 13, 16, 19, 22, 24];
+  const primaryColor = primarySeries?.color ?? (primarySeries ? METHOD_COLORS[primarySeries.method_id] : "#79C9F2");
 
   return (
     <div>
       <div className="chart-legend" aria-label="Chart legend">
         {showHistory && (
           <span>
-            <span className="legend-swatch" style={{ background: "#102831" }} />
+            <span className="legend-swatch" style={{ background: "#A0AFC3" }} />
             168h observed history (compressed)
           </span>
         )}
@@ -156,7 +181,7 @@ export function ForecastReplayChart({
           <span>
             <span
               className="legend-swatch"
-              style={{ background: "transparent", border: "2px dashed #246356" }}
+              style={{ background: "transparent", border: "2px dashed #64D8AD" }}
             />
             Revealed observed actual
           </span>
@@ -178,13 +203,20 @@ export function ForecastReplayChart({
                 }`
           }
         >
-          {/* Forecast window shaded background */}
+          <defs>
+            <linearGradient id="wrm-fcst-area" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={primaryColor} stopOpacity="0.2" />
+              <stop offset="100%" stopColor={primaryColor} stopOpacity="0.01" />
+            </linearGradient>
+          </defs>
+
+          {/* Forecast window subtle chamber tint */}
           <rect
             x={originX}
             y={pad.top}
             width={fcstW}
             height={innerH}
-            fill={showHistory ? "rgba(34, 88, 133, 0.055)" : "rgba(34, 88, 133, 0.03)"}
+            fill={showHistory ? "rgba(121, 201, 242, 0.055)" : "rgba(121, 201, 242, 0.025)"}
           />
 
           {/* Horizontal Y gridlines */}
@@ -192,8 +224,15 @@ export function ForecastReplayChart({
             const y = yPos(tv);
             return (
               <g key={i}>
-                <line x1={pad.left} y1={y} x2={W - pad.right} y2={y} stroke="#e2e8f0" strokeWidth={1} />
-                <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="11" fill="#475569">
+                <line
+                  x1={pad.left}
+                  y1={y}
+                  x2={W - pad.right}
+                  y2={y}
+                  stroke="rgba(168, 184, 203, 0.14)"
+                  strokeWidth={1}
+                />
+                <text x={pad.left - 10} y={y + 4} textAnchor="end" fontSize="11" fill="#A8B8CB">
                   {tv.toFixed(2)}
                 </text>
               </g>
@@ -211,7 +250,7 @@ export function ForecastReplayChart({
                   y1={pad.top}
                   x2={x}
                   y2={pad.top + innerH}
-                  stroke="#eef2f6"
+                  stroke="rgba(168, 184, 203, 0.08)"
                   strokeWidth={1}
                 />
               );
@@ -220,35 +259,36 @@ export function ForecastReplayChart({
           {/* Scale labels at top */}
           {showHistory ? (
             <>
-              <text x={pad.left + histW / 2} y={16} textAnchor="middle" fontSize="11" fill="#475569" fontWeight="600">
+              <text x={pad.left + histW / 2} y={17} textAnchor="middle" fontSize="11" fill="#A8B8CB" fontWeight="600">
                 7-day observed history (168h, compressed scale)
               </text>
-              <text x={originX + fcstW / 2} y={16} textAnchor="middle" fontSize="11" fill="#225885" fontWeight="700">
+              <text x={originX + fcstW / 2} y={17} textAnchor="middle" fontSize="11" fill="#EDBE70" fontWeight="600">
                 24h forecast window ({origin.slice(0, 10)} 00:00–23:00{revealed ? " · Revealed" : " · Blind"})
               </text>
             </>
           ) : (
-            <text x={pad.left + innerW / 2} y={17} textAnchor="middle" fontSize="11.5" fill="#225885" fontWeight="700">
-              Selected Forecast Day · {origin.slice(0, 10)} (00:00–23:00{revealed ? " · Observed Revealed" : " · Blind Pre-Reveal"})
+            <text x={pad.left + innerW / 2} y={18} textAnchor="middle" fontSize="11.5" fill="#EDBE70" fontWeight="600">
+              Selected Forecast Day · {origin.slice(0, 10)} (00:00–23:00
+              {revealed ? " · Observed Revealed" : " · Blind Pre-Reveal"})
             </text>
           )}
 
-          {/* Midnight origin vertical divider (with-history mode only) */}
+          {/* Midnight origin vertical gold meridian divider (with-history mode only) */}
           {showHistory && (
             <line
               x1={originX}
               y1={pad.top}
               x2={originX}
               y2={pad.top + innerH}
-              stroke="#102831"
-              strokeWidth={1.8}
+              stroke="#EDBE70"
+              strokeWidth={1.7}
               strokeDasharray="5 3"
             />
           )}
 
           {/* 168h observed history line (with-history mode only) */}
           {showHistory && histPath && (
-            <path d={histPath} fill="none" stroke="#102831" strokeWidth={1.8} strokeLinejoin="round" />
+            <path d={histPath} fill="none" stroke="#A0AFC3" strokeWidth={1.85} strokeLinejoin="round" />
           )}
 
           {/* Clickable history markers (with-history mode only) */}
@@ -264,8 +304,8 @@ export function ForecastReplayChart({
                   cx={histX(idx)}
                   cy={yPos(pt.y)}
                   r={isSelected ? 6 : 3.2}
-                  fill={isSelected ? "#d2b477" : "#102831"}
-                  stroke={isSelected ? "#102831" : "none"}
+                  fill={isSelected ? "#EDBE70" : "#A0AFC3"}
+                  stroke={isSelected ? "#070E1A" : "none"}
                   strokeWidth={isSelected ? 2 : 0}
                   style={{ cursor: "pointer" }}
                   onClick={() => onSelectHistoryTs(pt.target_ts)}
@@ -274,6 +314,14 @@ export function ForecastReplayChart({
                 </circle>
               );
             })}
+
+          {/* Primary forecast subtle area tint in forecast-only mode */}
+          {!showHistory && primaryAreaPath && <path d={primaryAreaPath} fill="url(#wrm-fcst-area)" />}
+
+          {/* Residual gap shading strictly after reveal */}
+          {residualRibbonPath && (
+            <path d={residualRibbonPath} fill="rgba(100, 216, 173, 0.13)" className="reveal-fade-in" />
+          )}
 
           {/* Forecast series lines (24 hourly points) */}
           {series.map((s) => {
@@ -287,22 +335,22 @@ export function ForecastReplayChart({
                 d={pathStr}
                 fill="none"
                 stroke={color}
-                strokeWidth={s.isPrimary ? 2.6 : 1.9}
+                strokeWidth={s.isPrimary ? 2.8 : 1.95}
                 strokeLinejoin="round"
-                opacity={s.isPrimary ? 1 : 0.85}
+                opacity={s.isPrimary ? 1 : 0.88}
               />
             );
           })}
 
           {/* Revealed observed actuals (STRICTLY only when revealed === true) */}
           {revealed && actuals && actuals.length > 0 && (
-            <>
+            <g className="reveal-fade-in">
               <path
                 d={actuals
                   .map((a, i) => `${i === 0 ? "M" : "L"} ${fcstX(a.h).toFixed(1)} ${yPos(a.y_true).toFixed(1)}`)
                   .join(" ")}
                 fill="none"
-                stroke="#246356"
+                stroke="#64D8AD"
                 strokeWidth={2.5}
                 strokeDasharray="6 4"
                 strokeLinejoin="round"
@@ -312,8 +360,10 @@ export function ForecastReplayChart({
                   key={`act-${a.h}`}
                   cx={fcstX(a.h)}
                   cy={yPos(a.y_true)}
-                  r={selectedForecastH === a.h ? 5.2 : 3}
-                  fill="#246356"
+                  r={selectedForecastH === a.h ? 5.6 : 3.2}
+                  fill="#64D8AD"
+                  stroke="#070E1A"
+                  strokeWidth={1.1}
                   style={{ cursor: onSelectForecastH ? "pointer" : "default" }}
                   onClick={() => onSelectForecastH?.(a.h)}
                 >
@@ -323,7 +373,7 @@ export function ForecastReplayChart({
                   )} ${unit}`}</title>
                 </circle>
               ))}
-            </>
+            </g>
           )}
 
           {/* Interactive forecast markers on primary series */}
@@ -346,23 +396,26 @@ export function ForecastReplayChart({
               return (
                 <g key={`f-${pt.h}`}>
                   {isSelected && (
-                    <line
-                      x1={cx}
-                      y1={pad.top}
-                      x2={cx}
-                      y2={pad.top + innerH}
-                      stroke="#225885"
-                      strokeWidth={1.1}
-                      strokeDasharray="2 2"
-                    />
+                    <>
+                      <line
+                        x1={cx}
+                        y1={pad.top}
+                        x2={cx}
+                        y2={pad.top + innerH}
+                        stroke="#EDBE70"
+                        strokeWidth={1.25}
+                        strokeDasharray="3 3"
+                      />
+                      <circle cx={cx} cy={cy} r={11} fill="rgba(237, 190, 112, 0.2)" pointerEvents="none" />
+                    </>
                   )}
                   <circle
                     cx={cx}
                     cy={cy}
-                    r={isSelected ? 6.4 : showHistory ? 3.6 : 4.2}
-                    fill={isSelected ? "#d2b477" : color}
-                    stroke={isSelected ? "#102831" : "#ffffff"}
-                    strokeWidth={isSelected ? 2 : 1.2}
+                    r={isSelected ? 6.4 : showHistory ? 3.6 : 4.4}
+                    fill={isSelected ? "#EDBE70" : color}
+                    stroke="#070E1A"
+                    strokeWidth={isSelected ? 2 : 1.3}
                     role={onSelectForecastH ? "button" : undefined}
                     tabIndex={onSelectForecastH ? 0 : undefined}
                     aria-label={tooltipText}
@@ -384,15 +437,15 @@ export function ForecastReplayChart({
           {/* X-axis tick labels */}
           {showHistory && history.length > 0 && (
             <>
-              <text x={pad.left + 4} y={H - 22} textAnchor="start" fontSize="11" fill="#475569">
+              <text x={pad.left + 4} y={H - 22} textAnchor="start" fontSize="11" fill="#A8B8CB">
                 {formatRecordedShortDate(history[0].target_ts)}
               </text>
               {history[84] && (
-                <text x={histX(84)} y={H - 22} textAnchor="middle" fontSize="11" fill="#475569">
+                <text x={histX(84)} y={H - 22} textAnchor="middle" fontSize="11" fill="#A8B8CB">
                   {formatRecordedShortDate(history[84].target_ts)}
                 </text>
               )}
-              <text x={originX} y={H - 8} textAnchor="middle" fontSize="11" fill="#102831" fontWeight="700">
+              <text x={originX} y={H - 8} textAnchor="middle" fontSize="11" fill="#EDBE70" fontWeight="700">
                 Midnight 00:00
               </text>
             </>
@@ -400,15 +453,24 @@ export function ForecastReplayChart({
 
           {forecastTicks.map((h) => {
             const pt = primarySeries?.points[h - 1];
+            const isTickSelected = selectedForecastH === h;
             return (
-              <text key={`xh-${h}`} x={fcstX(h)} y={H - 24} textAnchor="middle" fontSize="11" fill="#225885">
+              <text
+                key={`xh-${h}`}
+                x={fcstX(h)}
+                y={H - 24}
+                textAnchor="middle"
+                fontSize="11"
+                fontWeight={isTickSelected ? "700" : "500"}
+                fill={isTickSelected ? "#EDBE70" : "#D5E0EC"}
+              >
                 {pt ? formatRecordedHour(pt.target_ts) : `${String(h - 1).padStart(2, "0")}:00`}
               </text>
             );
           })}
 
           {!showHistory && (
-            <text x={pad.left + innerW / 2} y={H - 6} textAnchor="middle" fontSize="10.5" fill="#475569">
+            <text x={pad.left + innerW / 2} y={H - 6} textAnchor="middle" fontSize="10.5" fill="#A8B8CB">
               Recorded hour ({origin.slice(0, 10)} · 00:00–23:00 assumed_gmt)
             </text>
           )}
@@ -419,7 +481,7 @@ export function ForecastReplayChart({
             y={pad.top + innerH / 2}
             textAnchor="middle"
             fontSize="11"
-            fill="#475569"
+            fill="#A8B8CB"
             transform={`rotate(-90 16 ${pad.top + innerH / 2})`}
           >
             {unit}

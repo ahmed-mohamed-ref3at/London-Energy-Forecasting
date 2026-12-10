@@ -1,4 +1,4 @@
-import { CSSProperties, useLayoutEffect, useMemo, useState } from "react";
+﻿import { CSSProperties, useLayoutEffect, useMemo, useState } from "react";
 import { ApiClientError, fetchAnalytics } from "../../api/client";
 import { SEASON_THEMES } from "../../styles/seasons";
 import { AcfAnalyticsRow, RecurrenceAnalyticsRow } from "../../types/api";
@@ -151,9 +151,9 @@ export function DiagnosticsTab({
                     aria-pressed={isActive}
                     style={
                       {
-                        "--pill-bg": isActive ? th.soft : "#ffffff",
+                        "--pill-bg": isActive ? th.soft : "var(--bg-inset)",
                         "--pill-border": isActive ? th.accent : th.border,
-                        "--pill-ink": isActive ? th.ink : "#334155"
+                        "--pill-ink": isActive ? th.ink : "var(--text-secondary)"
                       } as CSSProperties
                     }
                     onClick={() => onUpdateParams({ season: s })}
@@ -214,7 +214,7 @@ export function DiagnosticsTab({
         <>
           {/* Dynamic KPI Strip */}
           <section className="eda-kpi-grid" aria-label="Autocorrelation key metrics">
-            <div className="eda-kpi-card" style={{ "--kpi-accent": "#ea580c" } as CSSProperties}>
+            <div className="eda-kpi-card" style={{ "--kpi-accent": "#EDBE70" } as CSSProperties}>
               <span className="eda-kpi-label">Raw ACF at Lag 24h (1 Day)</span>
               <span className="eda-kpi-value">{fmtSigned(lag24Raw?.acf, 4)}</span>
               <span className="eda-kpi-sub">
@@ -222,7 +222,7 @@ export function DiagnosticsTab({
               </span>
             </div>
 
-            <div className="eda-kpi-card" style={{ "--kpi-accent": "#dc2626" } as CSSProperties}>
+            <div className="eda-kpi-card" style={{ "--kpi-accent": "#EB8580" } as CSSProperties}>
               <span className="eda-kpi-label">Raw ACF at Lag 168h (1 Week)</span>
               <span className="eda-kpi-value">{fmtSigned(lag168Raw?.acf, 4)}</span>
               <span className="eda-kpi-sub">
@@ -230,7 +230,7 @@ export function DiagnosticsTab({
               </span>
             </div>
 
-            <div className="eda-kpi-card" style={{ "--kpi-accent": "#0f766e" } as CSSProperties}>
+            <div className="eda-kpi-card" style={{ "--kpi-accent": "#64D8AD" } as CSSProperties}>
               <span className="eda-kpi-label">Δ24h-Differenced Weekly ACF (168h)</span>
               <span className="eda-kpi-value">{fmtSigned(lag168Diff?.acf, 4)}</span>
               <span className="eda-kpi-sub">
@@ -238,7 +238,7 @@ export function DiagnosticsTab({
               </span>
             </div>
 
-            <div className="eda-kpi-card" style={{ "--kpi-accent": "#1e40af" } as CSSProperties}>
+            <div className="eda-kpi-card" style={{ "--kpi-accent": "#79C9F2" } as CSSProperties}>
               <span className="eda-kpi-label">Verified Contiguous Grid</span>
               <span className="eda-kpi-value">{fmtInt(lag24Raw?.n_hours)} hours</span>
               <span className="eda-kpi-sub">
@@ -261,7 +261,7 @@ export function DiagnosticsTab({
               <span className="badge badge-ok">Contiguous 1h Grid Verified · {safePeriod}</span>
             </div>
 
-            <div className="eda-insight-box" style={{ "--insight-accent": "#1d4ed8" } as CSSProperties}>
+            <div className="eda-insight-box" style={{ "--insight-accent": "#79C9F2" } as CSSProperties}>
               <div>
                 <span className="eda-insight-title">Stationarity &amp; Weekly Cycle Isolation:</span>
                 In the raw level series (<span className="mono">n = {fmtInt(lag24Raw?.n_hours)}</span> contiguous hours),
@@ -389,7 +389,7 @@ export function DiagnosticsTab({
               </div>
             ) : (
               <>
-                <div className="eda-insight-box" style={{ "--insight-accent": "#dc2626" } as CSSProperties}>
+                <div className="eda-insight-box" style={{ "--insight-accent": "#EB8580" } as CSSProperties}>
                   <div>
                     <span className="eda-insight-title">Global ACF vs. Matched Pairwise Pearson Explained:</span>
                     Unlike global-variance correlograms above (<span className="mono">n = 19,863h</span> on{" "}

@@ -1,4 +1,4 @@
-import { CSSProperties, useLayoutEffect, useMemo, useState } from "react";
+﻿import { CSSProperties, useLayoutEffect, useMemo, useState } from "react";
 import { ApiClientError, fetchAnalytics } from "../../api/client";
 import { AnalyticsSummaryItem, CoverageAnalyticsRow, DayAnalyticsRow } from "../../types/api";
 import { DAY_TYPE_LABELS, fmtInt, fmtSigned, fmtVal, MONTH_NAMES, PERIOD_LABELS } from "./edaConstants";
@@ -319,7 +319,7 @@ export function TrendsTab({
         <>
           {/* Dynamic 4-Card KPI Strip */}
           <section className="eda-kpi-grid" aria-label="Historical trend key metrics">
-            <div className="eda-kpi-card" style={{ "--kpi-accent": "#1e40af" } as CSSProperties}>
+            <div className="eda-kpi-card" style={{ "--kpi-accent": "#79C9F2" } as CSSProperties}>
               <span className="eda-kpi-label">Pooled Window Median ({DAY_TYPE_LABELS[safeDayType]})</span>
               <span className="eda-kpi-value">{fmtVal(pooledPeriodSummary?.median)} kWh</span>
               <span className="eda-kpi-sub">
@@ -328,7 +328,7 @@ export function TrendsTab({
               </span>
             </div>
 
-            <div className="eda-kpi-card" style={{ "--kpi-accent": "#c2410c" } as CSSProperties}>
+            <div className="eda-kpi-card" style={{ "--kpi-accent": "#EDBE70" } as CSSProperties}>
               <span className="eda-kpi-label">Highest Monthly Median</span>
               <span className="eda-kpi-value">
                 {peakMonth ? `${fmtVal(peakMonth.median)} kWh` : "—"}
@@ -340,7 +340,7 @@ export function TrendsTab({
               </span>
             </div>
 
-            <div className="eda-kpi-card" style={{ "--kpi-accent": "#0f766e" } as CSSProperties}>
+            <div className="eda-kpi-card" style={{ "--kpi-accent": "#64D8AD" } as CSSProperties}>
               <span className="eda-kpi-label">Lowest Monthly Median</span>
               <span className="eda-kpi-value">
                 {troughMonth ? `${fmtVal(troughMonth.median)} kWh` : "—"}
@@ -352,7 +352,7 @@ export function TrendsTab({
               </span>
             </div>
 
-            <div className="eda-kpi-card" style={{ "--kpi-accent": "#7c3aed" } as CSSProperties}>
+            <div className="eda-kpi-card" style={{ "--kpi-accent": "#B6A0E1" } as CSSProperties}>
               <span className="eda-kpi-label">Daily Panel Support &amp; Record Peak</span>
               <span className="eda-kpi-value">
                 {completeDaysCount}/{dayRows.length} complete days
@@ -380,7 +380,7 @@ export function TrendsTab({
             </div>
 
             {peakMonth && troughMonth && (
-              <div className="eda-insight-box" style={{ "--insight-accent": "#1e40af" } as CSSProperties}>
+              <div className="eda-insight-box" style={{ "--insight-accent": "#79C9F2" } as CSSProperties}>
                 <div>
                   <span className="eda-insight-title">Dynamic Evidence ({DAY_TYPE_LABELS[safeDayType]}):</span>
                   Across the <strong>{monthlySeries.length}</strong> monthly aggregates in{" "}
@@ -525,7 +525,7 @@ export function TrendsTab({
               <PeakHourDistributionChart rows={zoomedDays} />
             </div>
 
-            <div className="eda-insight-box" style={{ "--insight-accent": "#0f766e" } as CSSProperties}>
+            <div className="eda-insight-box" style={{ "--insight-accent": "#64D8AD" } as CSSProperties}>
               <div>
                 <span className="eda-insight-title">Boundary Completeness Rule:</span>
                 <span className="mono">daily_panel_sum</span> sums the 24 hourly panel means strictly on complete 24-hour
@@ -634,7 +634,7 @@ export function TrendsTab({
               <span className="badge">12 matched calendar months · {DAY_TYPE_LABELS[safeDayType]}</span>
             </div>
 
-            <div className="eda-insight-box" style={{ "--insight-accent": "#c2410c" } as CSSProperties}>
+            <div className="eda-insight-box" style={{ "--insight-accent": "#EDBE70" } as CSSProperties}>
               <div>
                 <span className="eda-insight-title">Matched Calendar Comparison ({DAY_TYPE_LABELS[safeDayType]}):</span>
                 Both complete calendar years reproduce the same U-shaped annual rhythm.{" "}

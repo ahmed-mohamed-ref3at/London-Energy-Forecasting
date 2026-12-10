@@ -8,6 +8,7 @@ import {
   fetchExperiments
 } from "../api/client";
 import { EmptyState, ErrorBanner, LoadingPanel } from "../components/States";
+import { EditorialPageHeader } from "../components/WestminsterBrand";
 import { useRelease } from "../context/ReleaseContext";
 import {
   CasesData,
@@ -18,17 +19,25 @@ import {
   ScoreRow
 } from "../types/api";
 import {
+  BAR_METRIC_SPECS,
+  BarMetricKey,
+  computeBarGeometry,
+  computeMetricScale,
+  PERF_METHOD_LABELS,
+  PrimaryMethodMetricsBundle,
+  rankBundlesForMetric
+} from "../utils/modelPerformanceScale";
+import {
   ALL_METHOD_LIST,
   formatFixed,
   formatSigned,
+  isBenchmarkMethod,
   METHOD_COLORS,
-  METHOD_LABELS,
   PHASE_LABELS
 } from "../utils/time";
 
-type PerfTab = "scores" | "heatmap" | "cases" | "experiments";
+type PerfTab = "scores" | "cases" | "experiments";
 
-const WEEKDAY_ORDER = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const SLICES = [
   "all",
   "horizon",
@@ -57,15 +66,32 @@ function formatMetricLabel(metricKey: string): string {
   return METRIC_LABELS[metricKey.toLowerCase()] ?? metricKey.toUpperCase();
 }
 
+function formatTickValue(metric: BarMetricKey, val: number, digits: number): string {
+  if (Math.abs(val) < 1e-12) return metric === "r2" ? "0.00" : "0";
+  if (metric === "bias" || (metric === "r2" && val < 0)) {
+    return formatSigned(val, digits);
+  }
+  return val.toFixed(digits);
+}
+
 export function ModelsPage() {
   const { meta } = useRelease();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const rawTab = searchParams.get("tab") as PerfTab | null;
   const activeTab: PerfTab =
-    rawTab && ["scores", "heatmap", "cases", "experiments"].includes(rawTab) ? rawTab : "scores";
+    rawTab && ["scores", "cases", "experiments"].includes(rawTab) ? rawTab : "scores";
 
-  // --- Tab 1: Scores filters & cursor stack ---
+  // --- Hybrid A + C: Interactive Multi-Metric Bars state ---
+  const [barPhase, setBarPhase] = useState<Phase>("test");
+  const [barMetric, setBarMetric] = useState<BarMetricKey>("mae");
+  const [barRows, setBarRows] = useState<ScoreRow[]>([]);
+  const [barLoading, setBarLoading] = useState(false);
+  const [barError, setBarError] = useState<ApiClientError | null>(null);
+  const [barRetry, setBarRetry] = useState(0);
+  const [selectedBarMethod, setSelectedBarMethod] = useState<MethodId>("xgboost");
+
+  // --- Tab 1: Detailed Score Table filters & cursor stack ---
   const [phase, setPhase] = useState<Phase | "">((searchParams.get("phase") as Phase) || "test");
   const [foldId, setFoldId] = useState<string>(searchParams.get("fold_id") ?? "none");
   const [role, setRole] = useState<string>(searchParams.get("role") ?? "");
@@ -81,22 +107,13 @@ export function ModelsPage() {
   const [scoresError, setScoresError] = useState<ApiClientError | null>(null);
   const [scoresRetry, setScoresRetry] = useState(0);
 
-  // --- Tab 2: Weekday x Horizon heatmap ---
-  const [hmPhase, setHmPhase] = useState<Phase>("test");
-  const [hmMethod, setHmMethod] = useState<MethodId>("xgboost");
-  const [hmMetric, setHmMetric] = useState<string>("mae");
-  const [hmRows, setHmRows] = useState<ScoreRow[]>([]);
-  const [hmLoading, setHmLoading] = useState(false);
-  const [hmError, setHmError] = useState<ApiClientError | null>(null);
-  const [hmSelected, setHmSelected] = useState<ScoreRow | null>(null);
-
-  // --- Tab 3: Representative Cases ---
+  // --- Tab 2: Representative Cases ---
   const [casesData, setCasesData] = useState<CasesData | null>(null);
   const [casesLoading, setCasesLoading] = useState(false);
   const [casesError, setCasesError] = useState<ApiClientError | null>(null);
   const [caseReasonFilter, setCaseReasonFilter] = useState<string>("");
 
-  // --- Tab 4: Experiments & Selection ---
+  // --- Tab 3: Experiments & Selection ---
   const [expMethod, setExpMethod] = useState<MethodId | "">("");
   const [expPhase, setExpPhase] = useState<Phase | "">("");
   const [expEligible, setExpEligible] = useState<"" | "true" | "false">("");
@@ -117,7 +134,43 @@ export function ModelsPage() {
     setSearchParams(p, { replace: true });
   };
 
-  // Load Scores tab
+  // Fetch all overall metrics for the 7 primary methods in the active comparison phase
+  useEffect(() => {
+    if (activeTab !== "scores") return;
+    const controller = new AbortController();
+    let cancelled = false;
+    setBarLoading(true);
+    setBarError(null);
+
+    fetchComparison(
+      {
+        phase: barPhase,
+        fold_id: barPhase === "cv" ? "all" : "none",
+        slice: "all",
+        ref_id: "none",
+        limit: 200
+      },
+      controller.signal
+    )
+      .then((env) => {
+        if (!cancelled) setBarRows(env.data.rows);
+      })
+      .catch((err) => {
+        if (cancelled || (err instanceof DOMException && err.name === "AbortError")) return;
+        setBarRows([]);
+        setBarError(err instanceof ApiClientError ? err : new ApiClientError(0, "UNKNOWN", String(err)));
+      })
+      .finally(() => {
+        if (!cancelled) setBarLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [activeTab, barPhase, barRetry]);
+
+  // Load detailed paginated Score Table
   useEffect(() => {
     if (activeTab !== "scores") return;
     const controller = new AbortController();
@@ -157,55 +210,6 @@ export function ModelsPage() {
       controller.abort();
     };
   }, [activeTab, phase, foldId, role, metric, slice, sliceValue, refId, selectedMethods, currentCursor, scoresRetry]);
-
-  // Load Weekday x Horizon Heatmap tab
-  useEffect(() => {
-    if (activeTab !== "heatmap") return;
-    const controller = new AbortController();
-    let cancelled = false;
-    setHmLoading(true);
-    setHmError(null);
-    setHmSelected(null);
-
-    fetchComparison(
-      {
-        phase: hmPhase,
-        fold_id: hmPhase === "cv" ? "all" : "none",
-        methods: [hmMethod],
-        role:
-          hmMethod === "weekly" || hmMethod === "yesterday" || hmMethod === "four_week"
-            ? "benchmark"
-            : hmPhase === "cv"
-              ? "candidate"
-              : "finalist",
-        config_id: meta?.primary_configs?.[hmMethod],
-        ref_id: "none",
-        slice: "weekday_horizon",
-        metric: hmMetric,
-        limit: 200
-      },
-      controller.signal
-    )
-      .then((env) => {
-        if (!cancelled) {
-          setHmRows(env.data.rows);
-          if (env.data.rows.length > 0) setHmSelected(env.data.rows[0]);
-        }
-      })
-      .catch((err) => {
-        if (cancelled || (err instanceof DOMException && err.name === "AbortError")) return;
-        setHmRows([]);
-        setHmError(err instanceof ApiClientError ? err : new ApiClientError(0, "UNKNOWN", String(err)));
-      })
-      .finally(() => {
-        if (!cancelled) setHmLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-      controller.abort();
-    };
-  }, [activeTab, hmPhase, hmMethod, hmMetric, meta?.primary_configs]);
 
   // Load Representative Cases tab
   useEffect(() => {
@@ -285,55 +289,95 @@ export function ModelsPage() {
     [phase, foldId, role, metric, slice, sliceValue, refId, selectedMethods]
   );
 
-  // Build lookup for weekday_horizon heatmap (handles formats like "Fri/1", "Mon_h01", "Mon|1", "Monday_1")
-  const heatmapGrid = useMemo(() => {
-    const map = new Map<string, ScoreRow>();
-    const vals: number[] = [];
-    for (const r of hmRows) {
-      const m = r.slice_value.match(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*[_|\-:/ ]+h?0?(\d{1,2})$/i);
-      if (m) {
-        const day = m[1].slice(0, 3);
-        const dayNorm = day.charAt(0).toUpperCase() + day.slice(1).toLowerCase();
-        const hr = Number(m[2]);
-        map.set(`${dayNorm}|${hr}`, r);
-        if (r.value !== null && Number.isFinite(r.value)) vals.push(r.value);
-      }
-    }
-    const min = vals.length > 0 ? Math.min(...vals) : 0;
-    const max = vals.length > 0 ? Math.max(...vals) : 1;
-    return { map, min, max };
-  }, [hmRows]);
+  // Assemble clean per-method bundles for all 7 canonical primary methods
+  const primaryMethodBundles = useMemo<PrimaryMethodMetricsBundle[]>(() => {
+    const primaryConfigs: Partial<Record<MethodId, string>> = meta?.primary_configs ?? {};
+    const byMethod = new Map<MethodId, PrimaryMethodMetricsBundle>();
 
-  const primaryMethodScores = useMemo(() => {
-    if (!scoresData || slice !== "all" || !metric) return [];
-    const primarySet = new Set(Object.values(meta?.primary_configs ?? {}));
-    return scoresData.rows
-      .filter((r) => primarySet.has(r.config_id) && r.value !== null)
-      .sort((a, b) => (a.value ?? 0) - (b.value ?? 0));
-  }, [scoresData, slice, metric, meta?.primary_configs]);
+    for (const r of barRows) {
+      const expectedCfg = primaryConfigs[r.method_id];
+      if (expectedCfg && r.config_id !== expectedCfg) continue;
+      if (!expectedCfg && r.role !== "finalist" && r.role !== "benchmark" && r.role !== "candidate") continue;
+
+      let entry = byMethod.get(r.method_id);
+      if (!entry) {
+        entry = {
+          method_id: r.method_id,
+          config_id: r.config_id,
+          role: r.role,
+          mae: null,
+          rmse: null,
+          mse: null,
+          r2: null,
+          bias: null
+        };
+        byMethod.set(r.method_id, entry);
+      }
+
+      if (r.metric === "mae" && r.value !== null) entry.mae = r.value;
+      else if (r.metric === "rmse" && r.value !== null) {
+        entry.rmse = r.value;
+        if (entry.mse === null) entry.mse = r.value * r.value;
+      } else if (r.metric === "mse" && r.value !== null) entry.mse = r.value;
+      else if (r.metric === "r2" && r.value !== null) entry.r2 = r.value;
+      else if (r.metric === "bias" && r.value !== null) entry.bias = r.value;
+    }
+
+    return Array.from(byMethod.values());
+  }, [barRows, meta?.primary_configs]);
+
+  const activeBarSpec = BAR_METRIC_SPECS.find((s) => s.key === barMetric) ?? BAR_METRIC_SPECS[0];
+
+  const rankedBars = useMemo(
+    () => rankBundlesForMetric(primaryMethodBundles, barMetric),
+    [primaryMethodBundles, barMetric]
+  );
+
+  const metricScale = useMemo(
+    () => computeMetricScale(barMetric, rankedBars.map((r) => r.value)),
+    [barMetric, rankedBars]
+  );
+
+  const selectedBundle =
+    primaryMethodBundles.find((b) => b.method_id === selectedBarMethod) ?? rankedBars[0]?.bundle ?? null;
+
+  // Authoritative final-test scientific highlights (strictly from live release /api/meta)
+  const headline = meta?.headline_metrics;
+  const xgbHeadline = headline?.methods.find((m) => m.method_id === "xgboost");
+  const weeklyHeadline = headline?.methods.find((m) => m.method_id === "weekly");
+  const activeLeader = rankedBars[0] ?? null;
 
   return (
     <div>
-      <div className="page-header">
-        <h1>Model Performance &amp; Experiment Evidence</h1>
-        <p className="page-subtitle">
-          Compare all 7 primary configurations separately from experimental controls across CV folds, validation, and
-          exposed final test. Export exact filtered CSV tables across all pages.
-        </p>
+      <EditorialPageHeader
+        compact
+        eyebrow="Model Evaluation · Scoped Benchmarks & Selection"
+        title="Model Performance"
+        subtitle="Compare all seven primary forecasting methods on a shared, truthful scale across MAE, RMSE, MSE, R², and signed Bias, audit representative test cases, and inspect the frozen 160-fit experiment ledger."
+        rightSlot={
+          <span className="badge badge-gold">
+            7 Primary Methods · {PHASE_LABELS[barPhase] ?? barPhase}
+          </span>
+        }
+      />
+
+      {/* Restrained inline disclosure strip (replaces heavy padded alert container) */}
+      <div className="perf-disclosure-strip" role="note">
+        <span>
+          <strong>Previously Exposed Final Test (V1):</strong>{" "}
+          {meta?.exposure_note ??
+            "The final historical test period [2013-09-01T00:00:00, 2014-02-28T00:00:00) was previously exposed in V1 and is not a genuinely unseen test set."}
+        </span>
+        <Link to="/methods" className="link-inline">
+          Protocol &amp; selection rules →
+        </Link>
       </div>
 
-      <div className="notice notice-warn" role="note">
-        <strong>V1 Final-Test Exposure Disclosure:</strong>{" "}
-        {meta?.exposure_note ??
-          "The final historical test period [2013-09-01T00:00:00, 2014-02-28T00:00:00) was previously exposed in V1. It is not a genuinely unseen test set."}{" "}
-        <Link to="/methods">Inspect evaluation protocol &amp; selection rules →</Link>
-      </div>
-
-      <div className="tabs-row" role="tablist" aria-label="Model performance views">
+      {/* Editorial Underline Tabs */}
+      <div className="perf-tablist" role="tablist" aria-label="Model performance views">
         {(
           [
-            ["scores", "Scores & CSV Export"],
-            ["heatmap", "Weekday × Horizon Heatmap"],
+            ["scores", "Multi-Metric Comparison & Scores"],
             ["cases", "Representative Cases (5)"],
             ["experiments", "Experiments & Selection (160 Fits)"]
           ] as Array<[PerfTab, string]>
@@ -343,7 +387,7 @@ export function ModelsPage() {
             type="button"
             role="tab"
             aria-selected={activeTab === id}
-            className="tab-btn"
+            className="perf-tab-btn"
             onClick={() => setTab(id)}
           >
             {label}
@@ -352,11 +396,364 @@ export function ModelsPage() {
       </div>
 
       {/* ================================================================= */}
-      {/* TAB 1: SCORES & CSV EXPORT                                        */}
+      {/* TAB 1: HYBRID A + C — HIGHLIGHTS + MULTI-METRIC BARS + TABLE      */}
       {/* ================================================================= */}
       {activeTab === "scores" && (
         <>
-          <section className="card" aria-label="Score filters">
+          {/* Hybrid C: Authoritative Scientific Highlights Band (Explicitly Scoped) */}
+          <section className="perf-highlights" aria-label="Scientific evaluation highlights">
+            <div className="perf-highlight-item">
+              <div className="perf-highlight-kicker">
+                <span>XGBoost Final-Test MAE</span>
+                <span className="perf-scope-tag">Exposed Final Test · Fixed Ref</span>
+              </div>
+              <div className="perf-highlight-figure">
+                <span className="perf-highlight-num perf-highlight-num-blue">
+                  {xgbHeadline ? formatFixed(xgbHeadline.mae, 6) : "—"}
+                </span>
+                <span className="perf-highlight-unit">kWh / home-hr</span>
+              </div>
+              <p className="perf-highlight-note">
+                Validation-selected finalist (<span className="mono">{xgbHeadline?.config_id ?? "…"}</span>) on{" "}
+                {xgbHeadline ? `${xgbHeadline.n_days}d / ${xgbHeadline.n_hours.toLocaleString()}h` : "4,320h"} previously
+                exposed final test.
+              </p>
+            </div>
+
+            <div className="perf-highlight-item">
+              <div className="perf-highlight-kicker">
+                <span>Gain vs. Weekly Naïve</span>
+                <span className="perf-scope-tag">Exposed Final Test · Fixed Ref</span>
+              </div>
+              <div className="perf-highlight-figure">
+                <span className="perf-highlight-num perf-highlight-num-gold">
+                  {headline ? `${headline.xgboost_vs_weekly_mae_reduction_pct.toFixed(2)}%` : "—"}
+                </span>
+                <span className="perf-highlight-unit">lower MAE</span>
+              </div>
+              <p className="perf-highlight-note">
+                {xgbHeadline && weeklyHeadline ? (
+                  <>
+                    XGBoost <span className="mono">{formatFixed(xgbHeadline.mae, 6)}</span> vs. Weekly Naïve{" "}
+                    <span className="mono">{formatFixed(weeklyHeadline.mae, 6)}</span>
+                    {headline?.paired_bootstrap_7d
+                      ? ` · 7d CI [${formatFixed(headline.paired_bootstrap_7d.interval_low, 6)}, ${formatFixed(
+                          headline.paired_bootstrap_7d.interval_high,
+                          6
+                        )}]`
+                      : ""}
+                    .
+                  </>
+                ) : (
+                  "Comparing frozen finalist against validation-selected benchmark."
+                )}
+              </p>
+            </div>
+
+            <div className="perf-highlight-item">
+              <div className="perf-highlight-kicker">
+                <span>Active Chart Leader</span>
+                <span className="perf-scope-tag">
+                  {PHASE_LABELS[barPhase] ?? barPhase} · {activeBarSpec.label}
+                </span>
+              </div>
+              <div className="perf-highlight-figure">
+                <span
+                  className="perf-highlight-num"
+                  style={{
+                    color: activeLeader ? METHOD_COLORS[activeLeader.bundle.method_id] : "var(--text-primary)"
+                  }}
+                >
+                  {activeLeader
+                    ? barMetric === "bias"
+                      ? formatSigned(activeLeader.value, 6)
+                      : formatFixed(activeLeader.value, 6)
+                    : "—"}
+                </span>
+                <span className="perf-highlight-unit">
+                  {activeLeader ? PERF_METHOD_LABELS[activeLeader.bundle.method_id] : "Loading…"}
+                </span>
+              </div>
+              <p className="perf-highlight-note">
+                {activeBarSpec.directionLabel} ({activeBarSpec.unit}). Fixed final-test highlights left remain scoped to
+                the exposed test window.
+              </p>
+            </div>
+          </section>
+
+          {/* Hybrid A: Open Royal Editorial Comparison Stage */}
+          <section className="perf-stage" aria-labelledby="mmb-heading">
+            <div className="perf-stage-head">
+              <div>
+                <h2 id="mmb-heading" className="perf-stage-title">
+                  Primary Method Comparison · {PHASE_LABELS[barPhase] ?? barPhase} · {activeBarSpec.label}
+                </h2>
+                <p className="perf-stage-sub">{activeBarSpec.note}</p>
+              </div>
+
+              <div className="eda-segmented" role="group" aria-label="Multi-metric chart phase">
+                {(
+                  [
+                    ["test", "Exposed Test"],
+                    ["validation", "Validation"],
+                    ["cv", "Pooled CV"]
+                  ] as Array<[Phase, string]>
+                ).map(([p, label]) => (
+                  <button
+                    key={p}
+                    type="button"
+                    className="eda-seg-btn"
+                    aria-pressed={barPhase === p}
+                    onClick={() => {
+                      setBarPhase(p);
+                      setPhase(p);
+                      setFoldId(p === "cv" ? "all" : "none");
+                      resetScorePagination();
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mmb-metric-bar">
+              <div className="mmb-metric-pills" role="group" aria-label="Select comparison metric">
+                {BAR_METRIC_SPECS.map((spec) => (
+                  <button
+                    key={spec.key}
+                    type="button"
+                    className="mmb-metric-btn"
+                    aria-pressed={barMetric === spec.key}
+                    onClick={() => {
+                      setBarMetric(spec.key);
+                      if (spec.key !== "mse") {
+                        setMetric(spec.key);
+                        setRefId("none");
+                        resetScorePagination();
+                      }
+                    }}
+                  >
+                    {spec.label}
+                  </button>
+                ))}
+              </div>
+
+              <span className="mmb-direction-note">
+                <strong>{activeBarSpec.label}</strong> ({activeBarSpec.unit}) · {activeBarSpec.directionLabel}
+              </span>
+            </div>
+
+            {barError && (
+              <ErrorBanner
+                error={barError}
+                onRetry={() => setBarRetry((n) => n + 1)}
+                context="Primary method multi-metric comparison"
+              />
+            )}
+
+            {barLoading && <LoadingPanel label={`Loading ${activeBarSpec.label} comparison across primary methods…`} />}
+
+            {!barLoading && rankedBars.length > 0 && (
+              <>
+                {/* Shared Numerical Scale Header aligned cleanly above the 7 bars */}
+                <div className="mmb-scale-header" aria-hidden="true">
+                  <span>#</span>
+                  <span>Model · Configuration</span>
+                  <div className="mmb-scale-ruler">
+                    {metricScale.ticks.map((tk, idx) => {
+                      const isFirst = idx === 0;
+                      const isLast = idx === metricScale.ticks.length - 1;
+                      const cls = [
+                        "mmb-scale-tick",
+                        isFirst ? "mmb-scale-tick-first" : "",
+                        isLast ? "mmb-scale-tick-last" : "",
+                        tk.isZero && metricScale.mode === "diverging" ? "mmb-scale-tick-zero" : ""
+                      ]
+                        .filter(Boolean)
+                        .join(" ");
+                      return (
+                        <span key={idx} className={cls} style={{ left: `${tk.pct}%` }}>
+                          {formatTickValue(barMetric, tk.value, activeBarSpec.tickDigits)}
+                        </span>
+                      );
+                    })}
+                  </div>
+                  <span style={{ textAlign: "right" }}>{activeBarSpec.label}</span>
+                </div>
+
+                {/* All 7 Primary Method Bars on One Shared, Truthful Numerical Scale */}
+                <div
+                  className="mmb-list"
+                  role="list"
+                  aria-label={`Ranked ${activeBarSpec.label} bars for ${rankedBars.length} primary methods`}
+                >
+                  {rankedBars.map(({ bundle, value }, idx) => {
+                    const isSelected = selectedBundle?.method_id === bundle.method_id;
+                    const isBest = idx === 0;
+                    const isBench = isBenchmarkMethod(bundle.method_id);
+                    const color = METHOD_COLORS[bundle.method_id];
+                    const geom = computeBarGeometry(value, metricScale);
+                    const isDiverging = metricScale.mode === "diverging";
+                    const formattedVal =
+                      barMetric === "bias" || (barMetric === "r2" && value < 0)
+                        ? formatSigned(value, 6)
+                        : formatFixed(value, 6);
+
+                    return (
+                      <button
+                        key={bundle.method_id}
+                        type="button"
+                        role="listitem"
+                        className={`mmb-row${isSelected ? " mmb-row-selected" : ""}${isBest ? " mmb-row-best" : ""}`}
+                        aria-pressed={isSelected}
+                        data-method-id={bundle.method_id}
+                        onClick={() => setSelectedBarMethod(bundle.method_id)}
+                      >
+                        <span className="mmb-rank">{idx + 1}</span>
+
+                        <span className="mmb-model-meta">
+                          <span className="mmb-model-name">
+                            <span
+                              className="mmb-model-dot"
+                              style={{ backgroundColor: color }}
+                              aria-hidden="true"
+                            />
+                            {PERF_METHOD_LABELS[bundle.method_id]}
+                            {isBest && <span className="mmb-leader-tag">Best {activeBarSpec.label}</span>}
+                            {isBench && <span className="mmb-bench-tag">Benchmark</span>}
+                          </span>
+                          <span className="mmb-model-sub">{bundle.config_id}</span>
+                        </span>
+
+                        <div
+                          className={isDiverging ? "mmb-diverging-track" : "mmb-track"}
+                          title={`${PERF_METHOD_LABELS[bundle.method_id]} · ${activeBarSpec.label} = ${formattedVal} ${activeBarSpec.unit}`}
+                        >
+                          {metricScale.ticks.map((tk, tIdx) => (
+                            <div
+                              key={tIdx}
+                              className="mmb-gridline"
+                              style={{ left: `${tk.pct}%` }}
+                              aria-hidden="true"
+                            />
+                          ))}
+                          {isDiverging && (
+                            <div
+                              className="mmb-zero-axis"
+                              style={{ left: `${metricScale.zeroPct}%` }}
+                              aria-hidden="true"
+                            />
+                          )}
+                          <div
+                            className={isDiverging ? "mmb-diverging-fill" : "mmb-bar-fill"}
+                            data-bar-direction={geom.direction}
+                            style={{
+                              left: `${geom.leftPct.toFixed(3)}%`,
+                              width: `${geom.widthPct.toFixed(3)}%`,
+                              backgroundColor: color
+                            }}
+                          />
+                        </div>
+
+                        <span className="mmb-val-col">
+                          {formattedVal}
+                          <span className="mmb-val-unit">{activeBarSpec.unit}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Scale Provenance & Signed-Axis Guide */}
+                <div className="mmb-axis-footer">
+                  <span>
+                    Shared linear scale across all {rankedBars.length} primary methods (zero truncation; ARIMA retained
+                    at true scale).
+                  </span>
+                  {metricScale.mode === "diverging" && (
+                    <span>
+                      <strong style={{ color: "var(--accent-gold)" }}>| 0.000</strong>{" "}
+                      {barMetric === "bias"
+                        ? "Left (−) under-predicts · Right (+) over-predicts · Closest to 0 ranks #1"
+                        : "Left (−) below constant mean baseline · Right (+) explained variance"}
+                    </span>
+                  )}
+                </div>
+
+                {/* Integrated Selected Model Summary Strip (Synchronized with Bar Click) */}
+                {selectedBundle && (
+                  <div
+                    className="perf-selected-band"
+                    style={{ borderLeftColor: METHOD_COLORS[selectedBundle.method_id] }}
+                    aria-label="Selected model summary"
+                  >
+                    <div className="perf-selected-top">
+                      <div>
+                        <span className="inspector-badge">
+                          Selected Model Summary · {PHASE_LABELS[barPhase] ?? barPhase}
+                        </span>
+                        <h3 className="perf-selected-title">
+                          <span
+                            className="mmb-model-dot"
+                            style={{
+                              backgroundColor: METHOD_COLORS[selectedBundle.method_id],
+                              marginRight: "0.48rem",
+                              verticalAlign: "middle"
+                            }}
+                            aria-hidden="true"
+                          />
+                          {PERF_METHOD_LABELS[selectedBundle.method_id]}{" "}
+                          <span className="mono field-hint">({selectedBundle.config_id})</span>
+                        </h3>
+                      </div>
+
+                      <div className="chip-row">
+                        <Link
+                          to={`/forecast?method_id=${encodeURIComponent(selectedBundle.method_id)}`}
+                          className="btn btn-brass btn-sm"
+                        >
+                          Replay in Forecast Lab →
+                        </Link>
+                      </div>
+                    </div>
+
+                    <div className="perf-selected-metrics">
+                      {(
+                        [
+                          ["mae", "MAE", formatFixed(selectedBundle.mae, 6), "kWh / home-hr · lower better"],
+                          ["rmse", "RMSE", formatFixed(selectedBundle.rmse, 6), "kWh / home-hr · lower better"],
+                          ["mse", "MSE", formatFixed(selectedBundle.mse, 6), "(kWh / home-hr)² · lower better"],
+                          ["r2", "R²", formatFixed(selectedBundle.r2, 6), "variance explained · higher better"],
+                          ["bias", "Bias", formatSigned(selectedBundle.bias, 6), "kWh / home-hr · pred − actual"]
+                        ] as Array<[BarMetricKey, string, string, string]>
+                      ).map(([mKey, mLabel, mVal, mUnit]) => (
+                        <div
+                          key={mKey}
+                          className={`perf-selected-stat${
+                            barMetric === mKey ? " perf-selected-stat-active" : ""
+                          }`}
+                        >
+                          <span className="perf-selected-stat-label">{mLabel}</span>
+                          <span className="perf-selected-stat-val">{mVal}</span>
+                          <span className="perf-selected-stat-unit">{mUnit}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+
+          {/* Detailed Score Table Filters & Full CSV Export */}
+          <section className="card" aria-label="Score table filters">
+            <div className="chart-header-row">
+              <h2>Detailed Score Table &amp; Slice Explorer</h2>
+              <a href={exportUrl} download="hindcast-london-comparison.csv" className="btn btn-primary btn-sm">
+                Export Filtered CSV (All Pages) ↓
+              </a>
+            </div>
             <div className="lab-controls-grid">
               <div className="field-group">
                 <label htmlFor="cmp-phase">Phase</label>
@@ -463,7 +860,7 @@ export function ModelsPage() {
               </div>
 
               <div className="field-group">
-                <label htmlFor="cmp-ref">Reference (`ref_id`)</label>
+                <label htmlFor="cmp-ref">Reference (ref_id)</label>
                 <select
                   id="cmp-ref"
                   value={refId}
@@ -499,7 +896,12 @@ export function ModelsPage() {
                         resetScorePagination();
                       }}
                     >
-                      {METHOD_LABELS[m]}
+                      <span
+                        className="mmb-model-dot"
+                        style={{ backgroundColor: METHOD_COLORS[m] }}
+                        aria-hidden="true"
+                      />
+                      {PERF_METHOD_LABELS[m]}
                     </button>
                   );
                 })}
@@ -520,9 +922,6 @@ export function ModelsPage() {
                 >
                   Reset defaults
                 </button>
-                <a href={exportUrl} download="hindcast-london-comparison.csv" className="btn btn-primary btn-sm">
-                  Export Filtered CSV (All Pages) ↓
-                </a>
               </div>
             </div>
           </section>
@@ -555,59 +954,6 @@ export function ModelsPage() {
             />
           )}
 
-          {/* Visual Bar Comparison when viewing slice=all */}
-          {!scoresLoading && primaryMethodScores.length > 0 && (
-            <section className="card" aria-label="Primary method score comparison chart">
-              <h2>
-                Primary Method Comparison · {phase ? PHASE_LABELS[phase] ?? phase : "All Phases"} ·{" "}
-                {formatMetricLabel(metric)}
-              </h2>
-              <div className="chart-wrap">
-                {(() => {
-                  const maxAbs = Math.max(...primaryMethodScores.map((r) => Math.abs(r.value ?? 0)), 0.001);
-                  const rowH = 34;
-                  const W = 740;
-                  const H = primaryMethodScores.length * rowH + 24;
-                  const labelW = 190;
-                  const barMaxW = W - labelW - 110;
-                  const metricDisplay = formatMetricLabel(metric);
-                  return (
-                    <svg
-                      className="chart-svg"
-                      viewBox={`0 0 ${W} ${H}`}
-                      role="img"
-                      aria-label={`Bar chart of ${metricDisplay} across primary methods`}
-                    >
-                      {primaryMethodScores.map((r, idx) => {
-                        const y = 12 + idx * rowH;
-                        const w = Math.max(2, (Math.abs(r.value ?? 0) / maxAbs) * barMaxW);
-                        return (
-                          <g key={`${r.method_id}-${r.config_id}-${r.fold_id}`}>
-                            <title>{`${METHOD_LABELS[r.method_id]}: ${metricDisplay} = ${formatFixed(r.value, 6)}`}</title>
-                            <text x={labelW - 10} y={y + 18} textAnchor="end" fontSize="12" fill="#0f172a" fontWeight="600">
-                              {METHOD_LABELS[r.method_id]}
-                            </text>
-                            <rect
-                              x={labelW}
-                              y={y + 5}
-                              width={w}
-                              height={18}
-                              rx={3}
-                              fill={METHOD_COLORS[r.method_id]}
-                            />
-                            <text x={labelW + w + 8} y={y + 18} fontSize="12" fill="#0f172a">
-                              {formatFixed(r.value, 6)}
-                            </text>
-                          </g>
-                        );
-                      })}
-                    </svg>
-                  );
-                })()}
-              </div>
-            </section>
-          )}
-
           {!scoresLoading && scoresData && scoresData.rows.length > 0 && (
             <section className="card" aria-label="Comparison score table">
               <div className="chart-header-row">
@@ -638,12 +984,24 @@ export function ModelsPage() {
                   </thead>
                   <tbody>
                     {scoresData.rows.map((r, idx) => (
-                      <tr key={`${r.phase}-${r.fold_id}-${r.method_id}-${r.config_id}-${r.ref_id}-${r.slice}-${r.slice_value}-${r.metric}-${idx}`}>
+                      <tr
+                        key={`${r.phase}-${r.fold_id}-${r.method_id}-${r.config_id}-${r.ref_id}-${r.slice}-${r.slice_value}-${r.metric}-${idx}`}
+                        className={selectedBundle?.method_id === r.method_id ? "row-highlighted" : undefined}
+                      >
                         <td className="mono">
                           {r.phase}/{r.fold_id}
                         </td>
                         <td>
-                          <strong>{METHOD_LABELS[r.method_id]}</strong>
+                          <span
+                            className="mmb-model-dot"
+                            style={{
+                              backgroundColor: METHOD_COLORS[r.method_id],
+                              marginRight: "0.45rem",
+                              verticalAlign: "middle"
+                            }}
+                            aria-hidden="true"
+                          />
+                          <strong>{PERF_METHOD_LABELS[r.method_id]}</strong>
                         </td>
                         <td className="mono">{r.config_id}</td>
                         <td>
@@ -664,7 +1022,9 @@ export function ModelsPage() {
                           {r.slice}={r.slice_value}
                         </td>
                         <td>{formatMetricLabel(r.metric)}</td>
-                        <td className="mono">{formatFixed(r.value, 6)}</td>
+                        <td className="mono">
+                          {r.metric === "bias" ? formatSigned(r.value, 6) : formatFixed(r.value, 6)}
+                        </td>
                         <td className="mono">
                           {r.interval_low !== null && r.interval_high !== null
                             ? `[${formatFixed(r.interval_low, 6)}, ${formatFixed(r.interval_high, 6)}]`
@@ -712,185 +1072,7 @@ export function ModelsPage() {
       )}
 
       {/* ================================================================= */}
-      {/* TAB 2: WEEKDAY x HORIZON ERROR HEATMAP                            */}
-      {/* ================================================================= */}
-      {activeTab === "heatmap" && (
-        <section className="card" aria-labelledby="hm-heading">
-          <div className="chart-header-row">
-            <h2 id="hm-heading">Weekday × Horizon Error Heatmap (7 × 24)</h2>
-            <span className="badge">slice=weekday_horizon</span>
-          </div>
-
-          <div className="lab-controls-grid" style={{ marginBottom: "0.9rem" }}>
-            <div className="field-group">
-              <label htmlFor="hm-phase">Phase</label>
-              <select id="hm-phase" value={hmPhase} onChange={(e) => setHmPhase(e.target.value as Phase)}>
-                <option value="test">Exposed Final Test (180d)</option>
-                <option value="validation">Validation (62d)</option>
-                <option value="cv">Pooled CV (150d)</option>
-              </select>
-            </div>
-            <div className="field-group">
-              <label htmlFor="hm-method">Primary Method</label>
-              <select id="hm-method" value={hmMethod} onChange={(e) => setHmMethod(e.target.value as MethodId)}>
-                {ALL_METHOD_LIST.map((m) => (
-                  <option key={m} value={m}>
-                    {METHOD_LABELS[m]}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="field-group">
-              <label htmlFor="hm-metric">Error Metric</label>
-              <select id="hm-metric" value={hmMetric} onChange={(e) => setHmMetric(e.target.value)}>
-                <option value="mae">MAE</option>
-                <option value="rmse">RMSE</option>
-                <option value="bias">Bias (pred − actual)</option>
-              </select>
-            </div>
-          </div>
-
-          {hmError && <ErrorBanner error={hmError} context="Weekday × horizon heatmap" />}
-          {hmLoading && <LoadingPanel label="Loading 7 × 24 error heatmap…" />}
-
-          {!hmLoading && hmRows.length === 0 && !hmError && (
-            <EmptyState title="No weekday × horizon cells returned for this selection." />
-          )}
-
-          {!hmLoading && hmRows.length > 0 && (
-            <>
-              {hmSelected && (
-                <div className="notice" style={{ marginBottom: "0.75rem" }}>
-                  <strong>Selected Cell:</strong> <span className="mono">{hmSelected.slice_value}</span> ·{" "}
-                  <strong>{formatMetricLabel(hmSelected.metric)}</strong> ={" "}
-                  <strong>{formatFixed(hmSelected.value, 6)}</strong> {hmSelected.unit} ({hmSelected.n_days}d /{" "}
-                  {hmSelected.n_hours}h)
-                </div>
-              )}
-
-              <div className="chart-wrap">
-                {(() => {
-                  const cellW = 28;
-                  const cellH = 26;
-                  const left = 52;
-                  const top = 26;
-                  const W = left + 24 * cellW + 16;
-                  const H = top + 7 * cellH + 16;
-                  const span = Math.max(heatmapGrid.max - heatmapGrid.min, 1e-9);
-                  const hmMetricLabel = formatMetricLabel(hmMetric);
-                  const fillFor = (v: number | null) => {
-                    if (v === null) return "#e2e8f0";
-                    if (hmMetric === "bias") {
-                      const norm = Math.max(-1, Math.min(1, v / Math.max(Math.abs(heatmapGrid.min), Math.abs(heatmapGrid.max), 1e-6)));
-                      return norm >= 0
-                        ? `rgba(141, 69, 58, ${0.15 + 0.75 * norm})`
-                        : `rgba(34, 88, 133, ${0.15 + 0.75 * Math.abs(norm)})`;
-                    }
-                    const t = (v - heatmapGrid.min) / span;
-                    return `rgba(34, 88, 133, ${0.12 + 0.82 * t})`;
-                  };
-
-                  return (
-                    <svg
-                      className="chart-svg"
-                      viewBox={`0 0 ${W} ${H}`}
-                      role="img"
-                      aria-label={`7 by 24 ${hmMetricLabel} heatmap for ${METHOD_LABELS[hmMethod]} in ${PHASE_LABELS[hmPhase] ?? hmPhase}`}
-                    >
-                      {Array.from({ length: 24 }, (_, idx) => (
-                        <text
-                          key={idx}
-                          x={left + idx * cellW + cellW / 2}
-                          y={16}
-                          textAnchor="middle"
-                          fontSize="10"
-                          fill="#475569"
-                        >
-                          {String(idx).padStart(2, "0")}
-                        </text>
-                      ))}
-                      {WEEKDAY_ORDER.map((day, dIdx) => (
-                        <g key={day}>
-                          <text x={left - 8} y={top + dIdx * cellH + 17} textAnchor="end" fontSize="11" fill="#0f172a" fontWeight="600">
-                            {day}
-                          </text>
-                          {Array.from({ length: 24 }, (_, hIdx) => {
-                            const row = heatmapGrid.map.get(`${day}|${hIdx + 1}`);
-                            const isSel = hmSelected && row && hmSelected.slice_value === row.slice_value;
-                            return (
-                              <rect
-                                key={`${day}-${hIdx}`}
-                                role={row ? "button" : undefined}
-                                tabIndex={row ? 0 : undefined}
-                                aria-label={
-                                  row
-                                    ? `${day} hour ${hIdx + 1}: ${hmMetricLabel} ${formatFixed(row.value, 5)}`
-                                    : `${day} hour ${hIdx + 1}: no data`
-                                }
-                                x={left + hIdx * cellW + 1}
-                                y={top + dIdx * cellH + 1}
-                                width={cellW - 2}
-                                height={cellH - 2}
-                                rx={3}
-                                fill={fillFor(row?.value ?? null)}
-                                stroke={isSel ? "#102831" : "#ffffff"}
-                                strokeWidth={isSel ? 2 : 0.8}
-                                style={{ cursor: row ? "pointer" : "default" }}
-                                onClick={() => row && setHmSelected(row)}
-                                onKeyDown={(e) => {
-                                  if (row && (e.key === "Enter" || e.key === " ")) {
-                                    e.preventDefault();
-                                    setHmSelected(row);
-                                  }
-                                }}
-                              >
-                                <title>
-                                  {row
-                                    ? `${day} h=${hIdx + 1}: ${hmMetricLabel}=${formatFixed(row.value, 5)} (${row.n_hours}h)`
-                                    : `${day} h=${hIdx + 1}: no data`}
-                                </title>
-                              </rect>
-                            );
-                          })}
-                        </g>
-                      ))}
-                    </svg>
-                  );
-                })()}
-              </div>
-
-              <details style={{ marginTop: "0.5rem" }}>
-                <summary className="btn btn-sm">View tabular heatmap data ({hmRows.length} cells)</summary>
-                <div className="table-wrap" style={{ marginTop: "0.6rem" }}>
-                  <table className="data-table">
-                    <thead>
-                      <tr>
-                        <th>Slice Value</th>
-                        <th>{formatMetricLabel(hmMetric)}</th>
-                        <th>n_days</th>
-                        <th>n_hours</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {hmRows.map((r) => (
-                        <tr key={r.slice_value}>
-                          <td className="mono">{r.slice_value}</td>
-                          <td className="mono">{formatFixed(r.value, 6)}</td>
-                          <td>{r.n_days}</td>
-                          <td>{r.n_hours}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </details>
-            </>
-          )}
-        </section>
-      )}
-
-      {/* ================================================================= */}
-      {/* TAB 3: REPRESENTATIVE CASES (OUTCOME-SELECTED)                    */}
+      {/* TAB 2: REPRESENTATIVE CASES (OUTCOME-SELECTED)                    */}
       {/* ================================================================= */}
       {activeTab === "cases" && (
         <section className="card" aria-labelledby="cases-heading">
@@ -928,7 +1110,7 @@ export function ModelsPage() {
                 <thead>
                   <tr>
                     <th>Date</th>
-                    <th>Category (`reason`)</th>
+                    <th>Category (reason)</th>
                     <th>Trained Model</th>
                     <th>Day MAE</th>
                     <th>Reference ({casesData.rows[0].ref_id}) MAE</th>
@@ -955,13 +1137,13 @@ export function ModelsPage() {
                         <td>
                           <span className="badge badge-warn">{c.reason}</span>
                         </td>
-                        <td>{METHOD_LABELS[c.method_id]}</td>
+                        <td>{PERF_METHOD_LABELS[c.method_id]}</td>
                         <td className="mono">{formatFixed(c.day_mae, 6)}</td>
                         <td className="mono">{formatFixed(c.ref_mae, 6)}</td>
                         <td className={delta < 0 ? "mono sign-pos" : "mono sign-neg"}>{formatSigned(delta, 6)}</td>
                         <td>{c.n_hours}</td>
                         <td>
-                          <Link to={`/forecast?${replayQs.toString()}`} className="btn btn-sm btn-primary">
+                          <Link to={`/forecast?${replayQs.toString()}`} className="btn btn-sm btn-brass">
                             Replay (Retrospective) →
                           </Link>
                         </td>
@@ -976,7 +1158,7 @@ export function ModelsPage() {
       )}
 
       {/* ================================================================= */}
-      {/* TAB 4: EXPERIMENTS, SELECTION RATIONALE & MODEL BUNDLES           */}
+      {/* TAB 3: EXPERIMENTS, SELECTION RATIONALE & MODEL BUNDLES           */}
       {/* ================================================================= */}
       {activeTab === "experiments" && (
         <>
@@ -995,8 +1177,8 @@ export function ModelsPage() {
                 <p className="field-hint">
                   Selection SHA-256: <span className="mono">{expData.selection_summary.frozen_selection_sha256}</span>{" "}
                   · Validation winners:{" "}
-                  <strong>best_trained={METHOD_LABELS[expData.selection_summary.best_trained]}</strong>,{" "}
-                  <strong>best_benchmark={METHOD_LABELS[expData.selection_summary.best_benchmark]}</strong>
+                  <strong>best_trained={PERF_METHOD_LABELS[expData.selection_summary.best_trained]}</strong>,{" "}
+                  <strong>best_benchmark={PERF_METHOD_LABELS[expData.selection_summary.best_benchmark]}</strong>
                 </p>
 
                 <div className="table-wrap">
@@ -1114,7 +1296,7 @@ export function ModelsPage() {
                           <td className="mono">
                             {row.phase}/{row.fold_id}
                           </td>
-                          <td>{METHOD_LABELS[row.method_id]}</td>
+                          <td>{PERF_METHOD_LABELS[row.method_id]}</td>
                           <td className="mono">{row.config_id}</td>
                           <td>
                             <span className={row.eligible ? "badge badge-ok" : "badge badge-blocked"}>{row.role}</span>

@@ -268,6 +268,14 @@ test("C02/C03 Forecast Lab renders 24h forecast-only chart (no 168h history), re
     if (engLinkBlind.getAttribute("href").includes("target_ts=2013-02-04")) {
       throw new Error("Blind pre-reveal Engineering link must not expose forecast-day target_ts");
     }
+    // Refinement A: verify Hybrid Layout (Selected Hour Strip + Expandable Technical Details)
+    const strip = document.querySelector(".selected-hour-strip");
+    if (!strip || !strip.textContent.includes("0.829845") || !strip.textContent.includes("Hidden (Blind)")) {
+      throw new Error("Refinement A Selected Hour Strip missing or did not show blind state");
+    }
+    if (!document.querySelector(".lab-technical-details")) {
+      throw new Error("Refinement A Expandable Technical Details missing beneath Selected Hour Strip");
+    }
 
     const revealBtn = Array.from(document.querySelectorAll("button")).find((b) =>
       b.textContent.includes("Reveal Observed Usage")
@@ -279,6 +287,9 @@ test("C02/C03 Forecast Lab renders 24h forecast-only chart (no 168h history), re
       () => document.body.textContent.includes("0.802572") && document.body.textContent.includes("0.043590"),
       "Post-reveal values (0.802572 / daily MAE 0.043590) did not render"
     );
+    if (!document.querySelector(".selected-hour-strip")?.textContent.includes("0.802572")) {
+      throw new Error("Selected Hour Strip did not reveal observed value 0.802572 after reveal");
+    }
     if (!document.body.textContent.includes("5,483")) {
       throw new Error("Post-reveal complete homes (5,483) missing");
     }
@@ -391,43 +402,235 @@ test("C05 Data Engineering shows architecture stages, terminal null 2014-02-28T0
   assert.equal(res.featureRows, 18);
 });
 
-test("C06 Model Performance uses uppercase metric abbreviations, drops (4320h) from comparison chart, and renders 168 heatmap cells", async () => {
-  await runBrowserScript("/models?tab=heatmap", async ({ waitFor }) => {
+test("C06 Model Performance renders Hybrid A+C highlights, visible colored bars across metrics & phases, model selection, and signed Bias", async () => {
+  await runBrowserScript("/models?tab=scores", async ({ waitFor, delay }) => {
     await waitFor(
-      () => document.querySelectorAll("svg rect[role='button']").length === 168,
-      "Expected 168 interactive heatmap cells in Weekday x Horizon heatmap"
+      () =>
+        document.querySelectorAll(".mmb-row").length === 7 &&
+        document.body.textContent.includes("0.016501") &&
+        document.body.textContent.includes("30.02%") &&
+        document.body.textContent.includes("0.023580"),
+      "Expected 7 primary method bars and authoritative final-test highlights (0.016501, 30.02%, 0.023580)"
     );
-    const thTexts = Array.from(document.querySelectorAll("table th")).map((t) => t.textContent.trim());
-    if (!thTexts.includes("MAE")) throw new Error(`Expected uppercase MAE column header in heatmap table, got ${thTexts}`);
-    return { cells: 168 };
-  });
 
-  await runBrowserScript("/models?tab=scores", async ({ waitFor }) => {
+    // Rejected heatmap tab must not exist
+    const tabLabels = Array.from(document.querySelectorAll('[role="tab"]')).map((t) => t.textContent.trim());
+    if (tabLabels.some((l) => l.toLowerCase().includes("heatmap"))) {
+      throw new Error(`Rejected Model Performance heatmap tab still present: ${tabLabels.join(", ")}`);
+    }
+
+    // 1. Verify Scientific Highlights strip above the chart
+    const highlightsText = document.querySelector(".perf-highlights")?.textContent ?? "";
+    if (!highlightsText.includes("0.016501") || !highlightsText.includes("30.02%") || !highlightsText.includes("Exposed Final Test")) {
+      throw new Error(`Scientific highlights missing required scoped values: ${highlightsText}`);
+    }
+
+    // 2. Verify every single one of the 7 bars actually renders with non-zero width, visible height, and approved semantic RGB color
+    const expectedRgb = {
+      xgboost: "rgb(121, 201, 242)",
+      sarimax: "rgb(208, 174, 115)",
+      ridge: "rgb(182, 160, 225)",
+      arima: "rgb(235, 133, 128)",
+      weekly: "rgb(160, 175, 195)",
+      yesterday: "rgb(129, 150, 173)",
+      four_week: "rgb(98, 121, 145)"
+    };
+    const maeRows = Array.from(document.querySelectorAll(".mmb-row"));
+    if (maeRows.length !== 7) throw new Error(`Expected 7 bars, got ${maeRows.length}`);
+    for (const row of maeRows) {
+      const mId = row.getAttribute("data-method-id");
+      const fill = row.querySelector(".mmb-bar-fill, .mmb-diverging-fill");
+      if (!fill) throw new Error(`Bar fill element missing for ${mId}`);
+      const rect = fill.getBoundingClientRect();
+      const bg = getComputedStyle(fill).backgroundColor;
+      if (rect.width <= 1 || rect.height < 12) {
+        throw new Error(`Invisible/collapsed bar for ${mId}: width=${rect.width}, height=${rect.height}`);
+      }
+      if (bg !== expectedRgb[mId]) {
+        throw new Error(`Unexpected semantic color for ${mId}: expected ${expectedRgb[mId]}, got ${bg}`);
+      }
+    }
+    // Verify ARIMA bar is strictly wider than XGBoost on MAE shared linear scale (truthful scale, no truncation)
+    const xgbMaeW = document.querySelector('.mmb-row[data-method-id="xgboost"] .mmb-bar-fill').getBoundingClientRect().width;
+    const arimaMaeW = document.querySelector('.mmb-row[data-method-id="arima"] .mmb-bar-fill').getBoundingClientRect().width;
+    if (!(arimaMaeW > xgbMaeW * 4)) {
+      throw new Error(`Expected ARIMA MAE bar (${arimaMaeW}px) much wider than XGBoost (${xgbMaeW}px) on shared linear scale`);
+    }
+
+    const mmbListText = document.querySelector(".mmb-list")?.textContent ?? "";
+    if (mmbListText.includes("(4320h)") || mmbListText.includes("4320h")) {
+      throw new Error("Multi-Metric Bars must not repeat (4320h) labels");
+    }
+
+    // First bar on Test MAE must be XGBoost
+    const firstMaeRow = maeRows[0]?.getAttribute("data-method-id");
+    if (firstMaeRow !== "xgboost") {
+      throw new Error(`Expected xgboost ranked #1 on Test MAE, got: ${firstMaeRow}`);
+    }
+
+    // 3. Test model selection synchronization with Selected Model Summary + Forecast Lab link
+    const sarimaxRow = document.querySelector('.mmb-row[data-method-id="sarimax"]');
+    sarimaxRow.click();
+    await delay(60);
+    const summaryBand = document.querySelector(".perf-selected-band");
+    const replayLink = summaryBand?.querySelector('a[href*="/forecast?"]')?.getAttribute("href") ?? "";
+    if (!summaryBand?.textContent.includes("SARIMAX") || !replayLink.includes("method_id=sarimax")) {
+      throw new Error(`Selected model summary did not sync to SARIMAX (href=${replayLink})`);
+    }
+
+    // 4. Metric switching: RMSE, MSE, R², and signed Bias
+    const metricBtns = Array.from(document.querySelectorAll(".mmb-metric-btn"));
+    for (const req of ["MAE", "RMSE", "MSE", "R²", "Bias"]) {
+      if (!metricBtns.some((b) => b.textContent.trim() === req)) {
+        throw new Error(`Missing metric button ${req}`);
+      }
+    }
+
+    metricBtns.find((b) => b.textContent.trim() === "MSE").click();
     await waitFor(
-      () => document.body.textContent.includes("0.016501") && document.body.textContent.includes("0.023580"),
-      "Expected XGBoost (0.016501) and Weekly (0.023580) final test MAEs"
+      () => (document.querySelector(".mmb-direction-note")?.textContent ?? "").includes("(kWh / home-hr)²"),
+      "MSE view missing squared unit (kWh / home-hr)²"
     );
-    const chartSection = document.querySelector('section[aria-label="Primary method score comparison chart"]');
-    if (!chartSection) throw new Error("Primary method score comparison chart section missing");
-    const heading = chartSection.querySelector("h2")?.textContent ?? "";
-    if (!heading.includes("MAE") || heading.includes("· mae")) {
-      throw new Error(`Expected uppercase MAE in comparison chart heading, got: ${heading}`);
+    const xgbMseFill = document.querySelector('.mmb-row[data-method-id="xgboost"] .mmb-bar-fill');
+    const arimaMseFill = document.querySelector('.mmb-row[data-method-id="arima"] .mmb-bar-fill');
+    const xgbMsePct = parseFloat(xgbMseFill?.style.width ?? "0");
+    const arimaMsePct = parseFloat(arimaMseFill?.style.width ?? "0");
+    if (!(xgbMsePct > 1 && arimaMsePct > 80 && xgbMseFill.getBoundingClientRect().height >= 12)) {
+      throw new Error(`Unexpected MSE bar geometry: xgb=${xgbMsePct}%, arima=${arimaMsePct}%`);
     }
-    const svgText = chartSection.querySelector("svg")?.textContent ?? "";
-    if (svgText.includes("(4320h)") || svgText.includes("4320h")) {
-      throw new Error(`Primary comparison chart must not repeat (4320h) labels: ${svgText}`);
+
+    metricBtns.find((b) => b.textContent.trim() === "R²").click();
+    await waitFor(
+      () => (document.querySelector(".mmb-direction-note")?.textContent ?? "").includes("Higher is better"),
+      "R² view must state Higher is better"
+    );
+    const xgbR2Fill = document.querySelector('.mmb-row[data-method-id="xgboost"] .mmb-bar-fill');
+    const arimaR2Fill = document.querySelector('.mmb-row[data-method-id="arima"] .mmb-bar-fill');
+    const xgbR2Pct = parseFloat(xgbR2Fill?.style.width ?? "0");
+    const arimaR2Pct = parseFloat(arimaR2Fill?.style.width ?? "0");
+    if (!(xgbR2Pct > 95 && arimaR2Pct > 3 && arimaR2Pct < 8 && xgbR2Fill.getBoundingClientRect().height >= 12)) {
+      throw new Error(`Unexpected R² bar geometry: xgb=${xgbR2Pct}%, arima=${arimaR2Pct}%`);
     }
+
+    metricBtns.find((b) => b.textContent.trim() === "Bias").click();
+    await waitFor(
+      () =>
+        document.querySelectorAll(".mmb-diverging-track").length === 7 &&
+        document.querySelectorAll(".mmb-zero-axis").length === 7,
+      "Bias view must render 7 zero-centered diverging tracks"
+    );
+    // Verify Bias ranks by proximity to zero (SARIMAX +0.000538 #1) and signed directions render left vs right of 50%
+    const biasFirst = document.querySelector(".mmb-row")?.getAttribute("data-method-id");
+    if (biasFirst !== "sarimax") {
+      throw new Error(`Expected sarimax ranked #1 on Test Bias by proximity to zero, got ${biasFirst}`);
+    }
+    const sarimaxBiasFill = document.querySelector('.mmb-row[data-method-id="sarimax"] .mmb-diverging-fill');
+    const arimaBiasFill = document.querySelector('.mmb-row[data-method-id="arima"] .mmb-diverging-fill');
+    const arimaBiasLeft = parseFloat(arimaBiasFill?.style.left ?? "50");
+    const arimaBiasW = parseFloat(arimaBiasFill?.style.width ?? "0");
+    if (
+      sarimaxBiasFill.getAttribute("data-bar-direction") !== "positive" ||
+      parseFloat(sarimaxBiasFill.style.left) !== 50 ||
+      arimaBiasFill.getAttribute("data-bar-direction") !== "negative" ||
+      !(arimaBiasLeft < 15 && arimaBiasW > 35) ||
+      getComputedStyle(arimaBiasFill).backgroundColor !== expectedRgb.arima
+    ) {
+      throw new Error(`Signed Bias bar failed direction/scale/color check: left=${arimaBiasLeft}%, w=${arimaBiasW}%`);
+    }
+
+    // 5. Phase switching: Validation & Pooled CV -> confirm ranking & dynamic leader update while fixed final-test highlights stay scoped
+    metricBtns.find((b) => b.textContent.trim() === "MAE").click();
+    const valBtn = Array.from(document.querySelectorAll('.perf-stage .eda-seg-btn')).find((b) =>
+      b.textContent.trim() === "Validation"
+    );
+    if (!valBtn) throw new Error("Validation phase toggle button missing");
+    valBtn.click();
+    await waitFor(
+      () =>
+        document.querySelector(".mmb-row")?.getAttribute("data-method-id") === "sarimax" &&
+        document.body.textContent.includes("0.009783"),
+      "Phase switch to Validation did not update bar ranking to SARIMAX (0.009783)"
+    );
+    const valHighlights = document.querySelector(".perf-highlights")?.textContent ?? "";
+    if (!valHighlights.includes("0.016501") || !valHighlights.includes("Exposed Final Test") || !valHighlights.includes("0.009783")) {
+      throw new Error("Highlights must retain scoped final-test reference while updating active chart leader on phase switch");
+    }
+
+    const cvBtn = Array.from(document.querySelectorAll('.perf-stage .eda-seg-btn')).find((b) =>
+      b.textContent.trim() === "Pooled CV"
+    );
+    cvBtn.click();
+    await waitFor(
+      () =>
+        document.querySelector(".mmb-row")?.getAttribute("data-method-id") === "xgboost" &&
+        document.body.textContent.includes("0.021154") &&
+        document.body.textContent.includes("0.095979"),
+      "Phase switch to Pooled CV did not update bars (XGBoost 0.021154 / ARIMA 0.095979)"
+    );
+
+    // 6. Switch back to Exposed Test & confirm score table preserves 4,320h support and uppercase metrics
+    const testBtn = Array.from(document.querySelectorAll('.perf-stage .eda-seg-btn')).find((b) =>
+      b.textContent.trim() === "Exposed Test"
+    );
+    testBtn.click();
+    await waitFor(
+      () => (document.querySelector('section[aria-label="Comparison score table"]')?.textContent ?? "").includes("4,320h"),
+      "Detailed score table must preserve 4,320h evaluation support on Exposed Test"
+    );
     const metricSelectTexts = Array.from(document.querySelectorAll("#cmp-metric option")).map((o) =>
       o.textContent.trim()
     );
     if (!metricSelectTexts.includes("MAE") || !metricSelectTexts.includes("RMSE") || !metricSelectTexts.includes("R²")) {
       throw new Error(`Metric dropdown must use uppercase abbreviations, got: ${metricSelectTexts.join(", ")}`);
     }
-    // Detailed score table still preserves 4,320h support
-    const tableText = document.querySelector('section[aria-label="Comparison score table"]')?.textContent ?? "";
-    if (!tableText.includes("4,320h")) {
-      throw new Error("Detailed score table must preserve 4,320h evaluation support");
+
+    return { ok: true };
+  });
+});
+
+test("C10 Energy Analytics 7x24 Heatmap renders Side Inspector and Separate Peak Summary (Refinement B)", async () => {
+  await runBrowserScript("/analytics?tab=patterns", async ({ waitFor, delay }) => {
+    await waitFor(
+      () =>
+        document.querySelectorAll('.eda-heatmap-workspace [role="gridcell"]').length === 168 &&
+        document.querySelector(".eda-selected-cell-card") &&
+        document.querySelector(".eda-peak-summary-card"),
+      "Energy Analytics 7x24 heatmap workspace or Side Inspector cards missing"
+    );
+
+    const selectedTextBefore = document.querySelector(".eda-selected-cell-card").textContent;
+    const peakTextBefore = document.querySelector(".eda-peak-summary-card").textContent;
+    if (!selectedTextBefore.includes("Monday · 19:00")) {
+      throw new Error(`Expected default selected cell Monday · 19:00, got: ${selectedTextBefore}`);
     }
+    if (!peakTextBefore.includes("Overall Slice Peak")) {
+      throw new Error("Separate Peak Summary card missing Overall Slice Peak heading");
+    }
+
+    // Click Jump to Peak (if distinct) and verify Matches Selected Cell confirmation
+    const jumpBtn = Array.from(document.querySelectorAll(".eda-peak-summary-card button")).find((b) =>
+      b.textContent.includes("Jump to Peak")
+    );
+    if (jumpBtn) {
+      jumpBtn.click();
+      await delay(60);
+      const peakAfterJump = document.querySelector(".eda-peak-summary-card").textContent;
+      if (!peakAfterJump.includes("Matches Selected Cell")) {
+        throw new Error(`Expected Matches Selected Cell after jumping to peak, got: ${peakAfterJump}`);
+      }
+    }
+
+    // Switch statistic to IQR Dispersion and confirm Peak Summary updates statistic label dynamically
+    const iqrBtn = Array.from(document.querySelectorAll(".eda-heatmap-workspace .eda-seg-btn")).find((b) =>
+      b.textContent.includes("IQR Dispersion")
+    );
+    if (!iqrBtn) throw new Error("IQR Dispersion heatmap toggle button missing");
+    iqrBtn.click();
+    await delay(60);
+    if (!document.querySelector(".eda-peak-summary-card").textContent.includes("Overall Slice Peak (IQR Dispersion)")) {
+      throw new Error("Separate Peak Summary did not recalculate/update label for IQR Dispersion");
+    }
+
     return { ok: true };
   });
 });

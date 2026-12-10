@@ -10,61 +10,64 @@ export interface SeasonTheme {
   line: string;
 }
 
+/**
+ * Westminster Royal Midnight — Dark-mode high-contrast seasonal tokens
+ */
 export const SEASON_THEMES: Record<string, SeasonTheme> = {
   all: {
     id: "all",
     shortLabel: "All",
     name: "All Seasons",
-    accent: "#1e40af",
-    ink: "#1e3a8a",
-    soft: "#eff6ff",
-    border: "#bfdbfe",
-    iqrFill: "#bfdbfe",
-    line: "#0f172a"
+    accent: "#79C9F2",
+    ink: "#E6F4FC",
+    soft: "rgba(121, 201, 242, 0.14)",
+    border: "rgba(121, 201, 242, 0.45)",
+    iqrFill: "rgba(121, 201, 242, 0.24)",
+    line: "#79C9F2"
   },
   DJF: {
     id: "DJF",
     shortLabel: "DJF",
     name: "Winter",
-    accent: "#0369a1",
-    ink: "#0c4a6e",
-    soft: "#f0f9ff",
-    border: "#7dd3fc",
-    iqrFill: "#bae6fd",
-    line: "#075985"
+    accent: "#79C9F2",
+    ink: "#D6F0FD",
+    soft: "rgba(121, 201, 242, 0.14)",
+    border: "rgba(121, 201, 242, 0.48)",
+    iqrFill: "rgba(121, 201, 242, 0.24)",
+    line: "#79C9F2"
   },
   MAM: {
     id: "MAM",
     shortLabel: "MAM",
     name: "Spring",
-    accent: "#0f766e",
-    ink: "#115e59",
-    soft: "#f0fdfa",
-    border: "#5eead4",
-    iqrFill: "#99f6e4",
-    line: "#115e59"
+    accent: "#64D8AD",
+    ink: "#D5F7EA",
+    soft: "rgba(100, 216, 173, 0.14)",
+    border: "rgba(100, 216, 173, 0.48)",
+    iqrFill: "rgba(100, 216, 173, 0.24)",
+    line: "#64D8AD"
   },
   JJA: {
     id: "JJA",
     shortLabel: "JJA",
     name: "Summer",
-    accent: "#c2410c",
-    ink: "#7c2d12",
-    soft: "#fff7ed",
-    border: "#fdba74",
-    iqrFill: "#fed7aa",
-    line: "#9a3412"
+    accent: "#EDBE70",
+    ink: "#FAF0DC",
+    soft: "rgba(237, 190, 112, 0.15)",
+    border: "rgba(237, 190, 112, 0.5)",
+    iqrFill: "rgba(237, 190, 112, 0.24)",
+    line: "#EDBE70"
   },
   SON: {
     id: "SON",
     shortLabel: "SON",
     name: "Autumn",
-    accent: "#9d174d",
-    ink: "#831843",
-    soft: "#fdf2f8",
-    border: "#f9a8d4",
-    iqrFill: "#fbcfe8",
-    line: "#831843"
+    accent: "#B6A0E1",
+    ink: "#ECE4FA",
+    soft: "rgba(182, 160, 225, 0.15)",
+    border: "rgba(182, 160, 225, 0.5)",
+    iqrFill: "rgba(182, 160, 225, 0.24)",
+    line: "#B6A0E1"
   }
 };
 
