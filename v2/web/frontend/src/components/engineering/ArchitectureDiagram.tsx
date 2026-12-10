@@ -43,9 +43,9 @@ export const ARCHITECTURE_NODES: Record<ArchitectureNodeId, ArchitectureNodeSpec
       "Immutable source boundary preserving original values"
     ],
     technologies: ["Python", "Pandas", "CSV Audit"],
-    color: "#64748B",
-    inkColor: "#334155",
-    bgTint: "#f8fafc"
+    color: "#94A9C2",
+    inkColor: "#D5E0EC",
+    bgTint: "#152338"
   },
   bronze: {
     id: "bronze",
@@ -64,9 +64,9 @@ export const ARCHITECTURE_NODES: Record<ArchitectureNodeId, ArchitectureNodeSpec
       "Staging, read-back validation, and checkpoint-based processing"
     ],
     technologies: ["PySpark", "Apache Parquet", "PyArrow"],
-    color: "#B27A50",
-    inkColor: "#7c4a21",
-    bgTint: "#fdf8f3"
+    color: "#D69C6C",
+    inkColor: "#F4D3B6",
+    bgTint: "#1C2434"
   },
   silver: {
     id: "silver",
@@ -85,9 +85,9 @@ export const ARCHITECTURE_NODES: Record<ArchitectureNodeId, ArchitectureNodeSpec
       "Exact row-count reconciliation against Bronze totals"
     ],
     technologies: ["PySpark", "Apache Parquet", "Hash Partitioning"],
-    color: "#A8BACB",
-    inkColor: "#35506b",
-    bgTint: "#f3f7fa"
+    color: "#79C9F2",
+    inkColor: "#D6F0FD",
+    bgTint: "#13263E"
   },
   excluded: {
     id: "excluded",
@@ -106,9 +106,9 @@ export const ARCHITECTURE_NODES: Record<ArchitectureNodeId, ArchitectureNodeSpec
       "Non-disjoint quarantine flags tracked separately from net Raw–Silver delta"
     ],
     technologies: ["PySpark", "Quarantine Rules", "Reconciliation"],
-    color: "#B64A4A",
-    inkColor: "#8f2c2c",
-    bgTint: "#fef6f6"
+    color: "#EB8580",
+    inkColor: "#FFD1CE",
+    bgTint: "#251B2B"
   },
   gold: {
     id: "gold",
@@ -127,9 +127,9 @@ export const ARCHITECTURE_NODES: Record<ArchitectureNodeId, ArchitectureNodeSpec
       "Temporal integrity locked on recorded meter clock (assumed_gmt)"
     ],
     technologies: ["Python", "Pandas", "Apache Parquet", "PyArrow"],
-    color: "#C7A04B",
-    inkColor: "#785a12",
-    bgTint: "#fdfaf0"
+    color: "#EDBE70",
+    inkColor: "#FAF0DC",
+    bgTint: "#1E2634"
   },
   weather_enrich: {
     id: "weather_enrich",
@@ -148,9 +148,9 @@ export const ARCHITECTURE_NODES: Record<ArchitectureNodeId, ArchitectureNodeSpec
       "Blocked from predictive training due to unverified issue-time availability"
     ],
     technologies: ["Python", "Pandas", "Open-Meteo ERA5", "Parquet"],
-    color: "#5688BB",
-    inkColor: "#26507a",
-    bgTint: "#f2f7fc"
+    color: "#B6A0E1",
+    inkColor: "#ECE4FA",
+    bgTint: "#1D213B"
   },
   feature_serving: {
     id: "feature_serving",
@@ -169,9 +169,9 @@ export const ARCHITECTURE_NODES: Record<ArchitectureNodeId, ArchitectureNodeSpec
       "5-fold CV screening before model training and frozen selection"
     ],
     technologies: ["Python", "Pandas", "NumPy", "PyArrow"],
-    color: "#168477",
-    inkColor: "#0e5e54",
-    bgTint: "#f0faf8"
+    color: "#64D8AD",
+    inkColor: "#C8F5E4",
+    bgTint: "#122933"
   }
 };
 
@@ -217,8 +217,8 @@ function DownConnector({ label }: { label: string }) {
   return (
     <div className="eng-edge-vertical" aria-hidden="true">
       <svg className="eng-edge-svg" viewBox="0 0 100 28" preserveAspectRatio="none">
-        <line x1="50" y1="0" x2="50" y2="21" stroke="#64748b" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-        <polygon points="46,19 54,19 50,27" fill="#64748b" />
+        <line x1="50" y1="0" x2="50" y2="21" stroke="#7D93AE" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        <polygon points="46,19 54,19 50,27" fill="#7D93AE" />
       </svg>
       <span className="eng-edge-label" style={{ marginTop: "-22px", marginBottom: "6px" }}>
         {label}
@@ -227,13 +227,13 @@ function DownConnector({ label }: { label: string }) {
   );
 }
 
-function SplitConnector({ label, leftStroke = "#64748b", rightStroke = "#64748b" }: { label?: string; leftStroke?: string; rightStroke?: string }) {
+function SplitConnector({ label, leftStroke = "#7D93AE", rightStroke = "#7D93AE" }: { label?: string; leftStroke?: string; rightStroke?: string }) {
   return (
     <div className="eng-edge-vertical" aria-hidden="true">
       {label && <span className="eng-edge-label" style={{ marginTop: "4px", marginBottom: "2px" }}>{label}</span>}
       <svg className="eng-branch-svg" viewBox="0 0 400 36" preserveAspectRatio="none">
         {/* Vertical trunk from parent center */}
-        <line x1="200" y1="0" x2="200" y2="14" stroke="#64748b" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        <line x1="200" y1="0" x2="200" y2="14" stroke="#7D93AE" strokeWidth="2" vectorEffect="non-scaling-stroke" />
         {/* Horizontal split bar */}
         <line x1="100" y1="14" x2="200" y2="14" stroke={leftStroke} strokeWidth="2" vectorEffect="non-scaling-stroke" />
         <line x1="200" y1="14" x2="300" y2="14" stroke={rightStroke} strokeWidth="2" vectorEffect="non-scaling-stroke" />
@@ -246,8 +246,8 @@ function SplitConnector({ label, leftStroke = "#64748b", rightStroke = "#64748b"
       </svg>
       <div className="eng-mobile-branch-connector">
         <svg className="eng-edge-svg" viewBox="0 0 100 24" preserveAspectRatio="none">
-          <line x1="50" y1="0" x2="50" y2="17" stroke="#64748b" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-          <polygon points="46,15 54,15 50,23" fill="#64748b" />
+          <line x1="50" y1="0" x2="50" y2="17" stroke="#7D93AE" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          <polygon points="46,15 54,15 50,23" fill="#7D93AE" />
         </svg>
       </div>
     </div>
@@ -259,15 +259,15 @@ function LeftToCenterConnector({ label }: { label: string }) {
     <div className="eng-edge-vertical" aria-hidden="true">
       <svg className="eng-branch-svg" viewBox="0 0 400 38" preserveAspectRatio="none">
         {/* Originates strictly from Silver Valid (left column x=100), routes to Gold center (x=200) */}
-        <line x1="100" y1="0" x2="100" y2="16" stroke="#5e7891" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-        <line x1="100" y1="16" x2="200" y2="16" stroke="#5e7891" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-        <line x1="200" y1="16" x2="200" y2="31" stroke="#9a7726" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-        <polygon points="195,29 205,29 200,37" fill="#9a7726" />
+        <line x1="100" y1="0" x2="100" y2="16" stroke="#79C9F2" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        <line x1="100" y1="16" x2="200" y2="16" stroke="#79C9F2" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        <line x1="200" y1="16" x2="200" y2="31" stroke="#EDBE70" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        <polygon points="195,29 205,29 200,37" fill="#EDBE70" />
       </svg>
       <div className="eng-mobile-branch-connector">
         <svg className="eng-edge-svg" viewBox="0 0 100 24" preserveAspectRatio="none">
-          <line x1="50" y1="0" x2="50" y2="17" stroke="#9a7726" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-          <polygon points="46,15 54,15 50,23" fill="#9a7726" />
+          <line x1="50" y1="0" x2="50" y2="17" stroke="#EDBE70" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          <polygon points="46,15 54,15 50,23" fill="#EDBE70" />
         </svg>
       </div>
       <span className="eng-edge-label" style={{ marginTop: "-22px", marginBottom: "6px" }}>
@@ -299,7 +299,7 @@ export function ArchitectureDiagram({ selectedId, onSelect }: ArchitectureDiagra
         </div>
 
         {/* Validation & Deduplication splits into Silver Valid and Excluded Records */}
-        <SplitConnector label="Validation & Deduplication" leftStroke="#5e7891" rightStroke="#B64A4A" />
+        <SplitConnector label="Validation & Deduplication" leftStroke="#79C9F2" rightStroke="#EB8580" />
 
         <div className="eng-row-branch">
           <NodeButton spec={ARCHITECTURE_NODES.silver} selected={selectedId === "silver"} onSelect={onSelect} />
@@ -315,7 +315,7 @@ export function ArchitectureDiagram({ selectedId, onSelect }: ArchitectureDiagra
         </div>
 
         {/* Gold branches into Historical Weather Enrichment vs Predictive Modeling Features */}
-        <SplitConnector leftStroke="#5688BB" rightStroke="#168477" />
+        <SplitConnector leftStroke="#B6A0E1" rightStroke="#64D8AD" />
 
         <div className="eng-row-branch">
           <NodeButton

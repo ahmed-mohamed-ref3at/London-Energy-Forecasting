@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { EditorialPageHeader } from "../components/WestminsterBrand";
 
 interface PersonProfile {
   id: string;
@@ -147,10 +148,12 @@ function ProfileCard({ person }: { person: PersonProfile }) {
 export function ContributorsPage() {
   return (
     <div>
-      <div className="page-header">
-        <h1>Contributors</h1>
-        <p className="page-subtitle">The People Behind Hindcast London</p>
-      </div>
+      <EditorialPageHeader
+        compact
+        eyebrow="Mentorship, Leadership & Team"
+        title="Contributors"
+        subtitle="The People Behind Hindcast London"
+      />
 
       <div className="contributors-top-grid">
         <section className="card contributors-section" aria-labelledby="section-mentorship">

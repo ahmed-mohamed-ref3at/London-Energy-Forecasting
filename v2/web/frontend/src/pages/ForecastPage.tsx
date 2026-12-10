@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { ApiClientError, fetchForecast, fetchForecastCompare } from "../api/client";
 import { ForecastOverlaySeries, ForecastReplayChart } from "../components/ForecastReplayChart";
 import { ErrorBanner, LoadingPanel } from "../components/States";
+import { EditorialPageHeader } from "../components/WestminsterBrand";
 import { useRelease } from "../context/ReleaseContext";
 import {
   ForecastCompareData,
@@ -80,7 +81,6 @@ export function ForecastPage() {
   }, [searchParams]);
 
   // Mandatory reveal reset whenever origin changes or a non-null release transitions to a different release.
-  // Never wipe freshly loaded forecast data when `release` merely hydrates from null -> "a4-final-v2" on direct load!
   const prevOriginRef = useRef<string>(origin);
   const prevReleaseRef = useRef<string | null>(null);
   const [releaseEpoch, setReleaseEpoch] = useState(0);
@@ -127,7 +127,6 @@ export function ForecastPage() {
     let cancelled = false;
     setLoading(true);
     setError(null);
-    // Clear prior payload on fetch so another method's revealed metrics are never shown while loading
     setSingleData(null);
     setCompareData(null);
 
@@ -197,7 +196,6 @@ export function ForecastPage() {
   };
 
   const selectMethod = (nextMethod: MethodId) => {
-    // Switching method on the SAME revealed origin preserves reveal, re-fetching the new method's own metrics
     const nextCompare = compareOthers.filter((m) => m !== nextMethod);
     updateUrl({
       origin: origin || null,
@@ -237,7 +235,9 @@ export function ForecastPage() {
   };
 
   // Unified view derived from either singleData or compareData (never stale!)
-  const activeUnit = isMultiCompare ? compareData?.unit ?? meta?.unit ?? "kWh per complete home-hour" : singleData?.unit ?? meta?.unit ?? "kWh per complete home-hour";
+  const activeUnit = isMultiCompare
+    ? compareData?.unit ?? meta?.unit ?? "kWh per complete home-hour"
+    : singleData?.unit ?? meta?.unit ?? "kWh per complete home-hour";
   const activeRevealed = isMultiCompare ? Boolean(compareData?.revealed) : Boolean(singleData?.revealed);
   const activePhase = isMultiCompare ? compareData?.phase : singleData?.phase;
   const activeFoldId = isMultiCompare ? compareData?.fold_id : singleData?.fold_id;
@@ -336,22 +336,35 @@ export function ForecastPage() {
 
   const availableControlsForMethod = meta?.available_configs_by_method?.[methodId] ?? [];
 
+  const hasRevealedPoint =
+    activeRevealed &&
+    selectedForecastPt !== null &&
+    "y_true" in selectedForecastPt &&
+    selectedForecastPt.y_true !== undefined;
+
   return (
     <div>
-      <div className="page-header">
-        <div className="chart-header-row">
-          <div>
-            <h1>Forecast Lab · London at Midnight</h1>
-            <p className="page-subtitle">
-              Replay any of the 392 eligible midnight origins across all 7 primary methods. Forecasts open{" "}
-              <strong>blind</strong> (zero forecast-day actuals or realized weather); reveal observed demand voluntarily.
-            </p>
-          </div>
-          <span className={activeRevealed ? "badge badge-ok" : "badge badge-info"}>
+      <EditorialPageHeader
+        compact
+        eyebrow="Historical Replay Instrument · 392 Midnight Origins"
+        title={
+          <>
+            Forecast Lab · <em>London at Midnight</em>
+          </>
+        }
+        subtitle={
+          <>
+            Replay any of the 392 eligible midnight forecast origins across all seven primary methods. Every origin opens{" "}
+            <strong>blind</strong> with zero forecast-day actuals or realized weather until you choose to reveal observed
+            consumption.
+          </>
+        }
+        rightSlot={
+          <span className={activeRevealed ? "badge badge-ok" : "badge badge-gold"}>
             {activeRevealed ? "State: Observed Usage Revealed" : "State: Blind Pre-Reveal"}
           </span>
-        </div>
-      </div>
+        }
+      />
 
       {fromCase && (
         <div className="notice notice-warn" role="note">
@@ -440,7 +453,7 @@ export function ForecastPage() {
           </div>
 
           <div className="field-group">
-            <span className="field-label">Day Navigation &amp; Reveal</span>
+            <span className="field-label">Day Navigation &amp; Reference</span>
             <div className="chip-row">
               <button
                 type="button"
@@ -477,7 +490,10 @@ export function ForecastPage() {
         </div>
 
         {/* Optional Multi-Model Compare + Deliberate Standalone Benchmark & Control Exploration */}
-        <details className="inline-disclosure" open={compareOthers.length > 0 || isBenchmarkMethod(methodId) || Boolean(configIdParam)}>
+        <details
+          className="inline-disclosure"
+          open={compareOthers.length > 0 || isBenchmarkMethod(methodId) || Boolean(configIdParam)}
+        >
           <summary>
             Optional: Compare Multiple Methods, Standalone Benchmarks, or Experimental Controls
             {compareOthers.length > 0 ? ` (${compareOthers.length + 1} aligned methods active)` : ""}
@@ -577,12 +593,20 @@ export function ForecastPage() {
         />
       )}
 
-      {loading && !primarySeriesMeta && <LoadingPanel label={`Loading ${revealed ? "revealed" : "blind"} replay for ${origin}…`} />}
+      {loading && !primarySeriesMeta && (
+        <LoadingPanel label={`Loading ${revealed ? "revealed" : "blind"} replay for ${origin}…`} />
+      )}
 
-      {/* Main Plot + Point Inspector */}
+      {/* =====================================================================
+          Approved Refinement A — Hybrid Layout
+          A. Full-Width 24-Hour Forecast Chart
+          B. Selected Hour Strip directly beneath chart
+          C. Expandable Technical Details beneath strip
+         ===================================================================== */}
       {primarySeriesMeta && (
-        <div className="lab-main-grid">
-          <section className="card card-elevated" aria-labelledby="lab-chart-heading">
+        <div className="lab-chart-stage">
+          {/* A. Full-Width Forecast Instrument */}
+          <section className="card card-elevated" style={{ marginBottom: 0 }} aria-labelledby="lab-chart-heading">
             <div className="chart-header-row">
               <div>
                 <h2 id="lab-chart-heading">
@@ -634,7 +658,7 @@ export function ForecastPage() {
             />
 
             {/* Keyboard & Mobile Hour Selector */}
-            <div style={{ marginTop: "0.65rem" }}>
+            <div style={{ marginTop: "0.55rem" }}>
               <div className="chart-header-row">
                 <span className="field-label">Select Forecast Hour (00:00–23:00 recorded clock)</span>
                 <div className="chip-row">
@@ -672,7 +696,7 @@ export function ForecastPage() {
 
             {/* Revealed Daily MAE Summary (STRICTLY only when activeRevealed === true) */}
             {activeRevealed && (
-              <div className="kpi-grid" style={{ marginTop: "1rem", marginBottom: 0 }}>
+              <div className="kpi-grid reveal-fade-in" style={{ marginTop: "1rem", marginBottom: 0 }}>
                 {isMultiCompare && compareData ? (
                   compareData.series.map((s) => (
                     <div
@@ -681,7 +705,7 @@ export function ForecastPage() {
                       style={{ borderTopColor: METHOD_COLORS[s.method_id] }}
                     >
                       <div className="kpi-label">{METHOD_LABELS[s.method_id]} Daily MAE</div>
-                      <div className="kpi-value">{formatFixed(s.daily_mae, 6)}</div>
+                      <div className="kpi-value mono">{formatFixed(s.daily_mae, 6)}</div>
                       <div className="kpi-note mono">{s.config_id} · 24h</div>
                     </div>
                   ))
@@ -689,7 +713,7 @@ export function ForecastPage() {
                   singleData?.revealed && (
                     <div className="kpi-card" style={{ borderTopColor: METHOD_COLORS[singleData.method_id] }}>
                       <div className="kpi-label">{METHOD_LABELS[singleData.method_id]} Daily MAE (24h)</div>
-                      <div className="kpi-value">{formatFixed(singleData.daily_mae, 6)}</div>
+                      <div className="kpi-value mono">{formatFixed(singleData.daily_mae, 6)}</div>
                       <div className="kpi-note">{activeUnit}</div>
                     </div>
                   )
@@ -698,98 +722,181 @@ export function ForecastPage() {
             )}
           </section>
 
-          {/* Right Panel: Selected Forecast Hour Inspector */}
-          <aside className="card" aria-label="Selected hour point inspector">
-            {selectedForecastPt && (
-              <>
-                <div className="chart-header-row">
-                  <h2>Forecast Hour Inspector</h2>
-                  <span className="badge badge-info">h = {selectedForecastPt.h}</span>
-                </div>
-                <p className="field-hint" style={{ marginTop: 0 }}>
-                  Issued at midnight <span className="mono">{origin}</span> for recorded hour{" "}
-                  <span className="mono">{selectedForecastPt.target_ts}</span>.
-                </p>
+          {/* B. Selected Hour Strip directly beneath the chart */}
+          {selectedForecastPt && (
+            <section className="selected-hour-strip" aria-label="Selected Hour Strip">
+              <div className="strip-cell">
+                <span className="strip-label">Selected Hour</span>
+                <span className="strip-value strip-value-gold">
+                  {formatRecordedHour(selectedForecastPt.target_ts)}
+                </span>
+                <span className="strip-sub mono">
+                  h={selectedForecastPt.h} · {selectedForecastPt.target_ts.slice(0, 10)}
+                </span>
+              </div>
 
-                <dl className="inspector-kv">
-                  <dt>Target hour</dt>
-                  <dd className="mono">{selectedForecastPt.target_ts}</dd>
-                  <dt>Method</dt>
-                  <dd>
-                    {METHOD_LABELS[primarySeriesMeta.method_id]} (<span className="mono">{primarySeriesMeta.config_id}</span>)
-                  </dd>
-                  <dt>Fit ID</dt>
-                  <dd className="mono">{primarySeriesMeta.fit_id}</dd>
-                  <dt>Issued prediction</dt>
-                  <dd>
-                    <strong>{formatFixed(selectedForecastPt.y_pred, 6)}</strong> {activeUnit}
-                  </dd>
-                  {isMultiCompare &&
-                    compareData &&
-                    compareData.series
-                      .filter((s) => s.method_id !== methodId)
-                      .map((s) => {
-                        const pt = s.points.find((p) => p.h === selectedForecastPt.h);
-                        return (
-                          <div key={s.method_id} style={{ display: "contents" }}>
-                            <dt>{METHOD_LABELS[s.method_id]}</dt>
-                            <dd>{formatFixed(pt?.y_pred, 6)}</dd>
-                          </div>
-                        );
-                      })}
+              <div className="strip-cell">
+                <span className="strip-label">Issued Forecast</span>
+                <span className="strip-value strip-value-blue">
+                  {formatFixed(selectedForecastPt.y_pred, 6)}
+                </span>
+                <span className="strip-sub">{activeUnit}</span>
+              </div>
 
-                  {activeRevealed && "y_true" in selectedForecastPt && selectedForecastPt.y_true !== undefined && (
-                    <>
-                      <dt>Observed actual</dt>
-                      <dd style={{ color: "#246356", fontWeight: 700 }}>
-                        {formatFixed(selectedForecastPt.y_true, 6)} {activeUnit}
-                      </dd>
-                      <dt>Signed error (pred − actual)</dt>
-                      <dd className="mono">{formatSigned(selectedForecastPt.signed_error, 6)}</dd>
-                    </>
-                  )}
+              <div className="strip-cell">
+                <span className="strip-label">Observed Usage</span>
+                {hasRevealedPoint ? (
+                  <>
+                    <span className="strip-value strip-value-mint reveal-fade-in">
+                      {formatFixed(selectedForecastPt.y_true, 6)}
+                    </span>
+                    <span className="strip-sub">{activeUnit}</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="strip-value" style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
+                      Hidden (Blind)
+                    </span>
+                    <span className="strip-sub">Reveal to inspect actuals</span>
+                  </>
+                )}
+              </div>
 
-                  {selectedRevealedHourly && (
-                    <>
-                      <dt>Complete homes</dt>
-                      <dd>
-                        {selectedRevealedHourly.homes_complete?.toLocaleString() ?? "—"} /{" "}
-                        {selectedRevealedHourly.homes_reporting?.toLocaleString() ?? "—"} reporting
-                      </dd>
-                      <dt>Realized temp / precip</dt>
-                      <dd>
-                        {formatFixed(selectedRevealedHourly.wx_temp_c, 1)} °C ·{" "}
-                        {formatFixed(selectedRevealedHourly.wx_precip_mm, 2)} mm (retrospective ERA5)
-                      </dd>
-                    </>
-                  )}
-                </dl>
+              <div className="strip-cell">
+                <span className="strip-label">Signed Error</span>
+                {hasRevealedPoint ? (
+                  <>
+                    <span
+                      className={`strip-value reveal-fade-in ${
+                        (selectedForecastPt.signed_error ?? 0) > 0 ? "strip-value-coral" : "strip-value-mint"
+                      }`}
+                    >
+                      {formatSigned(selectedForecastPt.signed_error, 6)}
+                    </span>
+                    <span className="strip-sub">pred − actual</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="strip-value" style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
+                      —
+                    </span>
+                    <span className="strip-sub">Available after reveal</span>
+                  </>
+                )}
+              </div>
 
-                <div className="cta-row" style={{ flexDirection: "column", gap: "0.55rem" }}>
-                  {explainHref && (
-                    <Link to={explainHref} className="btn btn-primary" style={{ width: "100%" }}>
-                      {isTrainedMethod(primarySeriesMeta.method_id)
-                        ? "Explain this forecast →"
-                        : "How this method works →"}
-                    </Link>
-                  )}
-                  <Link to={engineeringHref} className="btn" style={{ width: "100%" }}>
-                    {activeRevealed ? "Inspect hour in Data Engineering →" : "Inspect feature pipeline →"}
+              <div className="strip-cell">
+                <span className="strip-label">Active Model</span>
+                <span className="strip-value" style={{ fontSize: "0.95rem", fontFamily: "var(--font-sans)" }}>
+                  {METHOD_LABELS[primarySeriesMeta.method_id]}
+                </span>
+                <span className="strip-sub mono">{primarySeriesMeta.config_id}</span>
+              </div>
+
+              <div className="strip-actions">
+                {explainHref && (
+                  <Link to={explainHref} className="btn btn-brass btn-sm">
+                    {isTrainedMethod(primarySeriesMeta.method_id)
+                      ? "Explain this Hour →"
+                      : "How this method works →"}
                   </Link>
-                </div>
+                )}
+                <Link to={engineeringHref} className="btn btn-sm">
+                  {activeRevealed ? "Trace in Data Engineering →" : "Trace in Data Engineering →"}
+                </Link>
+              </div>
+            </section>
+          )}
 
-                <p className="field-hint" style={{ marginTop: "0.75rem" }}>
-                  Explanations carry the exact 8-field scientific key and remain blind-safe (no forecast-day actuals).
-                </p>
-              </>
-            )}
-          </aside>
+          {/* C. Expandable Technical Details directly beneath the strip */}
+          {selectedForecastPt && (
+            <details className="lab-technical-details">
+              <summary>
+                <span>
+                  Technical Details &amp; Scientific Identity ·{" "}
+                  <span className="mono">{selectedForecastPt.target_ts}</span>
+                </span>
+                <span className="badge badge-neutral">
+                  {isMultiCompare
+                    ? `${compareData?.series.length ?? 1} aligned models`
+                    : `fit=${primarySeriesMeta.fit_id}`}
+                </span>
+              </summary>
+
+              <div className="lab-technical-details-body">
+                <div className="two-col-grid">
+                  <div>
+                    <h3 style={{ marginTop: 0 }}>Forecast Record Metadata</h3>
+                    <dl className="inspector-kv">
+                      <dt>Midnight origin</dt>
+                      <dd className="mono">{origin}</dd>
+                      <dt>Target recorded hour</dt>
+                      <dd className="mono">{selectedForecastPt.target_ts}</dd>
+                      <dt>Method &amp; config</dt>
+                      <dd>
+                        {METHOD_LABELS[primarySeriesMeta.method_id]} (
+                        <span className="mono">{primarySeriesMeta.config_id}</span>)
+                      </dd>
+                      <dt>Fit ID</dt>
+                      <dd className="mono">{primarySeriesMeta.fit_id}</dd>
+                      <dt>Evaluation slice</dt>
+                      <dd className="mono">
+                        {activePhase}
+                        {activeFoldId && activeFoldId !== "none" ? ` / ${activeFoldId}` : ""}
+                      </dd>
+                    </dl>
+                  </div>
+
+                  <div>
+                    <h3 style={{ marginTop: 0 }}>
+                      {isMultiCompare ? "Aligned Model Comparison at Selected Hour" : "Blind-Safe Provenance & Context"}
+                    </h3>
+                    <dl className="inspector-kv">
+                      {isMultiCompare &&
+                        compareData &&
+                        compareData.series.map((s) => {
+                          const pt = s.points.find((p) => p.h === selectedForecastPt.h);
+                          return (
+                            <div key={s.method_id} style={{ display: "contents" }}>
+                              <dt>{METHOD_LABELS[s.method_id]}</dt>
+                              <dd className="mono">
+                                {formatFixed(pt?.y_pred, 6)} {activeUnit}
+                              </dd>
+                            </div>
+                          );
+                        })}
+
+                      {selectedRevealedHourly && (
+                        <>
+                          <dt>Complete homes (hour)</dt>
+                          <dd>
+                            {selectedRevealedHourly.homes_complete?.toLocaleString() ?? "—"} /{" "}
+                            {selectedRevealedHourly.homes_reporting?.toLocaleString() ?? "—"} reporting
+                          </dd>
+                          <dt>Realized ERA5 weather</dt>
+                          <dd>
+                            {formatFixed(selectedRevealedHourly.wx_temp_c, 1)} °C ·{" "}
+                            {formatFixed(selectedRevealedHourly.wx_precip_mm, 2)} mm (retrospective only)
+                          </dd>
+                        </>
+                      )}
+                    </dl>
+                    <p className="field-hint" style={{ marginBottom: 0 }}>
+                      Explanations carry the exact 8-field scientific key and remain blind-safe (no forecast-day actuals).
+                      Data Engineering trace routes to issue-time features while blind, and to the Gold hour record after
+                      reveal.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </details>
+          )}
         </div>
       )}
 
       {/* Post-Reveal Realized Weather & Panel Coverage Context (STRICTLY omitted when blind) */}
       {activeRevealed && activePostRevealContext && (
-        <section className="card" aria-labelledby="post-reveal-ctx-heading">
+        <section className="card reveal-fade-in" aria-labelledby="post-reveal-ctx-heading">
           <div className="chart-header-row">
             <h2 id="post-reveal-ctx-heading">Post-Reveal Context · Realized Weather &amp; Panel Coverage</h2>
             <span className="badge badge-warn">
@@ -802,10 +909,10 @@ export function ForecastPage() {
           </p>
 
           {activePostRevealContext.daily_summary && (
-            <div className="kpi-grid">
-              <div className="kpi-card">
+            <div className="kpi-grid" style={{ marginBottom: 0 }}>
+              <div className="kpi-card" style={{ borderTopColor: "var(--accent-blue)" }}>
                 <div className="kpi-label">Daily Temperature Range</div>
-                <div className="kpi-value">
+                <div className="kpi-value mono">
                   {formatFixed(activePostRevealContext.daily_summary.min_temp_c, 1)}° –{" "}
                   {formatFixed(activePostRevealContext.daily_summary.max_temp_c, 1)}°C
                 </div>
@@ -813,9 +920,9 @@ export function ForecastPage() {
                   Mean {formatFixed(activePostRevealContext.daily_summary.mean_temp_c, 1)} °C
                 </div>
               </div>
-              <div className="kpi-card">
+              <div className="kpi-card" style={{ borderTopColor: "var(--accent-lavender)" }}>
                 <div className="kpi-label">Total Precipitation</div>
-                <div className="kpi-value">
+                <div className="kpi-value mono">
                   {formatFixed(activePostRevealContext.daily_summary.total_precip_mm, 2)} mm
                 </div>
                 <div className="kpi-note">
@@ -823,13 +930,16 @@ export function ForecastPage() {
                   {formatFixed(activePostRevealContext.daily_summary.mean_wind_ms, 1)} m/s
                 </div>
               </div>
-              <div className="kpi-card">
+              <div className="kpi-card" style={{ borderTopColor: "var(--accent-mint)" }}>
                 <div className="kpi-label">Complete Participating Homes</div>
-                <div className="kpi-value">
+                <div className="kpi-value mono">
                   {activePostRevealContext.daily_summary.min_homes_complete?.toLocaleString() ?? "—"} –{" "}
                   {activePostRevealContext.daily_summary.max_homes_complete?.toLocaleString() ?? "—"}
                 </div>
-                <div className="kpi-note">Peak hour ({activePostRevealContext.target_ts}): {activePostRevealContext.homes_complete?.toLocaleString() ?? "—"}</div>
+                <div className="kpi-note">
+                  Peak hour ({activePostRevealContext.target_ts}):{" "}
+                  {activePostRevealContext.homes_complete?.toLocaleString() ?? "—"}
+                </div>
               </div>
             </div>
           )}
@@ -864,20 +974,26 @@ export function ForecastPage() {
                 </thead>
                 <tbody>
                   {primarySeriesMeta.points.map((pt) => (
-                    <tr key={pt.h}>
+                    <tr key={pt.h} className={pt.h === selectedH ? "row-highlighted" : undefined}>
                       <td>{pt.h}</td>
                       <td className="mono">{pt.target_ts}</td>
-                      <td>{formatFixed(pt.y_pred, 6)}</td>
+                      <td className="mono">{formatFixed(pt.y_pred, 6)}</td>
                       {isMultiCompare &&
                         compareData?.series
                           .filter((s) => s.method_id !== methodId)
                           .map((s) => {
                             const oPt = s.points.find((p) => p.h === pt.h);
-                            return <td key={s.method_id}>{formatFixed(oPt?.y_pred, 6)}</td>;
+                            return (
+                              <td key={s.method_id} className="mono">
+                                {formatFixed(oPt?.y_pred, 6)}
+                              </td>
+                            );
                           })}
                       {activeRevealed && "y_true" in pt && (
                         <>
-                          <td>{formatFixed(pt.y_true, 6)}</td>
+                          <td className="mono" style={{ color: "var(--accent-mint)" }}>
+                            {formatFixed(pt.y_true, 6)}
+                          </td>
                           <td className="mono">{formatSigned(pt.signed_error, 6)}</td>
                         </>
                       )}

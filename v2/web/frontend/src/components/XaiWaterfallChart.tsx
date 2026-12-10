@@ -54,7 +54,7 @@ export function XaiWaterfallChart({
   }, [base, point, items]);
 
   const width = 920;
-  const rowH = 30;
+  const rowH = 31;
   const padTop = 26;
   const padBottom = 38;
   const padLeft = 228;
@@ -99,7 +99,7 @@ export function XaiWaterfallChart({
                 x2={x}
                 y1={padTop - 8}
                 y2={height - padBottom}
-                stroke={Math.abs(tv) < 1e-9 ? "#94a3b8" : "#e5e9ee"}
+                stroke={Math.abs(tv) < 1e-9 ? "#A0AFC3" : "rgba(168, 184, 203, 0.14)"}
                 strokeWidth={Math.abs(tv) < 1e-9 ? 1.2 : 1}
               />
               <text
@@ -107,7 +107,7 @@ export function XaiWaterfallChart({
                 y={height - padBottom + 16}
                 textAnchor="middle"
                 fontSize="10.5"
-                fill="#5a6573"
+                fill="#A8B8CB"
               >
                 {formatFixed(tv, 2)}
               </text>
@@ -117,12 +117,12 @@ export function XaiWaterfallChart({
 
         {/* Zero reference line if inside range */}
         {layout.minVal < 0 && layout.maxVal > 0 && (
-          <line x1={zeroX} x2={zeroX} y1={padTop - 8} y2={height - padBottom} stroke="#64748b" strokeWidth="1.2" />
+          <line x1={zeroX} x2={zeroX} y1={padTop - 8} y2={height - padBottom} stroke="#A0AFC3" strokeWidth="1.2" />
         )}
 
         {/* Row 0: Baseline */}
         <g>
-          <text x={padLeft - 10} y={baseY + 18} textAnchor="end" fontSize="11.5" fontWeight="700" fill="#18242e">
+          <text x={padLeft - 10} y={baseY + 19} textAnchor="end" fontSize="11.5" fontWeight="700" fill="#F5F0E7">
             Baseline (base)
           </text>
           <rect
@@ -131,15 +131,15 @@ export function XaiWaterfallChart({
             width={Math.max(3, Math.abs(toX(base) - zeroX))}
             height={17}
             rx={3}
-            fill="#526470"
+            fill="#6E84A0"
           />
           <text
             x={width - 8}
-            y={baseY + 18}
+            y={baseY + 19}
             textAnchor="end"
             fontSize="11"
-            fontFamily="ui-monospace, Consolas, monospace"
-            fill="#18242e"
+            fontFamily="var(--font-mono)"
+            fill="#D5E0EC"
           >
             {formatFixed(base, 4)}
           </text>
@@ -154,7 +154,7 @@ export function XaiWaterfallChart({
           const barW = Math.max(3, Math.abs(x2 - x1));
           const isPositive = st.item.contribution >= 0;
           const isSelected = selectedId === st.item.id;
-          const fill = isPositive ? "#205F55" : "#8D453A";
+          const fill = isPositive ? "#64D8AD" : "#EB8580";
 
           return (
             <g
@@ -179,8 +179,8 @@ export function XaiWaterfallChart({
                 width={width - 8}
                 height={rowH - 2}
                 rx={4}
-                fill={isSelected ? "#eaf2f8" : "transparent"}
-                stroke={isSelected ? "#225885" : "none"}
+                fill={isSelected ? "rgba(237, 190, 112, 0.13)" : "transparent"}
+                stroke={isSelected ? "#EDBE70" : "none"}
                 strokeWidth={isSelected ? 1.2 : 0}
               />
 
@@ -190,7 +190,7 @@ export function XaiWaterfallChart({
                 x2={x1}
                 y1={y - 6}
                 y2={y + 6}
-                stroke="#94a3b8"
+                stroke="rgba(168, 184, 203, 0.45)"
                 strokeDasharray="2 2"
                 strokeWidth="1"
               />
@@ -198,11 +198,11 @@ export function XaiWaterfallChart({
               {/* Label */}
               <text
                 x={padLeft - 10}
-                y={y + 18}
+                y={y + 19}
                 textAnchor="end"
                 fontSize="11.2"
                 fontWeight={isSelected ? "700" : "500"}
-                fill={isSelected ? "#102831" : "#334155"}
+                fill={isSelected ? "#EDBE70" : "#D5E0EC"}
               >
                 {truncateLabel(
                   st.item.count && st.item.count > 1 ? `${st.item.label} (${st.item.count})` : st.item.label
@@ -215,11 +215,11 @@ export function XaiWaterfallChart({
               {/* Signed numeric readout */}
               <text
                 x={width - 8}
-                y={y + 18}
+                y={y + 19}
                 textAnchor="end"
                 fontSize="11"
                 fontWeight={isSelected ? "700" : "500"}
-                fontFamily="ui-monospace, Consolas, monospace"
+                fontFamily="var(--font-mono)"
                 fill={fill}
               >
                 {formatSigned(st.item.contribution, 4)}
@@ -235,11 +235,11 @@ export function XaiWaterfallChart({
             x2={toX(point)}
             y1={finalY - 6}
             y2={finalY + 6}
-            stroke="#225885"
+            stroke="#79C9F2"
             strokeDasharray="2 2"
             strokeWidth="1"
           />
-          <text x={padLeft - 10} y={finalY + 18} textAnchor="end" fontSize="11.5" fontWeight="700" fill="#102831">
+          <text x={padLeft - 10} y={finalY + 19} textAnchor="end" fontSize="11.5" fontWeight="700" fill="#F5F0E7">
             Model Forecast (point)
           </text>
           <rect
@@ -248,16 +248,16 @@ export function XaiWaterfallChart({
             width={Math.max(3, Math.abs(toX(point) - zeroX))}
             height={17}
             rx={3}
-            fill="#225885"
+            fill="#79C9F2"
           />
           <text
             x={width - 8}
-            y={finalY + 18}
+            y={finalY + 19}
             textAnchor="end"
             fontSize="11.5"
             fontWeight="700"
-            fontFamily="ui-monospace, Consolas, monospace"
-            fill="#225885"
+            fontFamily="var(--font-mono)"
+            fill="#79C9F2"
           >
             {formatFixed(point, 4)}
           </text>
@@ -269,24 +269,24 @@ export function XaiWaterfallChart({
           y={height - 6}
           textAnchor="middle"
           fontSize="10.5"
-          fill="#5a6573"
+          fill="#A8B8CB"
         >
           {unit} (click any driver row to inspect source timestamp and plain-language meaning)
         </text>
       </svg>
 
-      <div className="chart-legend" style={{ marginTop: "0.4rem" }}>
+      <div className="chart-legend" style={{ marginTop: "0.45rem" }}>
         <span>
-          <i className="swatch" style={{ background: "#526470" }} /> Baseline (base)
+          <i className="swatch" style={{ background: "#6E84A0" }} /> Baseline (base)
         </span>
         <span>
-          <i className="swatch" style={{ background: "#205F55" }} /> Positive contribution (+)
+          <i className="swatch" style={{ background: "#64D8AD" }} /> Positive contribution (+)
         </span>
         <span>
-          <i className="swatch" style={{ background: "#8D453A" }} /> Negative contribution (−)
+          <i className="swatch" style={{ background: "#EB8580" }} /> Negative contribution (−)
         </span>
         <span>
-          <i className="swatch" style={{ background: "#225885" }} /> Final forecast (point)
+          <i className="swatch" style={{ background: "#79C9F2" }} /> Final forecast (point)
         </span>
       </div>
     </div>

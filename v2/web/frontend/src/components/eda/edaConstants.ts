@@ -155,13 +155,15 @@ interface Rgb {
   b: number;
 }
 
+// Approved Westminster Royal Midnight perceptual ramp: Deep Navy -> Steel Blue -> Warm Gold
 const HEATMAP_STOPS: Array<{ t: number; rgb: Rgb }> = [
-  { t: 0.0, rgb: { r: 239, g: 246, b: 255 } }, // #eff6ff
-  { t: 0.24, rgb: { r: 186, g: 230, b: 253 } }, // #bae6fd
-  { t: 0.48, rgb: { r: 56, g: 189, b: 248 } }, // #38bdf8
-  { t: 0.7, rgb: { r: 2, g: 132, b: 199 } }, // #0284c7
-  { t: 0.88, rgb: { r: 234, g: 88, b: 12 } }, // #ea580c
-  { t: 1.0, rgb: { r: 154, g: 52, b: 18 } } // #9a3412
+  { t: 0.0, rgb: { r: 18, g: 31, b: 51 } },    // #121F33
+  { t: 0.18, rgb: { r: 29, g: 52, b: 80 } },   // #1D3450
+  { t: 0.36, rgb: { r: 42, g: 76, b: 112 } },  // #2A4C70
+  { t: 0.54, rgb: { r: 61, g: 106, b: 146 } }, // #3D6A92
+  { t: 0.72, rgb: { r: 88, g: 140, b: 178 } }, // #588CB2
+  { t: 0.86, rgb: { r: 127, g: 178, b: 206 } },// #7FB2CE
+  { t: 1.0, rgb: { r: 242, g: 193, b: 90 } }   // #F2C15A
 ];
 
 export function interpolateHeatmapColor(norm: number): { bg: string; textColor: string } {
@@ -180,10 +182,10 @@ export function interpolateHeatmapColor(norm: number): { bg: string; textColor: 
   const r = Math.round(lo.rgb.r + (hi.rgb.r - lo.rgb.r) * f);
   const g = Math.round(lo.rgb.g + (hi.rgb.g - lo.rgb.g) * f);
   const b = Math.round(lo.rgb.b + (hi.rgb.b - lo.rgb.b) * f);
-  // Relative luminance check for readable foreground text
+  // Relative luminance check for readable foreground text on Deep Navy -> Gold ramp
   const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
   return {
     bg: `rgb(${r}, ${g}, ${b})`,
-    textColor: lum < 0.56 ? "#ffffff" : "#0f172a"
+    textColor: lum < 0.54 ? "#F5F0E7" : "#070E1A"
   };
 }

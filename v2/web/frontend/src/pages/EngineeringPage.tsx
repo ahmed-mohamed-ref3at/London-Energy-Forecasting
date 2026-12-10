@@ -293,18 +293,19 @@ export function EngineeringPage() {
       )}
 
       {/* ================================================================= */}
-      {/* 1. COMPACT ENGINEERING HERO                                       */}
+      {/* 1. COMPACT ENGINEERING HERO (Approved Copy & Exact Audited Count) */}
       {/* ================================================================= */}
       <section className="eng-hero" aria-labelledby="eng-hero-title">
         <div className="eng-hero-top">
           <div>
             <div className="eng-eyebrow">DATA ENGINEERING AT SCALE</div>
             <h1 id="eng-hero-title" className="eng-hero-title">
-              167 Million Readings.
+              167.9M Smart-Meter Readings.
             </h1>
             <p className="eng-hero-subtitle">Engineered for Prediction.</p>
             <p className="eng-hero-desc">
-              A data pipeline built for scale, integrity and reliable forecasting.
+              A reproducible PySpark and Parquet pipeline built for scale, integrity, and leakage-safe historical
+              forecasting.
             </p>
           </div>
 
@@ -319,8 +320,8 @@ export function EngineeringPage() {
 
         <div className="eng-hero-metrics" aria-label="Key pipeline scale metrics">
           <div className="eng-hero-metric">
-            <div className="eng-hero-metric-val">167.9M</div>
-            <div className="eng-hero-metric-label">Raw readings</div>
+            <div className="eng-hero-metric-val">167,932,474</div>
+            <div className="eng-hero-metric-label">Audited raw readings</div>
           </div>
           <div className="eng-hero-metric">
             <div className="eng-hero-metric-val">168</div>
@@ -387,7 +388,7 @@ export function EngineeringPage() {
             <p className="eng-inspector-summary">{activeSpec.summary}</p>
 
             <div>
-              <strong style={{ fontSize: "0.82rem", color: "#334155" }}>Key Engineering Transformations</strong>
+              <strong style={{ fontSize: "0.82rem", color: "var(--accent-gold)" }}>Key Engineering Transformations</strong>
               <ul className="eng-bullets" style={{ marginTop: "0.35rem" }}>
                 {activeSpec.transformations.map((item) => (
                   <li key={item}>{item}</li>
@@ -491,7 +492,7 @@ export function EngineeringPage() {
                     {engLoading && !engData && <LoadingPanel label="Loading verified hourly aggregate…" />}
 
                     {engData?.documented_aggregate && (
-                      <div className="eng-widget" style={{ background: "#f8fafc" }}>
+                      <div className="eng-widget" style={{ background: "var(--bg-inset)" }}>
                         <div className="eng-widget-head">
                           <strong className="mono" style={{ fontSize: "0.84rem" }}>
                             {engData.documented_aggregate.hour_start} ({engData.documented_aggregate.day_name},{" "}
@@ -677,7 +678,7 @@ export function EngineeringPage() {
                                     </tr>
                                     {isExpanded && (
                                       <tr>
-                                        <td colSpan={7} style={{ whiteSpace: "normal", background: "#f7fafc" }}>
+                                        <td colSpan={7} style={{ whiteSpace: "normal", background: "var(--bg-surface-1)" }}>
                                           <div style={{ padding: "0.35rem 0.2rem", fontSize: "0.82rem" }}>
                                             <p style={{ margin: "0 0 0.35rem" }}>
                                               <strong>Latest allowed:</strong>{" "}

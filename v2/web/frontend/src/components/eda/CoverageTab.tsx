@@ -1,4 +1,4 @@
-import { CSSProperties, useEffect, useMemo, useState } from "react";
+﻿import { CSSProperties, useEffect, useMemo, useState } from "react";
 import { ApiClientError, fetchAnalytics } from "../../api/client";
 import { CoverageAnalyticsRow, CoverageDetailAnalyticsRow } from "../../types/api";
 import { COUNT_BAND_LABELS, fmtInt, fmtVal, PERIOD_LABELS } from "./edaConstants";
@@ -197,7 +197,7 @@ export function CoverageTab({
         <>
           {/* Dynamic KPI Strip */}
           <section className="eda-kpi-grid" aria-label="Data quality and coverage metrics">
-            <div className="eda-kpi-card" style={{ "--kpi-accent": "#1e3a8a" } as CSSProperties}>
+            <div className="eda-kpi-card" style={{ "--kpi-accent": "#79C9F2" } as CSSProperties}>
               <span className="eda-kpi-label">Grid Continuity &amp; Valid Labels</span>
               <span className="eda-kpi-value">
                 {fmtInt(activeDetail?.valid_y_hours)} / {fmtInt(activeDetail?.grid_hours)}h
@@ -209,7 +209,7 @@ export function CoverageTab({
               </span>
             </div>
 
-            <div className="eda-kpi-card" style={{ "--kpi-accent": "#0f766e" } as CSSProperties}>
+            <div className="eda-kpi-card" style={{ "--kpi-accent": "#64D8AD" } as CSSProperties}>
               <span className="eda-kpi-label">Median Complete vs. Reporting</span>
               <span className="eda-kpi-value">
                 {fmtInt(activeDetail?.median_homes_complete)} / {fmtInt(activeDetail?.median_homes_reporting)}
@@ -219,7 +219,7 @@ export function CoverageTab({
               </span>
             </div>
 
-            <div className="eda-kpi-card" style={{ "--kpi-accent": "#7c3aed" } as CSSProperties}>
+            <div className="eda-kpi-card" style={{ "--kpi-accent": "#B6A0E1" } as CSSProperties}>
               <span className="eda-kpi-label">Recomputed Pooled Span Coverage</span>
               <span className="eda-kpi-value">{fmtVal(activeDetail?.pooled_coverage_pct, 3)}%</span>
               <span className="eda-kpi-sub">
@@ -228,7 +228,7 @@ export function CoverageTab({
               </span>
             </div>
 
-            <div className="eda-kpi-card" style={{ "--kpi-accent": "#c2410c" } as CSSProperties}>
+            <div className="eda-kpi-card" style={{ "--kpi-accent": "#EDBE70" } as CSSProperties}>
               <span className="eda-kpi-label">Trial Rollout Extremes (28m)</span>
               <span className="eda-kpi-value">
                 {peakHomesMonth ? `${fmtInt(peakHomesMonth.median_homes_complete)} peak` : "—"}
@@ -255,7 +255,7 @@ export function CoverageTab({
               <span className="badge badge-ok">28 calendar months · 0-anchored homes axis</span>
             </div>
 
-            <div className="eda-insight-box" style={{ "--insight-accent": "#7c3aed" } as CSSProperties}>
+            <div className="eda-insight-box" style={{ "--insight-accent": "#B6A0E1" } as CSSProperties}>
               <div>
                 <span className="eda-insight-title">Three-Phase Trial Rollout &amp; Onboarding Dip:</span>
                 Household participation progressed through <strong>Pilot Onboarding</strong> (Nov 2011–Apr 2012:{" "}

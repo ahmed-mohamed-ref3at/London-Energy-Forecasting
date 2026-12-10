@@ -11,41 +11,49 @@ type PreviewTab = "forecast" | "analytics" | "xai";
 
 const WORKSPACE_CARDS = [
   {
+    index: "01",
     to: "/overview",
     title: "Overview",
     desc: "Verify trial scale, diurnal panel shape, scoped final metrics, and primary data sources."
   },
   {
+    index: "02",
     to: "/analytics",
     title: "Energy Analytics",
     desc: "Explore 5 real Y4 EDA tabs: monthly/daily trends, 7×24 heatmaps, weather bins, coverage, and ACF."
   },
   {
+    index: "03",
     to: "/forecast",
     title: "Forecast Lab",
     desc: "Replay all 392 historical midnight origins across 7 primary methods with voluntary outcome reveal."
   },
   {
+    index: "04",
     to: "/models",
     title: "Model Performance",
-    desc: "Compare primary models vs. controls across slices, export full CSVs, and trace representative cases."
+    desc: "Compare primary models across interactive multi-metric bars, export full CSVs, and trace representative cases."
   },
   {
+    index: "05",
     to: "/xai",
     title: "Explainable AI",
     desc: "Decompose any forecast hour with model-specific attribution (TreeSHAP, Ridge, SARIMAX, ARIMA) or lag rules."
   },
   {
+    index: "06",
     to: "/engineering",
     title: "Data Engineering",
     desc: "Inspect Raw → Bronze → Silver → Gold lineage, deduplication, quarantine rules, and feature availability."
   },
   {
+    index: "07",
     to: "/methods",
     title: "Methodology",
     desc: "Review protocol v2.0, assumed_gmt clock alignment, blocked weather fallback, and governance gates."
   },
   {
+    index: "08",
     to: "/contributors",
     title: "Contributors",
     desc: "Meet the academic mentor, team leader, and contributors behind Hindcast London."
@@ -109,51 +117,66 @@ export function LandingPage() {
 
   return (
     <div>
-      {/* Opening Scene: London at Midnight */}
+      {/* Opening Scene: Royal Panorama Hybrid — London at Midnight */}
       <section className="midnight-hero" aria-labelledby="landing-hero-title">
-        <div className="midnight-eyebrow">Hindcast London · Historical Energy Intelligence Platform</div>
-        <h1 id="landing-hero-title" className="midnight-title">
-          London at Midnight
-        </h1>
-        <p className="midnight-lead">
-          Stand at midnight on a real historical London trial date with seven days of measured household electricity
-          behind you and twenty-four hours ahead. Inspect the model’s blind forecast, reveal observed demand by choice,
-          and trace every hour back to its feature attributions and data pipeline.
-        </p>
+        <div className="midnight-hero-stage">
+          <div className="midnight-hero-bg" aria-hidden="true" />
+          <div className="midnight-hero-scrim" aria-hidden="true" />
 
-        <div className="midnight-scale-pill" aria-label="Documented trial scale">
-          <span className="midnight-scale-number">
-            {meta ? meta.evidence_counts.audited_raw_half_hour_rows.toLocaleString() : "—"}
-          </span>
-          <span>
-            audited raw half-hour readings across{" "}
-            <strong>{meta ? meta.evidence_counts.valid_households_in_diagnostics.toLocaleString() : "—"}</strong>{" "}
-            participating London trial households →{" "}
-            <strong>{meta ? meta.evidence_counts.defined_hourly_labels.toLocaleString() : "—"}</strong> hourly panel
-            labels
-          </span>
+          <div className="midnight-hero-content">
+           <div className="midnight-eyebrow" style={{ fontSize: "18px" }}>
+  London Energy Forecasting Platform
+</div>
+            <h1 id="landing-hero-title" className="midnight-title">
+              London <em>at Midnight.</em>
+            </h1>
+            <p className="midnight-tagline">A day predicted before it began.</p>
+            <p className="midnight-lead">
+              Stand at midnight on a real historical London trial date with seven days of measured household electricity
+              behind you and twenty-four hours ahead. Inspect the model’s blind forecast, reveal observed demand by
+              choice, and trace every hour back to its feature attributions and data pipeline.
+            </p>
+
+            <div className="midnight-scale-pill" aria-label="Documented trial scale">
+              <span className="midnight-scale-number">
+                {meta ? meta.evidence_counts.audited_raw_half_hour_rows.toLocaleString() : "—"}
+              </span>
+              <span>
+                audited raw half-hour readings across{" "}
+                <strong>{meta ? meta.evidence_counts.valid_households_in_diagnostics.toLocaleString() : "—"}</strong>{" "}
+                participating London trial households →{" "}
+                <strong>{meta ? meta.evidence_counts.defined_hourly_labels.toLocaleString() : "—"}</strong> hourly panel
+                labels
+              </span>
+            </div>
+
+            <div className="cta-row" style={{ marginTop: 0 }}>
+              <Link to={labHref} className="btn btn-brass">
+                Begin the Replay →
+              </Link>
+              <Link to="/engineering" className="btn btn-on-dark">
+                Explore Data Pipeline
+              </Link>
+              <a href="#explore-platform" className="btn btn-on-dark">
+                Explore Workspaces
+              </a>
+            </div>
+          </div>
+
+          <div className="midnight-art-credit">
+            Conceptual Westminster architectural artwork · Scientific observations from participating London smart-meter
+            trial households (Nov 2011–Feb 2014).
+          </div>
         </div>
 
-        <div className="cta-row" style={{ marginTop: 0 }}>
-          <Link to={labHref} className="btn btn-brass">
-            Open Forecast Lab →
-          </Link>
-          <Link to="/engineering" className="btn btn-on-dark">
-            Explore the data journey
-          </Link>
-          <a href="#explore-platform" className="btn btn-on-dark">
-            Explore platform
-          </a>
-        </div>
-
-        {/* Live Synchronized Blind Replay Preview */}
+        {/* Live Synchronized Blind Replay Preview (168h -> 24h Storytelling Curve Preserved) */}
         <div className="midnight-preview-box">
           <div className="chart-header-row">
             <div>
               <strong>
-                Ready Historical Replay · {defaultOrigin ? formatRecordedDate(defaultOrigin) : "Loading origin…"}
+                Historical Midnight Replay · {defaultOrigin ? formatRecordedDate(defaultOrigin) : "Loading origin…"}
               </strong>{" "}
-              <span className="badge badge-info">Blind · Actuals Hidden</span>
+              <span className="badge badge-gold">Blind · Actuals Hidden</span>
             </div>
             <span className="field-hint mono">
               origin={defaultOrigin ?? "…"} · method=xgboost · clock=assumed_gmt
@@ -190,8 +213,8 @@ export function LandingPage() {
                 compact
               />
               <p className="field-hint" style={{ margin: "0.35rem 0 0" }}>
-                Default origin selected purely by data completeness (earliest eligible origin with complete 168h history,
-                primary XGBoost forecast, and verified local XAI — independent of error). Unit:{" "}
+                Default origin selected strictly by data completeness (earliest eligible origin with complete 168h
+                history, primary XGBoost forecast, and verified local XAI — independent of error). Unit:{" "}
                 <strong>{preview.unit}</strong>. Participating trial households only; not total London city grid demand.
               </p>
             </>
@@ -199,22 +222,31 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Direct Explore Platform Grid (All Platform Sections Immediately Accessible) */}
+      {/* Direct Explore Platform Grid (All 8 Workspaces Immediately Accessible) */}
       <section id="explore-platform" className="card" aria-labelledby="explore-platform-heading">
         <div className="chart-header-row">
-          <h2 id="explore-platform-heading">Explore the Platform</h2>
+          <div>
+            <div className="editorial-eyebrow-row" style={{ marginBottom: "0.2rem" }}>
+              <span className="editorial-eyebrow-rule" aria-hidden="true" />
+              <span className="editorial-eyebrow">Eight Analytical Workspaces</span>
+            </div>
+            <h2 id="explore-platform-heading">Explore the Platform</h2>
+          </div>
           <span className="badge badge-ok">
             {meta ? `${meta.available_origins.length} origins · 7 primary methods · synthetic=false` : "Release mode"}
           </span>
         </div>
         <p className="page-subtitle">
-          Jump directly into any workspace without mandatory onboarding. Deep links restore exact dates, filters, and
-          scientific identities.
+          Move freely into any workspace without mandatory onboarding. URL parameters preserve exact dates, filters,
+          and scientific identities.
         </p>
         <div className="workspace-grid">
           {WORKSPACE_CARDS.map((card) => (
             <Link key={card.to} to={card.to} className="workspace-card">
-              <span className="workspace-card-title">{card.title} →</span>
+              <div>
+                <span className="workspace-card-index">{card.index}</span>
+                <div className="workspace-card-title">{card.title} →</div>
+              </div>
               <p className="workspace-card-desc">{card.desc}</p>
             </Link>
           ))}
@@ -225,14 +257,14 @@ export function LandingPage() {
       <section className="card card-accent-left" aria-labelledby="pipeline-story-heading">
         <div className="chart-header-row">
           <h2 id="pipeline-story-heading">From Half-Hour Meter Readings to Hourly Panel Demand</h2>
-          <span className="badge">Target: avg_kwh_per_complete_home</span>
+          <span className="badge badge-gold">Target: avg_kwh_per_complete_home</span>
         </div>
         <p className="page-subtitle">
           A participating household contributes in a recorded hour if and only if both half-hour readings are valid.
           Incomplete hours stay out of both numerator and denominator, and zero qualifying homes yields{" "}
           <span className="mono">null</span> rather than an imputed label.
         </p>
-        <div className="two-col-grid" style={{ marginTop: "0.85rem" }}>
+        <div className="two-col-grid" style={{ marginTop: "0.9rem" }}>
           <div className="notice" style={{ marginBottom: 0 }}>
             <strong>Illustrative Teaching Example (not raw household telemetry):</strong>
             <br />
@@ -246,8 +278,10 @@ export function LandingPage() {
             168 raw CSV blocks → Bronze → Silver (115,453 exact intra-file duplicates removed; 0 conflicting keys) →
             Gold <span className="mono">BASE</span> (19,864 contiguous hours; 1 terminal null preserved) → Retrospective
             ERA5 weather <span className="mono">ENRICH</span> (blocked from predictive models).
-            <div style={{ marginTop: "0.5rem" }}>
-              <Link to="/engineering">Inspect all 6 pipeline stages &amp; feature dictionary →</Link>
+            <div style={{ marginTop: "0.55rem" }}>
+              <Link to="/engineering" className="link-inline">
+                Inspect all 6 pipeline stages &amp; feature dictionary →
+              </Link>
             </div>
           </div>
         </div>
@@ -286,7 +320,7 @@ export function LandingPage() {
               only when you choose.
             </p>
             <div className="cta-row">
-              <Link to={labHref} className="btn btn-primary">
+              <Link to={labHref} className="btn btn-brass">
                 Launch Forecast Lab →
               </Link>
             </div>
@@ -297,8 +331,9 @@ export function LandingPage() {
           <div>
             <p>
               Explore the complete 5-tab historical EDA suite built on verified <span className="mono">Y4</span> tables:
-              monthly/daily demand trends, seasonal and weekday × hour heatmaps, five observational ERA5 weather fields
-              (raw vs. calendar-residual), household coverage stability, and autocorrelation diagnostics.
+              monthly/daily demand trends, seasonal and weekday × hour heatmaps with side inspection, five observational
+              ERA5 weather fields (raw vs. calendar-residual), household coverage stability, and autocorrelation
+              diagnostics.
             </p>
             <div className="cta-row">
               <Link to="/analytics" className="btn btn-primary">
@@ -347,9 +382,9 @@ export function LandingPage() {
           </div>
 
           <div className="kpi-grid">
-            <div className="kpi-card" style={{ borderTopColor: "#225885" }}>
+            <div className="kpi-card" style={{ borderTopColor: "var(--accent-blue)" }}>
               <div className="kpi-label">Validation-Selected Trained Model</div>
-              <div className="kpi-value">
+              <div className="kpi-value mono">
                 {xgbHeadline ? `${formatFixed(xgbHeadline.mae, 6)} MAE` : "—"}
               </div>
               <div className="kpi-note">
@@ -357,9 +392,9 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="kpi-card" style={{ borderTopColor: "#4b6062" }}>
+            <div className="kpi-card" style={{ borderTopColor: "var(--benchmark-neutral)" }}>
               <div className="kpi-label">Validation-Selected Benchmark</div>
-              <div className="kpi-value">
+              <div className="kpi-value mono">
                 {weeklyHeadline ? `${formatFixed(weeklyHeadline.mae, 6)} MAE` : "—"}
               </div>
               <div className="kpi-note">
@@ -369,9 +404,9 @@ export function LandingPage() {
             </div>
 
             {headline.paired_bootstrap_7d && (
-              <div className="kpi-card" style={{ borderTopColor: "#205f55" }}>
+              <div className="kpi-card" style={{ borderTopColor: "var(--accent-mint)" }}>
                 <div className="kpi-label">Paired Daily MAE Delta (7d Block Bootstrap)</div>
-                <div className="kpi-value">
+                <div className="kpi-value mono">
                   [{formatFixed(headline.paired_bootstrap_7d.interval_low, 6)},{" "}
                   {formatFixed(headline.paired_bootstrap_7d.interval_high, 6)}]
                 </div>
@@ -383,8 +418,8 @@ export function LandingPage() {
           </div>
 
           <div className="cta-row">
-            <Link to="/models" className="btn btn-primary">
-              Inspect Full Model Performance &amp; Export CSV →
+            <Link to="/models" className="btn btn-brass">
+              Inspect Model Performance &amp; Export CSV →
             </Link>
             <Link to="/methods" className="btn">
               Read Methodology &amp; Governance

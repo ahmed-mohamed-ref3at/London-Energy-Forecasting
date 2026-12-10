@@ -32,9 +32,9 @@ export function QuantileChart({
   points,
   mode = "line",
   zeroLine = false,
-  lineColor = "#0f172a",
-  iqrFill = "#bfdbfe",
-  barStroke = "#1e40af"
+  lineColor = "#79C9F2",
+  iqrFill = "rgba(121, 201, 242, 0.22)",
+  barStroke = "#79C9F2"
 }: QuantileChartProps) {
   const valid = points.filter((p) => p.median !== null);
   if (valid.length === 0) {
@@ -118,7 +118,7 @@ export function QuantileChart({
         </span>
         {points.some((p) => p.sparse_cell) && (
           <span>
-            <span className="legend-swatch" style={{ background: "#d97706" }} />
+            <span className="legend-swatch" style={{ background: "#EDBE70" }} />
             Sparse cell (n_hours &lt; 30)
           </span>
         )}
@@ -135,8 +135,8 @@ export function QuantileChart({
             const y = yPos(tv);
             return (
               <g key={i}>
-                <line x1={pad.left} y1={y} x2={W - pad.right} y2={y} stroke="#e2e8f0" strokeWidth={1} />
-                <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="11" fill="#4b5563">
+                <line x1={pad.left} y1={y} x2={W - pad.right} y2={y} stroke="rgba(168, 184, 203, 0.14)" strokeWidth={1} />
+                <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="11" fill="#A8B8CB">
                   {tv.toFixed(2)}
                 </text>
               </g>
@@ -149,13 +149,13 @@ export function QuantileChart({
               y1={yPos(0)}
               x2={W - pad.right}
               y2={yPos(0)}
-              stroke="#64748b"
+              stroke="#A0AFC3"
               strokeWidth={1.25}
               strokeDasharray="4 3"
             />
           )}
 
-          {mode === "line" && areaPath && <path d={areaPath} fill={iqrFill} opacity={0.55} />}
+          {mode === "line" && areaPath && <path d={areaPath} fill={iqrFill} opacity={0.7} />}
           {mode === "line" && linePath && (
             <path d={linePath} fill="none" stroke={lineColor} strokeWidth={2.4} strokeLinejoin="round" />
           )}
@@ -168,7 +168,7 @@ export function QuantileChart({
                   cx={xPos(idx)}
                   cy={yPos(p.median)}
                   r={p.sparse_cell ? 4.5 : 3.4}
-                  fill={p.sparse_cell ? "#d97706" : lineColor}
+                  fill={p.sparse_cell ? "#EDBE70" : lineColor}
                 >
                   <title>{`${p.label}: median=${fmtNum(p.median)}, IQR=${fmtNum(p.iqr)}, n_hours=${p.n_hours}`}</title>
                 </circle>
@@ -190,8 +190,8 @@ export function QuantileChart({
                     y={Math.min(q75Y, q25Y)}
                     width={barW}
                     height={Math.max(2, Math.abs(q25Y - q75Y))}
-                    fill={p.sparse_cell ? "#fde68a" : iqrFill}
-                    stroke={p.sparse_cell ? "#d97706" : barStroke}
+                    fill={p.sparse_cell ? "rgba(237, 190, 112, 0.25)" : iqrFill}
+                    stroke={p.sparse_cell ? "#EDBE70" : barStroke}
                     strokeWidth={1.3}
                     rx={3}
                   />
@@ -218,7 +218,7 @@ export function QuantileChart({
             if (idx % step !== 0 && !isLast) return null;
             const cx = mode === "bar" ? pad.left + (idx + 0.5) * barStep : xPos(idx);
             return (
-              <text key={`${p.label}-${idx}`} x={cx} y={H - 18} textAnchor="middle" fontSize="11" fill="#4b5563">
+              <text key={`${p.label}-${idx}`} x={cx} y={H - 18} textAnchor="middle" fontSize="11" fill="#A8B8CB">
                 {p.label}
               </text>
             );
@@ -229,7 +229,7 @@ export function QuantileChart({
             y={pad.top + innerH / 2}
             textAnchor="middle"
             fontSize="11"
-            fill="#4b5563"
+            fill="#A8B8CB"
             transform={`rotate(-90 16 ${pad.top + innerH / 2})`}
           >
             {yLabel}
@@ -249,7 +249,7 @@ export function SimpleLineChart({
   title,
   yLabel,
   points,
-  color = "#1d4ed8"
+  color = "#79C9F2"
 }: {
   title: string;
   yLabel: string;
@@ -302,8 +302,8 @@ export function SimpleLineChart({
           const y = yPos(tv);
           return (
             <g key={i}>
-              <line x1={pad.left} y1={y} x2={W - pad.right} y2={y} stroke="#e2e8f0" strokeWidth={1} />
-              <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="11" fill="#4b5563">
+              <line x1={pad.left} y1={y} x2={W - pad.right} y2={y} stroke="rgba(168, 184, 203, 0.14)" strokeWidth={1} />
+              <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="11" fill="#A8B8CB">
                 {tv >= 100 ? Math.round(tv).toLocaleString() : tv.toFixed(2)}
               </text>
             </g>
@@ -314,7 +314,7 @@ export function SimpleLineChart({
           const p = points[idx];
           if (!p) return null;
           return (
-            <text key={idx} x={xPos(idx)} y={H - 12} textAnchor="middle" fontSize="11" fill="#4b5563">
+            <text key={idx} x={xPos(idx)} y={H - 12} textAnchor="middle" fontSize="11" fill="#A8B8CB">
               {p.label}
             </text>
           );
@@ -324,7 +324,7 @@ export function SimpleLineChart({
           y={pad.top + innerH / 2}
           textAnchor="middle"
           fontSize="11"
-          fill="#4b5563"
+          fill="#A8B8CB"
           transform={`rotate(-90 16 ${pad.top + innerH / 2})`}
         >
           {yLabel}

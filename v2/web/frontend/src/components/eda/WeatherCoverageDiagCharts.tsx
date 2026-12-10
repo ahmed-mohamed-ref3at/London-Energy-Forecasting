@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { QuantilePoint } from "../Charts";
 import { SeasonTheme } from "../../styles/seasons";
 import {
@@ -103,8 +103,8 @@ export function WeatherBinsChart({
             const y = yPos(tv);
             return (
               <g key={i}>
-                <line x1={pad.left} y1={y} x2={W - pad.right} y2={y} stroke="#e2e8f0" strokeWidth={1} />
-                <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="11" fill="#475569">
+                <line x1={pad.left} y1={y} x2={W - pad.right} y2={y} stroke="rgba(168, 184, 203, 0.14)" strokeWidth={1} />
+                <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="11" fill="#A8B8CB">
                   {tv.toFixed(3)}
                 </text>
               </g>
@@ -117,7 +117,7 @@ export function WeatherBinsChart({
               y1={yPos(0)}
               x2={W - pad.right}
               y2={yPos(0)}
-              stroke="#475569"
+              stroke="#A0AFC3"
               strokeWidth={1.3}
               strokeDasharray="5 3"
             />
@@ -157,8 +157,8 @@ export function WeatherBinsChart({
                       y={Math.min(q75Y, q25Y)}
                       width={barW}
                       height={Math.max(3, Math.abs(q25Y - q75Y))}
-                      fill={p.sparse_cell ? "#fef3c7" : theme.iqrFill}
-                      stroke={p.sparse_cell ? "#d97706" : theme.accent}
+                      fill={p.sparse_cell ? "rgba(237, 190, 112, 0.22)" : theme.iqrFill}
+                      stroke={p.sparse_cell ? "#EDBE70" : theme.accent}
                       strokeWidth={isHovered ? 2.2 : 1.4}
                       strokeDasharray={p.sparse_cell ? "3 2" : undefined}
                       rx={4}
@@ -168,7 +168,7 @@ export function WeatherBinsChart({
                       y1={medY}
                       x2={cx + barW / 2 + 3}
                       y2={medY}
-                      stroke={p.sparse_cell ? "#b45309" : theme.line}
+                      stroke={p.sparse_cell ? "#EDBE70" : theme.line}
                       strokeWidth={2.8}
                     />
                   </>
@@ -179,11 +179,11 @@ export function WeatherBinsChart({
                   textAnchor="middle"
                   fontSize="10.5"
                   fontWeight={isHovered ? "700" : "500"}
-                  fill="#334155"
+                  fill="#D5E0EC"
                 >
                   {p.label}
                 </text>
-                <text x={cx} y={H - 8} textAnchor="middle" fontSize="9.5" fill={p.sparse_cell ? "#b45309" : "#64748b"}>
+                <text x={cx} y={H - 8} textAnchor="middle" fontSize="9.5" fill={p.sparse_cell ? "#EDBE70" : "#A8B8CB"}>
                   n={p.n_hours}
                 </text>
                 <rect
@@ -206,7 +206,7 @@ export function WeatherBinsChart({
             y={pad.top + innerH / 2}
             textAnchor="middle"
             fontSize="10.5"
-            fill="#475569"
+            fill="#A8B8CB"
             transform={`rotate(-90 16 ${pad.top + innerH / 2})`}
           >
             {adjustment === "calendar_residual" ? "Residual kWh / home-hr" : "kWh / home-hr"}
@@ -237,7 +237,7 @@ export function WeatherAssocDivergingChart({
       <div className="eda-chart-topbar">
         <div className="eda-legend">
           <span>
-            <span className="legend-swatch" style={{ background: "#1e40af" }} />
+            <span className="legend-swatch" style={{ background: "#79C9F2" }} />
             Calendar Residual Spearman ρ (diurnal/weekly cycle removed)
           </span>
           <span>
@@ -245,7 +245,7 @@ export function WeatherAssocDivergingChart({
             Raw Observed Spearman ρ
           </span>
         </div>
-        <span style={{ fontSize: "0.78rem", color: "#64748b" }}>Click any row to inspect its bins</span>
+        <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>Click any row to inspect its bins</span>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem", marginTop: "0.25rem" }}>
@@ -279,20 +279,20 @@ export function WeatherAssocDivergingChart({
                 gap: "0.7rem",
                 padding: "0.55rem 0.7rem",
                 borderRadius: "8px",
-                border: isSelected ? "1.5px solid #1e40af" : "1px solid #e2e8f0",
-                background: isSelected ? "#eff6ff" : "#ffffff",
+                border: isSelected ? "1.5px solid var(--accent-gold)" : "1px solid var(--border-structural)",
+                background: isSelected ? "rgba(237, 190, 112, 0.1)" : "var(--bg-inset)",
                 cursor: "pointer",
                 textAlign: "left"
               }}
             >
               <div>
-                <div style={{ fontSize: "0.83rem", fontWeight: 700, color: "#0f172a" }}>{meta.label}</div>
-                <div className="mono" style={{ fontSize: "0.73rem", color: "#64748b" }}>
+                <div style={{ fontSize: "0.83rem", fontWeight: 700, color: "var(--text-primary)" }}>{meta.label}</div>
+                <div className="mono" style={{ fontSize: "0.73rem", color: "var(--text-muted)" }}>
                   {f} ({meta.unit})
                 </div>
               </div>
 
-              <div style={{ position: "relative", height: "28px", background: "#f1f5f9", borderRadius: "6px" }}>
+              <div style={{ position: "relative", height: "28px", background: "var(--bg-surface-2)", borderRadius: "6px" }}>
                 {/* Center 0 axis */}
                 <div
                   style={{
@@ -301,7 +301,7 @@ export function WeatherAssocDivergingChart({
                     top: 0,
                     bottom: 0,
                     width: "1px",
-                    background: "#64748b",
+                    background: "#A0AFC3",
                     zIndex: 2
                   }}
                 />
@@ -312,7 +312,7 @@ export function WeatherAssocDivergingChart({
                     top: "4px",
                     height: "9px",
                     borderRadius: "3px",
-                    ...toBarStyle(vRes, vRes !== null && vRes < 0 ? "#0284c7" : "#c2410c")
+                    ...toBarStyle(vRes, vRes !== null && vRes < 0 ? "#79C9F2" : "#EDBE70")
                   }}
                 />
                 {/* Raw bar (bottom) */}
@@ -332,7 +332,7 @@ export function WeatherAssocDivergingChart({
                 <div>
                   Res: <strong>{fmtSigned(vRes, 3)}</strong>
                 </div>
-                <div style={{ color: "#64748b" }}>Raw: {fmtSigned(vRaw, 3)}</div>
+                <div style={{ color: "var(--text-muted)" }}>Raw: {fmtSigned(vRaw, 3)}</div>
               </div>
             </button>
           );
@@ -417,15 +417,15 @@ export function CoverageAuditDualChart({
       <div className="eda-chart-topbar">
         <div className="eda-legend">
           <span>
-            <span className="legend-swatch" style={{ background: "#1e3a8a" }} />
+            <span className="legend-swatch" style={{ background: "#79C9F2" }} />
             Homes Reporting (Median)
           </span>
           <span>
-            <span className="legend-swatch" style={{ background: "#0f766e" }} />
+            <span className="legend-swatch" style={{ background: "#64D8AD" }} />
             Homes Complete (2/2 half-hours · Median)
           </span>
           <span>
-            <span className="legend-swatch" style={{ background: "#7c3aed" }} />
+            <span className="legend-swatch" style={{ background: "#B6A0E1" }} />
             Recomputed Observed-Span Coverage (%)
           </span>
         </div>
@@ -453,10 +453,10 @@ export function CoverageAuditDualChart({
           {monthlyRows.length >= 28 && (
             <>
               <rect x={xPos(0)} y={p1Top} width={xPos(5) - xPos(0)} height={p1H} fill="#e0f2fe" opacity={0.45} />
-              <text x={(xPos(0) + xPos(5)) / 2} y={p1Top + 14} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#0369a1">
+              <text x={(xPos(0) + xPos(5)) / 2} y={p1Top + 14} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#79C9F2">
                 Pilot (Nov 11–Apr 12)
               </text>
-              <rect x={xPos(5)} y={p1Top} width={xPos(13) - xPos(5)} height={p1H} fill="#fef3c7" opacity={0.45} />
+              <rect x={xPos(5)} y={p1Top} width={xPos(13) - xPos(5)} height={p1H} fill="rgba(237, 190, 112, 0.12)" opacity={0.45} />
               <text x={(xPos(5) + xPos(13)) / 2} y={p1Top + 14} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#92400e">
                 Rapid Scaling (May–Dec 12)
               </text>
@@ -471,16 +471,16 @@ export function CoverageAuditDualChart({
             const y = yH(hv);
             return (
               <g key={`h-${hv}`}>
-                <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="#e2e8f0" strokeWidth={1} />
-                <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10.5" fill="#475569">
+                <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="rgba(168, 184, 203, 0.14)" strokeWidth={1} />
+                <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10.5" fill="#A8B8CB">
                   {hv.toLocaleString()}
                 </text>
               </g>
             );
           })}
 
-          <path d={repPath} fill="none" stroke="#1e3a8a" strokeWidth={2.4} />
-          <path d={compPath} fill="none" stroke="#0f766e" strokeWidth={2.1} strokeDasharray="5 3" />
+          <path d={repPath} fill="none" stroke="#79C9F2" strokeWidth={2.4} />
+          <path d={compPath} fill="none" stroke="#64D8AD" strokeWidth={2.1} strokeDasharray="5 3" />
 
           {/* Peak cohort callout */}
           {monthlyRows[peakHomesIdx]?.median_homes_complete !== null && (
@@ -489,8 +489,8 @@ export function CoverageAuditDualChart({
                 cx={xPos(peakHomesIdx)}
                 cy={yH(monthlyRows[peakHomesIdx].median_homes_complete!)}
                 r={5.5}
-                fill="#0f766e"
-                stroke="#fff"
+                fill="#64D8AD"
+                stroke="#070E1A"
                 strokeWidth={1.5}
               />
               <text
@@ -499,7 +499,7 @@ export function CoverageAuditDualChart({
                 textAnchor="start"
                 fontSize="10.5"
                 fontWeight="700"
-                fill="#115e59"
+                fill="#64D8AD"
               >
                 {`Peak ${monthlyRows[peakHomesIdx].period}: ${fmtInt(monthlyRows[peakHomesIdx].median_homes_complete)} homes`}
               </text>
@@ -507,27 +507,27 @@ export function CoverageAuditDualChart({
           )}
 
           {/* Panel 2: Span coverage */}
-          <text x={padL} y={p2Top - 10} fontSize="11" fontWeight="700" fill="#334155">
+          <text x={padL} y={p2Top - 10} fontSize="11" fontWeight="700" fill="#D5E0EC">
             Recomputed Observed-Span Coverage: 100 × Σ readings_observed / Σ readings_expected_in_span (%)
           </text>
           {cTicks.map((cv) => {
             const y = yC(cv);
             return (
               <g key={`c-${cv}`}>
-                <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="#e2e8f0" strokeWidth={1} />
-                <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10.5" fill="#475569">
+                <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="rgba(168, 184, 203, 0.14)" strokeWidth={1} />
+                <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10.5" fill="#A8B8CB">
                   {cv.toFixed(0)}%
                 </text>
               </g>
             );
           })}
           {/* 99% benchmark line */}
-          <line x1={padL} y1={yC(99)} x2={W - padR} y2={yC(99)} stroke="#dc2626" strokeWidth={1.2} strokeDasharray="4 3" />
+          <line x1={padL} y1={yC(99)} x2={W - padR} y2={yC(99)} stroke="#EB8580" strokeWidth={1.2} strokeDasharray="4 3" />
           <text x={W - padR - 4} y={yC(99) + 12} textAnchor="end" fontSize="9.5" fontWeight="600" fill="#b91c1c">
             99.0% Benchmark
           </text>
 
-          <path d={covPath} fill="none" stroke="#7c3aed" strokeWidth={2.2} />
+          <path d={covPath} fill="none" stroke="#B6A0E1" strokeWidth={2.2} />
 
           {/* Lowest coverage callout (2012-06 onboarding surge) */}
           {monthlyRows[minCovIdx]?.pooled_coverage_pct !== null && (
@@ -536,8 +536,8 @@ export function CoverageAuditDualChart({
                 cx={xPos(minCovIdx)}
                 cy={yC(monthlyRows[minCovIdx].pooled_coverage_pct!)}
                 r={5.5}
-                fill="#dc2626"
-                stroke="#fff"
+                fill="#EB8580"
+                stroke="#070E1A"
                 strokeWidth={1.5}
               />
               <text
@@ -559,7 +559,7 @@ export function CoverageAuditDualChart({
               y1={p1Top}
               x2={xPos(hoverIdx)}
               y2={p2Bottom}
-              stroke="#334155"
+              stroke="#EDBE70"
               strokeWidth={1.1}
               strokeDasharray="3 3"
             />
@@ -576,13 +576,13 @@ export function CoverageAuditDualChart({
             return (
               <g key={r.period}>
                 {r.median_homes_reporting !== null && (
-                  <circle cx={x} cy={yH(r.median_homes_reporting)} r={3} fill="#1e3a8a" />
+                  <circle cx={x} cy={yH(r.median_homes_reporting)} r={3} fill="#9CD9F8" />
                 )}
                 {r.pooled_coverage_pct !== null && (
-                  <circle cx={x} cy={yC(r.pooled_coverage_pct)} r={3} fill="#7c3aed" />
+                  <circle cx={x} cy={yC(r.pooled_coverage_pct)} r={3} fill="#B6A0E1" />
                 )}
                 {showLabel && (
-                  <text x={x} y={H - 14} textAnchor={anchor} fontSize="10.5" fill="#475569">
+                  <text x={x} y={H - 14} textAnchor={anchor} fontSize="10.5" fill="#A8B8CB">
                     {r.period}
                   </text>
                 )}
@@ -606,7 +606,7 @@ export function CoverageAuditDualChart({
             y={p1Top + p1H / 2}
             textAnchor="middle"
             fontSize="11"
-            fill="#475569"
+            fill="#A8B8CB"
             transform={`rotate(-90 16 ${p1Top + p1H / 2})`}
           >
             Active Homes
@@ -616,7 +616,7 @@ export function CoverageAuditDualChart({
             y={p2Top + p2H / 2}
             textAnchor="middle"
             fontSize="10.5"
-            fill="#475569"
+            fill="#A8B8CB"
             transform={`rotate(-90 16 ${p2Top + p2H / 2})`}
           >
             Coverage (%)
@@ -628,9 +628,9 @@ export function CoverageAuditDualChart({
 }
 
 const HIGHLIGHT_ACF_LAGS = [
-  { lag: 24, label: "24h (1d)", color: "#ea580c" },
-  { lag: 168, label: "168h (1w)", color: "#dc2626" },
-  { lag: 336, label: "336h (2w)", color: "#7c3aed" }
+  { lag: 24, label: "24h (1d)", color: "#EDBE70" },
+  { lag: 168, label: "168h (1w)", color: "#EB8580" },
+  { lag: 336, label: "336h (2w)", color: "#B6A0E1" }
 ];
 
 export function AcfCorrelogramPairChart({
@@ -702,11 +702,11 @@ export function AcfCorrelogramPairChart({
       <div className="eda-chart-topbar">
         <div className="eda-legend">
           <span>
-            <span className="legend-swatch" style={{ background: "#1d4ed8" }} />
+            <span className="legend-swatch" style={{ background: "#79C9F2" }} />
             Raw Level ACF (E_t)
           </span>
           <span>
-            <span className="legend-swatch" style={{ background: "#0f766e" }} />
+            <span className="legend-swatch" style={{ background: "#64D8AD" }} />
             24h-Differenced ACF (Δ₂₄ E_t = E_t − E_{"{t-24}"})
           </span>
           <span>
@@ -774,13 +774,13 @@ export function AcfCorrelogramPairChart({
           }}
         >
           {/* Panel 1: Raw ACF */}
-          <text x={padL} y={p1Top - 8} fontSize="11" fontWeight="700" fill="#1e293b">
+          <text x={padL} y={p1Top - 8} fontSize="11" fontWeight="700" fill="#F5F0E7">
             Panel A — Raw Hourly Level Series Autocorrelation (E_t)
           </text>
           {[0, 0.5, 1.0].map((tv) => (
             <g key={`r1-${tv}`}>
               <line x1={padL} y1={y1(tv)} x2={W - padR} y2={y1(tv)} stroke={tv === 0 ? "#64748b" : "#e2e8f0"} strokeWidth={1} />
-              <text x={padL - 8} y={y1(tv) + 4} textAnchor="end" fontSize="10.5" fill="#475569">
+              <text x={padL - 8} y={y1(tv) + 4} textAnchor="end" fontSize="10.5" fill="#A8B8CB">
                 {tv.toFixed(1)}
               </text>
             </g>
@@ -793,16 +793,16 @@ export function AcfCorrelogramPairChart({
             fill="#cbd5e1"
             opacity={0.45}
           />
-          <path d={rawPath} fill="none" stroke="#1d4ed8" strokeWidth={1.85} strokeLinejoin="round" />
+          <path d={rawPath} fill="none" stroke="#79C9F2" strokeWidth={1.85} strokeLinejoin="round" />
 
           {/* Panel 2: Diff24 ACF */}
-          <text x={padL} y={p2Top - 8} fontSize="11" fontWeight="700" fill="#1e293b">
+          <text x={padL} y={p2Top - 8} fontSize="11" fontWeight="700" fill="#F5F0E7">
             Panel B — 24-Hour Seasonally Differenced Autocorrelation (Δ₂₄ E_t = E_t − E_{"{t-24}"})
           </text>
           {[-0.25, 0, 0.5, 1.0].map((tv) => (
             <g key={`r2-${tv}`}>
               <line x1={padL} y1={y2(tv)} x2={W - padR} y2={y2(tv)} stroke={tv === 0 ? "#64748b" : "#e2e8f0"} strokeWidth={1} />
-              <text x={padL - 8} y={y2(tv) + 4} textAnchor="end" fontSize="10.5" fill="#475569">
+              <text x={padL - 8} y={y2(tv) + 4} textAnchor="end" fontSize="10.5" fill="#A8B8CB">
                 {tv.toFixed(2)}
               </text>
             </g>
@@ -815,7 +815,7 @@ export function AcfCorrelogramPairChart({
             fill="#cbd5e1"
             opacity={0.45}
           />
-          <path d={diffPath} fill="none" stroke="#0f766e" strokeWidth={1.85} strokeLinejoin="round" />
+          <path d={diffPath} fill="none" stroke="#64D8AD" strokeWidth={1.85} strokeLinejoin="round" />
 
           {/* Highlighted diurnal/weekly lag guides */}
           {HIGHLIGHT_ACF_LAGS.filter((h) => h.lag <= maxLag).map((hl) => {
@@ -827,10 +827,10 @@ export function AcfCorrelogramPairChart({
                 <line x1={x} y1={p1Top} x2={x} y2={p1Bottom} stroke={hl.color} strokeWidth={1.2} strokeDasharray="4 3" />
                 <line x1={x} y1={p2Top} x2={x} y2={p2Bottom} stroke={hl.color} strokeWidth={1.2} strokeDasharray="4 3" />
                 {rPt?.acf !== null && rPt?.acf !== undefined && (
-                  <circle cx={x} cy={y1(rPt.acf)} r={4.8} fill={hl.color} stroke="#fff" strokeWidth={1.3} />
+                  <circle cx={x} cy={y1(rPt.acf)} r={4.8} fill={hl.color} stroke="#070E1A" strokeWidth={1.3} />
                 )}
                 {dPt?.acf !== null && dPt?.acf !== undefined && (
-                  <circle cx={x} cy={y2(dPt.acf)} r={4.8} fill={hl.color} stroke="#fff" strokeWidth={1.3} />
+                  <circle cx={x} cy={y2(dPt.acf)} r={4.8} fill={hl.color} stroke="#070E1A" strokeWidth={1.3} />
                 )}
                 <text
                   x={hl.lag === 336 ? x - 5 : x + 5}
@@ -852,7 +852,7 @@ export function AcfCorrelogramPairChart({
               y1={p1Top}
               x2={xPos(hoverLag)}
               y2={p2Bottom}
-              stroke="#0f172a"
+              stroke="#EDBE70"
               strokeWidth={1.1}
               strokeDasharray="2 2"
             />
@@ -865,7 +865,7 @@ export function AcfCorrelogramPairChart({
               y={H - 12}
               textAnchor={lag === 0 ? "start" : lag === maxLag ? "end" : "middle"}
               fontSize="10.5"
-              fill="#475569"
+              fill="#A8B8CB"
             >
               {`${lag}h`}
             </text>
@@ -876,7 +876,7 @@ export function AcfCorrelogramPairChart({
             y={p1Top + p1H / 2}
             textAnchor="middle"
             fontSize="10.5"
-            fill="#475569"
+            fill="#A8B8CB"
             transform={`rotate(-90 15 ${p1Top + p1H / 2})`}
           >
             Raw ACF
@@ -886,7 +886,7 @@ export function AcfCorrelogramPairChart({
             y={p2Top + p2H / 2}
             textAnchor="middle"
             fontSize="10.5"
-            fill="#475569"
+            fill="#A8B8CB"
             transform={`rotate(-90 15 ${p2Top + p2H / 2})`}
           >
             Δ24h ACF
@@ -938,8 +938,8 @@ export function RecurrenceComparisonChart({ rows }: { rows: RecurrenceAnalyticsR
             Median Δ {fmtSigned(med, 4)} · IQR {(q75 - q25).toFixed(4)} ({fmtSigned(q25, 4)} to {fmtSigned(q75, 4)})
           </span>
         </div>
-        <div style={{ position: "relative", height: "22px", background: "#f1f5f9", borderRadius: "6px" }}>
-          <div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: "1px", background: "#64748b" }} />
+        <div style={{ position: "relative", height: "22px", background: "var(--bg-surface-2)", borderRadius: "6px" }}>
+          <div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: "1px", background: "#A0AFC3" }} />
           <div
             style={{
               position: "absolute",
@@ -976,8 +976,8 @@ export function RecurrenceComparisonChart({ rows }: { rows: RecurrenceAnalyticsR
           Matched Common-Support Level Persistence (n = {fmtInt(r24?.n_hours)}h)
         </strong>
         {[
-          { label: "Lag 24h (Yesterday Same Hour)", val: r24?.value ?? null, color: "#ea580c" },
-          { label: "Lag 168h (Prior Week Same Hour)", val: r168?.value ?? null, color: "#dc2626" }
+          { label: "Lag 24h (Yesterday Same Hour)", val: r24?.value ?? null, color: "#EDBE70" },
+          { label: "Lag 168h (Prior Week Same Hour)", val: r168?.value ?? null, color: "#EB8580" }
         ].map((item) => (
           <div key={item.label} style={{ display: "flex", flexDirection: "column", gap: "0.25rem", marginTop: "0.3rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.82rem" }}>
@@ -1002,8 +1002,8 @@ export function RecurrenceComparisonChart({ rows }: { rows: RecurrenceAnalyticsR
         <strong style={{ fontSize: "0.86rem" }}>
           Signed Lag-Difference Dispersion: y_t − y_{"{t−k}"} (kWh / home-hr)
         </strong>
-        {renderRangeBar("Lag 24h Difference", d24Med, d24Q25, d24Q75, "#ea580c")}
-        {renderRangeBar("Lag 168h Difference", d168Med, d168Q25, d168Q75, "#dc2626")}
+        {renderRangeBar("Lag 24h Difference", d24Med, d24Q25, d24Q75, "#EDBE70")}
+        {renderRangeBar("Lag 168h Difference", d168Med, d168Q25, d168Q75, "#EB8580")}
       </div>
     </div>
   );

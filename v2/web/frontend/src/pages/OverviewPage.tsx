@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ApiClientError, fetchAnalytics } from "../api/client";
 import { fmtNum, QuantileChart, QuantilePoint } from "../components/Charts";
 import { ErrorBanner, LoadingPanel } from "../components/States";
+import { EditorialPageHeader } from "../components/WestminsterBrand";
 import { useRelease } from "../context/ReleaseContext";
 import { SEASON_THEMES } from "../styles/seasons";
 import { AnalyticsSummaryItem } from "../types/api";
@@ -69,13 +70,12 @@ export function OverviewPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <h1>Platform Overview</h1>
-        <p className="page-subtitle">
-          Verified study scale, historical trial-panel demand profile, scoped A4.final performance summary, and primary
-          data sources across Hindcast London.
-        </p>
-      </div>
+      <EditorialPageHeader
+        compact
+        eyebrow="Executive Summary · Verified Trial Panel"
+        title="Platform Overview"
+        subtitle="Verified study scale, historical trial-panel demand profile, scoped A4.final evaluation summary, and primary data sources across Hindcast London."
+      />
 
       <div className="notice" role="note">
         <strong>Panel vs. City Scope:</strong> All energy figures measure{" "}
@@ -92,24 +92,24 @@ export function OverviewPage() {
       {meta && (
         <>
           <section aria-label="Documented trial scale and serving coverage" className="kpi-grid">
-            <div className="kpi-card" style={{ "--kpi-accent": "#0369a1" } as CSSProperties}>
+            <div className="kpi-card" style={{ "--kpi-accent": "var(--accent-gold)" } as CSSProperties}>
               <div className="kpi-label">Audited Raw Readings (Half-Hour)</div>
-              <div className="kpi-value">{meta.evidence_counts.audited_raw_half_hour_rows.toLocaleString()}</div>
+              <div className="kpi-value mono">{meta.evidence_counts.audited_raw_half_hour_rows.toLocaleString()}</div>
               <div className="kpi-note">
                 Valid Silver readings: {meta.evidence_counts.valid_readings_in_diagnostics.toLocaleString()} (168 raw
                 files)
               </div>
             </div>
 
-            <div className="kpi-card" style={{ "--kpi-accent": "#0f766e" } as CSSProperties}>
+            <div className="kpi-card" style={{ "--kpi-accent": "var(--accent-mint)" } as CSSProperties}>
               <div className="kpi-label">Valid Participating Households</div>
-              <div className="kpi-value">{meta.evidence_counts.valid_households_in_diagnostics.toLocaleString()}</div>
+              <div className="kpi-value mono">{meta.evidence_counts.valid_households_in_diagnostics.toLocaleString()}</div>
               <div className="kpi-note">Dynamic panel count varies by hour; distinct grain from hourly labels</div>
             </div>
 
-            <div className="kpi-card" style={{ "--kpi-accent": "#c2410c" } as CSSProperties}>
+            <div className="kpi-card" style={{ "--kpi-accent": "var(--accent-blue)" } as CSSProperties}>
               <div className="kpi-label">Canonical Hourly Labels (BASE)</div>
-              <div className="kpi-value">{meta.evidence_counts.defined_hourly_labels.toLocaleString()}</div>
+              <div className="kpi-value mono">{meta.evidence_counts.defined_hourly_labels.toLocaleString()}</div>
               <div className="kpi-note">
                 Out of {meta.evidence_counts.canonical_hourly_rows.toLocaleString()} grid hours (1 terminal null) ·{" "}
                 {meta.evidence_counts.complete_24h_days ?? "—"} / {meta.evidence_counts.total_calendar_days ?? "—"} full
@@ -117,9 +117,9 @@ export function OverviewPage() {
               </div>
             </div>
 
-            <div className="kpi-card" style={{ "--kpi-accent": "#225885" } as CSSProperties}>
+            <div className="kpi-card" style={{ "--kpi-accent": "var(--accent-lavender)" } as CSSProperties}>
               <div className="kpi-label">Verified Forecast &amp; XAI Coverage</div>
-              <div className="kpi-value">
+              <div className="kpi-value mono">
                 {(meta.evidence_counts.eligible_origins ?? meta.available_origins.length).toLocaleString()} origins
               </div>
               <div className="kpi-note">

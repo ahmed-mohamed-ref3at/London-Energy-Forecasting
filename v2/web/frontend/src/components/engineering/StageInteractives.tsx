@@ -300,14 +300,14 @@ export function FeatureLeakageVisual() {
       </div>
       <div className="eng-split-cards">
         <div className="eng-split-card">
-          <strong style={{ color: "#0e5e54" }}>15 Selected Candidate Features</strong>
+          <strong style={{ color: "var(--accent-mint)" }}>15 Selected Candidate Features</strong>
           <p className="field-hint" style={{ margin: "0.2rem 0 0" }}>
             Historical consumption lags, rolling stats, calendar terms, and hour interactions verified available at
             midnight (607/607 origins).
           </p>
         </div>
         <div className="eng-split-card">
-          <strong style={{ color: "#8f2c2c" }}>3 Blocked Weather Features</strong>
+          <strong style={{ color: "var(--accent-coral)" }}>3 Blocked Weather Features</strong>
           <p className="field-hint" style={{ margin: "0.2rem 0 0" }}>
             Retrospective ERA5 weather lacks verified as-issued availability (0/607 origins) and is retained strictly
             for historical analytics.
