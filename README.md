@@ -154,7 +154,7 @@ For query parameters and response schemas, see [OpenAPI](v2/web/backend/openapi.
 | Contributor | Responsibility |
 | --- | --- |
 | Ahmed Mohamed Refaat | Team leadership, scientific review, and integration |
-| Noura Maher Elamin | Statistical modeling, forecasting benchmarks, and Frontend development |
+| Noura Maher Elamin | Statistical modeling, forecasting benchmarks, and frontend |
 | Joyce George | Full-stack development |
 | Bishoy Ashraf | Machine learning and model comparison |
 | Youssef Wael Mahmoud | Data preparation, analytics, and feature engineering |
