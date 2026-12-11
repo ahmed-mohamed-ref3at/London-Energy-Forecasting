@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Electricity House</title>
+  <defs>
+    <linearGradient id="stroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#48E5EE"/>
+      <stop offset="100%" stop-color="#F4C95D"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#stroke)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 118 128 32l106 86M43 105v112h170V105M103 217v-67h50v67M70 130h31v31H70zm83 0h31v31h-31z"/><path d="m132 70-22 49h25l-12 39 37-57h-27l13-31z"/>
+  </g>
+</svg>

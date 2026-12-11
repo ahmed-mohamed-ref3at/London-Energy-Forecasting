@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Big Ben</title>
+  <defs>
+    <linearGradient id="stroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F4C95D"/>
+      <stop offset="100%" stop-color="#4DE6EA"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#stroke)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M75 226h106M86 226V88h84v138M82 88h92l-10-18H92zM98 70V43h60v27M108 43V28h40v15M116 28V15h24v13M103 104h54v54h-54zM130 111v20l14 8M98 173h60M98 190h60M105 88V70m46 18V70"/><circle cx="130" cy="131" r="19"/>
+  </g>
+</svg>

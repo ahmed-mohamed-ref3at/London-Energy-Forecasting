@@ -1,0 +1,14 @@
+.git
+.gitignore
+**/node_modules
+**/dist
+**/*.log
+**/*.zip
+!v2/data/raw_weather/source_extract.zip
+v2/web/frontend
+v2/legacy
+Task 1
+Task 3
+scripts
+reports
+*.ipynb

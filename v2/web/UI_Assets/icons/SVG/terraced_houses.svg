@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Terraced Houses</title>
+  <defs>
+    <linearGradient id="stroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#48E5EE"/>
+      <stop offset="100%" stop-color="#F4C95D"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#stroke)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 214V105l42-36 42 36v109M102 214V91l42-35 42 35v123M186 214V112l28-24 28 24v102M12 214h236M32 214v-48h28v48m22-83h13v18H82zm37-9h14v20h-14zm35 0h14v20h-14zm35 31h16v20h-16zm35-14h12v18h-12zM48 69V48h24v21M132 56V35h24v21"/>
+  </g>
+</svg>

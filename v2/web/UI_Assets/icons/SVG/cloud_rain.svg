@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Cloud Rain</title>
+  <defs>
+    <linearGradient id="stroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#48E5EE"/>
+      <stop offset="100%" stop-color="#F4C95D"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#stroke)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 151a51 51 0 0 1 9-101c17-35 69-39 91-5 36-8 67 20 62 55 27 28 8 69-28 69H72c-22 0-36-8-42-18zM82 190l-13 28m61-28-13 28m61-28-13 28"/>
+  </g>
+</svg>
