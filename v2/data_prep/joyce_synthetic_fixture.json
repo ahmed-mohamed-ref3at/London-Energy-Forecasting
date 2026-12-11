@@ -1,0 +1,101 @@
+{
+  "synthetic": true,
+  "meta": {
+    "description": "Contract-shaped SYNTHETIC fixture for Joyce UI/API schema and reveal-state testing only. Never publish as real results.",
+    "unit": "kWh per complete home-hour",
+    "clock_status": "assumed_gmt",
+    "predictive_weather_status": "blocked_unverified_release",
+    "reveal_policy": "Pre-reveal payloads strictly omit protected outcome keys (no null placeholders for y_true, signed_error, or post_reveal_context)."
+  },
+  "origins_sample": [
+    {
+      "origin": "2013-02-01T00:00:00",
+      "phase": "cv",
+      "fold_id": "F1",
+      "eligible": true,
+      "reason": "complete_day"
+    }
+  ],
+  "energy_weather_sample": [
+    {
+      "hour_start": "2013-02-01T19:00:00",
+      "homes_complete": 500,
+      "energy_kwh_complete_homes": 245.0,
+      "avg_kwh_per_complete_home": 0.49,
+      "wx_temp_c": 6.2,
+      "wx_apparent_c": 3.7,
+      "wx_rh_pct": 83.0,
+      "wx_wind_ms": 3.1,
+      "wx_precip_mm": 0.4,
+      "clock_status": "assumed_gmt",
+      "wx_match_status": "full"
+    },
+    {
+      "hour_start": "2014-02-28T00:00:00",
+      "homes_complete": 0,
+      "energy_kwh_complete_homes": 0.0,
+      "avg_kwh_per_complete_home": null,
+      "coverage_pct_in_span": 100.0,
+      "wx_temp_c": 5.0,
+      "wx_apparent_c": 2.5,
+      "wx_rh_pct": 85.0,
+      "wx_wind_ms": 2.8,
+      "wx_precip_mm": null,
+      "clock_status": "assumed_gmt",
+      "wx_match_status": "partial",
+      "note": "Synthetic terminal-null & missing-rain edge case"
+    }
+  ],
+  "coverage_sample": [
+    {
+      "period": "2013-02",
+      "count_band": "all",
+      "stat": "pooled_coverage_pct",
+      "value": 98.1,
+      "n_hours": 672,
+      "n_days": 28,
+      "unit": "percent"
+    }
+  ],
+  "availability_sample": [
+    {
+      "origin": "2013-02-01T00:00:00",
+      "feature_group": "weather",
+      "latest_source_time": null,
+      "latest_source_utc": null,
+      "available_utc": null,
+      "known_at_issue": false,
+      "n_valid_bins": 0,
+      "evidence": "Blocked (Y2 proposed fallback): historical publication time unverified",
+      "cutoff_utc": "2013-01-31T22:00:00Z"
+    }
+  ],
+  "reveal_states": {
+    "pre_reveal": {
+      "origin": "2013-09-01T00:00:00",
+      "target_ts": "2013-09-01T19:00:00",
+      "h": 20,
+      "y_pred": 0.62,
+      "revealed": false
+    },
+    "post_reveal": {
+      "origin": "2013-09-01T00:00:00",
+      "target_ts": "2013-09-01T19:00:00",
+      "h": 20,
+      "y_pred": 0.62,
+      "revealed": true,
+      "y_true": 0.65,
+      "signed_error": -0.03,
+      "post_reveal_context": {
+        "homes_reporting": 500,
+        "homes_complete": 500,
+        "wx_temp_c": 16.5,
+        "wx_precip_mm": 0.0
+      }
+    }
+  },
+  "missing_case": {
+    "status": "unavailable",
+    "reason": "Synthetic missing-case test payload (no qualifying slice)"
+  }
+}

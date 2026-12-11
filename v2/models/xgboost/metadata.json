@@ -1,0 +1,184 @@
+{
+  "atol": 1e-05,
+  "bundle_members": [
+    "booster.ubj",
+    "metadata.json"
+  ],
+  "clock": "timezone-naive recorded meter clock (assumed_gmt)",
+  "config_id": "xgb_cal_int_lag_hist_default",
+  "dependency_pins": {
+    "joblib": "1.5.3",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "pyarrow": "23.0.1",
+    "python": "3.14.6",
+    "scikit_learn": "1.9.0",
+    "xgboost": "3.4.1"
+  },
+  "environment": {
+    "joblib": "1.5.3",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "pyarrow": "23.0.1",
+    "python": "3.14.6",
+    "python_implementation": "CPython",
+    "scikit_learn": "1.9.0",
+    "xgboost": "3.4.1"
+  },
+  "feature_dtypes": {
+    "dow_cos": "float64",
+    "dow_sin": "float64",
+    "hour_cos": "float64",
+    "hour_sin": "float64",
+    "is_weekend": "float64",
+    "month_cos": "float64",
+    "month_sin": "float64",
+    "weekend_hour_cos": "float64",
+    "weekend_hour_sin": "float64",
+    "y_lag168": "float64",
+    "y_lag24": "float64",
+    "y_lag48": "float64",
+    "y_prevday_max": "float64",
+    "y_prevday_mean": "float64",
+    "y_samehour_4w": "float64"
+  },
+  "fit_id": "xgb_cal_int_lag_hist_default_test",
+  "fit_id_alias_resolution": {
+    "also_represents": [
+      "selected_block_untuned"
+    ],
+    "canonical_fit_id": "xgb_cal_int_lag_hist_default_test",
+    "role": "finalist"
+  },
+  "frozen_selection_sha256": "a4cbf6b477519914b88c0d1d17ca9e75135e9b1938318b87778a49fa00dd0177",
+  "history_and_state": "Stateless pooled direct gradient-boosted trees fitted once on 10,248 training hours ending inclusively at 2013-08-31T23:00:00. Serialized in native XGBoost Universal Binary JSON (booster.ubj). Requires canonical issue-time lagged/history features from model_rows.parquet computed strictly < origin.",
+  "history_assets": [
+    {
+      "output_id": "BASE",
+      "release": "Y1_canonical_v2",
+      "restore_path": "Task 2/eda_hourly_history.parquet",
+      "sha256": "a7a334693b8f92534b0367e4be83b0248a514d5fced7c6e78b64a84ac05a7dfe"
+    },
+    {
+      "output_id": "FEATURE",
+      "release": "Y6_canonical_v2",
+      "restore_path": "v2/data/derived/model_rows.parquet",
+      "sha256": "56ee4f31d781f47f1a9a838d61bf3f75ccc94e61a215e8e70c2c59be6033af6a"
+    },
+    {
+      "output_id": "ORIG",
+      "release": "Y6_canonical_v2",
+      "restore_path": "v2/data/derived/origins.csv",
+      "sha256": "20ef732bcecd409e6ae7fce37fd3690e2336043a76289d6a6428369dedc3272f"
+    }
+  ],
+  "iteration_range": [
+    0,
+    100
+  ],
+  "member_sha256": {
+    "booster.ubj": "42b5f0893a82df111fd1e5528fe3a533a1ed4e69ad7a19b852ea81d768bcae02"
+  },
+  "method_id": "xgboost",
+  "missing_policy": "reject_missing_or_nonfinite_inputs",
+  "model_parameters": {
+    "early_stopping": false,
+    "enable_categorical": true,
+    "iteration_range": [
+      0,
+      100
+    ],
+    "n_jobs": 1,
+    "num_boosted_rounds": 100,
+    "objective": "reg:squarederror",
+    "ordered_features": [
+      "hour_sin",
+      "hour_cos",
+      "dow_sin",
+      "dow_cos",
+      "month_sin",
+      "month_cos",
+      "is_weekend",
+      "weekend_hour_sin",
+      "weekend_hour_cos",
+      "y_lag24",
+      "y_lag48",
+      "y_lag168",
+      "y_samehour_4w",
+      "y_prevday_mean",
+      "y_prevday_max"
+    ],
+    "preprocessing": "none_raw_numeric_fixed_order",
+    "random_state": 42,
+    "resolved_booster_params": {
+      "colsample_bytree": 1.0,
+      "gamma": 0.0,
+      "grow_policy": "depthwise",
+      "learning_rate": 0.300000012,
+      "max_bin": 256,
+      "max_depth": 6,
+      "min_child_weight": 1.0,
+      "reg_alpha": 0.0,
+      "reg_lambda": 1.0,
+      "subsample": 1.0,
+      "tree_method": "auto",
+      "updater": "grow_quantile_histmaker"
+    },
+    "role_aliases": [
+      "selected_block_untuned"
+    ],
+    "state_cutoff": "2013-08-31T23:00:00",
+    "xgboost_version": "3.4.1"
+  },
+  "n_train": 10248,
+  "num_boosted_rounds": 100,
+  "ordered_features": [
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "month_sin",
+    "month_cos",
+    "is_weekend",
+    "weekend_hour_sin",
+    "weekend_hour_cos",
+    "y_lag24",
+    "y_lag48",
+    "y_lag168",
+    "y_samehour_4w",
+    "y_prevday_mean",
+    "y_prevday_max"
+  ],
+  "phase": "test",
+  "preprocessing": "none_raw_numeric_fixed_order",
+  "protocol_sha256": "2af7ae39290d97e9440bae67a213072afcbb06766aa69d97c69e20afd72c3331",
+  "protocol_version": "2.0",
+  "reference_values": {
+    "explanation_convention": "XGBoost native pred_contribs=True (TreeSHAP tree-path background, rounds=0..100)"
+  },
+  "reload_command": "python v2/ml/reload_check.py --bundle v2/models/xgboost/bundle.zip --metadata v2/models/xgboost/metadata.json --features v2/data/derived/model_rows.parquet --predictions v2/out/ml/predictions.parquet --local-xai v2/out/ml/local_xai.parquet --origins 2013-09-01T00:00:00 2013-11-30T00:00:00 2014-02-27T00:00:00",
+  "restore_and_inference_instructions": "1. Verify external metadata.json equals bundle.zip/metadata.json. 2. Load booster.ubj via xgb.Booster().load_model(...) (zero .fit() calls). 3. Construct xgb.DMatrix(X[ordered_features], feature_names=ordered_features); reject missing/non-finite inputs. 4. Predict with iteration_range=(0, 100) and explain with pred_contribs=True, iteration_range=(0, 100).",
+  "state_cutoff": "2013-08-31T23:00:00",
+  "target": "avg_kwh_per_complete_home",
+  "train_end": "2013-09-01T00:00:00",
+  "train_start": "2012-07-01T00:00:00",
+  "transformed_order": [
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "month_sin",
+    "month_cos",
+    "is_weekend",
+    "weekend_hour_sin",
+    "weekend_hour_cos",
+    "y_lag24",
+    "y_lag48",
+    "y_lag168",
+    "y_samehour_4w",
+    "y_prevday_mean",
+    "y_prevday_max"
+  ],
+  "unit": "kWh per complete home-hour"
+}

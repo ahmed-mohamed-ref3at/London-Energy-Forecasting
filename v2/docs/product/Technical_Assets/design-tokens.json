@@ -1,0 +1,56 @@
+{
+  "status": "proposed design defaults",
+  "color": {
+    "ink": "#102831",
+    "paper": "#FAF8F2",
+    "surface": "#FFFFFF",
+    "rule": "#C8CBC2",
+    "muted": "#4B6062",
+    "heroText": "#FFF9EA",
+    "actionOnInk": "#D2B477",
+    "forecast": "#225885",
+    "actual": "#246356",
+    "positive": "#205F55",
+    "negative": "#8D453A",
+    "focus": "#285F91"
+  },
+  "font": {
+    "display": "Instrument Serif, Georgia, serif",
+    "body": "Inter, Arial, sans-serif",
+    "numeric": "tabular-nums"
+  },
+  "typePx": {
+    "body": 16,
+    "label": 14,
+    "title": 44,
+    "hero": 76
+  },
+  "spacingPx": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48,
+    72
+  ],
+  "layout": {
+    "mobileBelowPx": 760,
+    "contentMaxPx": 1440,
+    "controlTargetPx": 44
+  },
+  "motionMs": {
+    "feedback": 140,
+    "section": 240,
+    "hero": 500,
+    "reduced": 0
+  },
+  "chart": {
+    "forecast": "solid",
+    "actual": "dashed",
+    "selected": "ring",
+    "positive": "+",
+    "negative": "−"
+  }
+}

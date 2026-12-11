@@ -1,8 +1,0 @@
-nbformat
-nbclient
-ipykernel
-matplotlib
-numpy
-pandas
-pyarrow
-statsmodels

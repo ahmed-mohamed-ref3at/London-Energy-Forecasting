@@ -1,14 +1,11 @@
 method_id,config_id,stage,group,ordered_features,chosen,evidence_window,reason
 arima,request_v1,request,target_history,[],,,Target history only; no external regressors
-sarimax,request_v1,request,calendar,"[""hour_sin"", ""hour_cos"", ""dow_sin"", ""dow_cos"", ""month_sin"", ""month_cos"", ""is_weekend""]",,,Candidate calendar block; selection requires development fit
-sarimax,request_v1,request,lag_history,"[""y_lag24"", ""y_lag48"", ""y_lag168"", ""y_samehour_4w"", ""y_prevday_mean"", ""y_prevday_max""]",,,Candidate historical block; validate issue-time availability
-sarimax,request_v1,request,weather,[],,,Weather not admitted: predictive vintage/receipt evidence and A3 freeze are unavailable
-arima,arima_default,selected,target_history,[],False,2013-02-01/2013-09-01,Complete five-fold CV support; installed-default control
-arima,arima_100,selected,target_history,[],False,2013-02-01/2013-09-01,Complete five-fold CV support; candidate retained for MAE comparison
-arima,arima_101,selected,target_history,[],True,2013-02-01/2013-09-01,Complete five-fold CV support; candidate retained for MAE comparison
-arima,arima_110,selected,target_history,[],False,2013-02-01/2013-09-01,One CV fit ineligible; failure retained in fits.csv
-sarimax,sarimax_default,selected,calendar,"[""hour_sin"", ""hour_cos"", ""dow_sin"", ""dow_cos"", ""month_sin"", ""month_cos"", ""is_weekend""]",False,2013-02-01/2013-09-01,Installed default with the documented seven-calendar-feature design; complete five-fold CV and validation support
-sarimax,sarimax_reference,selected,calendar,"[""hour_sin"", ""hour_cos"", ""dow_sin"", ""dow_cos"", ""month_sin"", ""month_cos"", ""is_weekend""]",False,2013-02-01/2013-09-01,"V2 structured (1,0,0)x(1,0,0,24) reference with trend c; complete five-fold CV and validation support"
-sarimax,sarimax_interaction,selected,interaction,"[""hour_sin"", ""hour_cos"", ""dow_sin"", ""dow_cos"", ""month_sin"", ""month_cos"", ""is_weekend"", ""weekend_hour_sin"", ""weekend_hour_cos""]",False,2013-02-01/2013-09-01,Eligible calendar-plus-interaction ablation on common support; not selected by issued-hour MAE
-sarimax,sarimax_lag168,selected,lag_history,"[""hour_sin"", ""hour_cos"", ""dow_sin"", ""dow_cos"", ""month_sin"", ""month_cos"", ""is_weekend"", ""weekend_hour_sin"", ""weekend_hour_cos"", ""y_lag168""]",False,2013-02-01/2013-09-01,F2 was ineligible after non-convergence/innovation-variance checks; retained in fits.csv and excluded from finalist selection
-sarimax,sarimax_seasonal_ma,selected,calendar,"[""hour_sin"", ""hour_cos"", ""dow_sin"", ""dow_cos"", ""month_sin"", ""month_cos"", ""is_weekend"", ""weekend_hour_sin"", ""weekend_hour_cos"", ""y_lag168""]",True,2013-02-01/2013-09-01,Eligible winner by all issued CV+validation MAE; score=0.0202309224556; 1% parsimony rule applied.
+sarimax,request_v1,request,calendar,"[""hour_sin"", ""hour_cos"", ""dow_sin"", ""dow_cos"", ""month_sin"", ""month_cos"", ""is_weekend""]",,,Canonical Youssef calendar harmonics (month-1)/12 and weekend indicator
+sarimax,request_v1,request,interaction,"[""weekend_hour_sin"", ""weekend_hour_cos""]",,,Weekend x daily harmonic interaction block from canonical model_rows.parquet
+sarimax,request_v1,request,lag,"[""y_lag168""]",,,Issue-safe 168-hour weekly lag from canonical model_rows.parquet; interval ends <= origin
+sarimax,request_v1,request,weather,[],,,Weather excluded under Y2/A3 mandatory fallback: historical as-issued vintage and receipt unverified
+arima,arima_101,selected,target_history,[],true,CV_F1_F5_2013-02-01_to_2013-07-01,A4.cv APPROVED locally (2026-12-06): arima_101 selected strictly by F1-F5 CV mean MAE under 1% rule; target history only.
+sarimax,sarimax_lag168,selected,calendar,"[""hour_sin"", ""hour_cos"", ""dow_sin"", ""dow_cos"", ""month_sin"", ""month_cos"", ""is_weekend""]",true,CV_F1_F5_2013-02-01_to_2013-07-01,A4.cv APPROVED locally (2026-12-06): sarimax_lag168 selected strictly by F1-F5 CV mean MAE under 1% rule.
+sarimax,sarimax_lag168,selected,interaction,"[""weekend_hour_sin"", ""weekend_hour_cos""]",true,CV_F1_F5_2013-02-01_to_2013-07-01,A4.cv APPROVED locally (2026-12-06): interaction block status for sarimax_lag168.
+sarimax,sarimax_lag168,selected,lag,"[""y_lag168""]",true,CV_F1_F5_2013-02-01_to_2013-07-01,A4.cv APPROVED locally (2026-12-06): lag168 block status for sarimax_lag168.
+sarimax,sarimax_lag168,selected,weather,[],false,CV_F1_F5_2013-02-01_to_2013-07-01,Excluded under approved A3.weather mandatory fallback (no verified historical receipt).
