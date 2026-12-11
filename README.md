@@ -41,14 +41,6 @@ V2 is currently under development.
 
 ## Team
 
-| Member | Responsibility |
-|---|---|
-| Ahmed Refaat | Project leadership, scientific review and integration |
-| Joyce | Full-stack development |
-| Noura | Statistical modeling and benchmarks |
-| Bishoy | Machine learning and model comparison |
-| Youssef | Data preparation, analytics and feature engineering |
-
 ## Data Source
 
 [SmartMeter Energy Consumption Data in London Households](https://data.london.gov.uk/dataset/smartmeter-energy-consumption-data-in-london-households-vqm0d)
