@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Insight</title>
+  <defs>
+    <linearGradient id="stroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F4C95D"/>
+      <stop offset="100%" stop-color="#4DE6EA"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#stroke)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M128 22v26m0 160v26M22 128h26m160 0h26M52 52l19 19m114 114 19 19m0-152-19 19M71 185l-19 19"/><circle cx="128" cy="128" r="57"/>
+  </g>
+</svg>

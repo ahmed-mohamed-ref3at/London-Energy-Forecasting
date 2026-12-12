@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Power Line</title>
+  <defs>
+    <linearGradient id="stroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#48E5EE"/>
+      <stop offset="100%" stop-color="#F4C95D"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#stroke)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M128 22 72 226m56-204 56 204M88 166h80M98 126h60M108 86h40M82 190h92M64 226h128M128 22v204M70 126h116M82 86h92M92 166l-30 24m94-24 30 24M102 126l-28 20m80-20 28 20"/>
+  </g>
+</svg>

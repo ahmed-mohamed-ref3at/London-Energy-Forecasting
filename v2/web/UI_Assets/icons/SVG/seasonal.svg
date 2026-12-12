@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Seasonal</title>
+  <defs>
+    <linearGradient id="stroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#48E5EE"/>
+      <stop offset="100%" stop-color="#F4C95D"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#stroke)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="128" cy="128" r="24"/><path d="M128 24v42m0 124v42M24 128h42m124 0h42M54 54l30 30m88 88 30 30m0-148-30 30M84 172l-30 30"/>
+  </g>
+</svg>

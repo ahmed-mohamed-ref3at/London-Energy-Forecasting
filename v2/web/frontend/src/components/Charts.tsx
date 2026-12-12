@@ -32,9 +32,9 @@ export function QuantileChart({
   points,
   mode = "line",
   zeroLine = false,
-  lineColor = "#79C9F2",
-  iqrFill = "rgba(121, 201, 242, 0.22)",
-  barStroke = "#79C9F2"
+  lineColor = "#22B8CF",
+  iqrFill = "rgba(34, 184, 207, 0.2)",
+  barStroke = "#22B8CF"
 }: QuantileChartProps) {
   const valid = points.filter((p) => p.median !== null);
   if (valid.length === 0) {

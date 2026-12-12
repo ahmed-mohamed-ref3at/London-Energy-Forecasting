@@ -1,6 +1,8 @@
 import { CSSProperties, FormEvent, Fragment, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ApiClientError, fetchEngineering, fetchFeatures } from "../api/client";
+import { AnimatedCounter } from "../components/AnimatedCounter";
+import { EnergyWaveOverlay } from "../components/EnergyWaveOverlay";
 import {
   ARCHITECTURE_NODES,
   ArchitectureDiagram,
@@ -14,9 +16,11 @@ import {
   PipelineReliabilityFlow
 } from "../components/engineering/StageInteractives";
 import { EmptyState, ErrorBanner, LoadingPanel } from "../components/States";
+import { UiIcon } from "../components/UiIcon";
 import "../styles/engineering.css";
 import { EngineeringData, FeaturesData } from "../types/api";
 import { formatFixed, METHOD_LABELS } from "../utils/time";
+import { HERO_BACKGROUNDS } from "../utils/uiAssets";
 
 const VALID_NODES = new Set<ArchitectureNodeId>([
   "raw",
@@ -67,50 +71,28 @@ const CHALLENGES = [
     title: "Processing at Scale",
     challenge: "Processing 167 million smart-meter readings under limited hardware resources.",
     solution: "PySpark, batched ingestion, partitioned workloads and efficient Parquet storage.",
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <rect x="3" y="4" width="18" height="5" rx="1.5" />
-        <rect x="3" y="10.5" width="18" height="5" rx="1.5" />
-        <rect x="3" y="17" width="18" height="4" rx="1.5" />
-      </svg>
-    )
+    icon: <UiIcon name="gear" size={20} />
   },
   {
     id: "dedup",
     title: "Global Deduplication",
     challenge: "Auditing duplicate keys across 168 source files.",
     solution: "Household-based hash bucketing to group related records for global duplicate auditing.",
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <circle cx="6" cy="6" r="2.5" />
-        <circle cx="18" cy="6" r="2.5" />
-        <circle cx="12" cy="18" r="2.5" />
-        <path d="M7.8 8L10.8 15.8M16.2 8L13.2 15.8" />
-      </svg>
-    )
+    icon: <UiIcon name="database" size={20} />
   },
   {
     id: "reliability",
     title: "Pipeline Reliability",
     challenge: "Interrupted long-running data processing.",
     solution: "Staging, read-back validation, checkpoints and resumable execution.",
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <path d="M12 3l7 4v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V7l7-4z" />
-        <path d="M9 12l2 2 4-4" />
-      </svg>
-    )
+    icon: <UiIcon name="shield_check" size={20} />
   },
   {
     id: "quality",
     title: "Data Quality & Integrity",
     challenge: "Duplicate, missing, invalid and negative consumption readings.",
     solution: "Explicit validation rules, deduplication, quarantine and row-count reconciliation.",
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <path d="M4 6h16M7 12h10M10 18h4" />
-      </svg>
-    )
+    icon: <UiIcon name="workflow" size={20} />
   }
 ] as const;
 
@@ -293,16 +275,26 @@ export function EngineeringPage() {
       )}
 
       {/* ================================================================= */}
-      {/* 1. COMPACT ENGINEERING HERO (Approved Copy & Exact Audited Count) */}
+      {/* 1. CINEMATIC ENGINEERING HERO (Cartographic Meridian Plate Asset) */}
       {/* ================================================================= */}
       <section className="eng-hero" aria-labelledby="eng-hero-title">
+        <img
+          src={HERO_BACKGROUNDS.engineering}
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          decoding="async"
+          className="eng-hero-img"
+        />
+        <div className="eng-hero-scrim" aria-hidden="true" />
+        <EnergyWaveOverlay />
         <div className="eng-hero-top">
           <div>
             <div className="eng-eyebrow">DATA ENGINEERING AT SCALE</div>
             <h1 id="eng-hero-title" className="eng-hero-title">
-              167.9M Smart-Meter Readings.
+              Data <em style={{ fontStyle: "italic", color: "var(--accent-gold)" }}>Engineering</em>
             </h1>
-            <p className="eng-hero-subtitle">Engineered for Prediction.</p>
+            <p className="eng-hero-subtitle">167.9M Smart-Meter Readings. Engineered for Prediction.</p>
             <p className="eng-hero-desc">
               A reproducible PySpark and Parquet pipeline built for scale, integrity, and leakage-safe historical
               forecasting.
@@ -319,21 +311,41 @@ export function EngineeringPage() {
         </div>
 
         <div className="eng-hero-metrics" aria-label="Key pipeline scale metrics">
-          <div className="eng-hero-metric">
-            <div className="eng-hero-metric-val">167,932,474</div>
-            <div className="eng-hero-metric-label">Audited raw readings</div>
+          <div className="eng-hero-metric" style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+            <UiIcon name="database" size={24} tone="gold" />
+            <div>
+              <div className="eng-hero-metric-val">
+                <AnimatedCounter value={167932474} />
+              </div>
+              <div className="eng-hero-metric-label">Audited raw readings</div>
+            </div>
           </div>
-          <div className="eng-hero-metric">
-            <div className="eng-hero-metric-val">168</div>
-            <div className="eng-hero-metric-label">Source files</div>
+          <div className="eng-hero-metric" style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+            <UiIcon name="layers" size={24} tone="cyan" />
+            <div>
+              <div className="eng-hero-metric-val">
+                <AnimatedCounter value={168} />
+              </div>
+              <div className="eng-hero-metric-label">Source files</div>
+            </div>
           </div>
-          <div className="eng-hero-metric">
-            <div className="eng-hero-metric-val">5,561</div>
-            <div className="eng-hero-metric-label">Participating households</div>
+          <div className="eng-hero-metric" style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+            <UiIcon name="users" size={24} tone="emerald" />
+            <div>
+              <div className="eng-hero-metric-val">
+                <AnimatedCounter value={5561} />
+              </div>
+              <div className="eng-hero-metric-label">Participating households</div>
+            </div>
           </div>
-          <div className="eng-hero-metric">
-            <div className="eng-hero-metric-val">99.928%</div>
-            <div className="eng-hero-metric-label">Valid readings retained</div>
+          <div className="eng-hero-metric" style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+            <UiIcon name="shield_check" size={24} tone="emerald" />
+            <div>
+              <div className="eng-hero-metric-val">
+                <AnimatedCounter value={99.928} decimals={3} suffix="%" />
+              </div>
+              <div className="eng-hero-metric-label">Valid readings retained</div>
+            </div>
           </div>
         </div>
       </section>

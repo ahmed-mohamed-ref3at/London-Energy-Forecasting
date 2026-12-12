@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { UiIcon } from "../components/UiIcon";
 import { EditorialPageHeader } from "../components/WestminsterBrand";
 
 interface PersonProfile {
@@ -93,11 +94,11 @@ function LinkedInIcon() {
   );
 }
 
-function ProfileCard({ person }: { person: PersonProfile }) {
+function ProfileCard({ person, featured = false }: { person: PersonProfile; featured?: boolean }) {
   const [imgFailed, setImgFailed] = useState(false);
 
   return (
-    <article className="contributor-card">
+    <article className={featured ? "contributor-card contributor-card-featured" : "contributor-card"}>
       <div
         className={person.isLogo ? "contributor-avatar contributor-avatar-logo" : "contributor-avatar"}
         aria-hidden={imgFailed ? undefined : undefined}
@@ -121,25 +122,27 @@ function ProfileCard({ person }: { person: PersonProfile }) {
         )}
       </div>
 
-      <div className="contributor-body">
-        <h3 className="contributor-name">{person.name}</h3>
-        {person.projectRole && <p className="contributor-role">{person.projectRole}</p>}
-        {person.externalAffiliation && (
-          <p className="contributor-affiliation">{person.externalAffiliation}</p>
-        )}
-      </div>
+      <div className="contributor-info-col">
+        <div className="contributor-body">
+          <h3 className="contributor-name">{person.name}</h3>
+          {person.projectRole && <p className="contributor-role">{person.projectRole}</p>}
+          {person.externalAffiliation && (
+            <p className="contributor-affiliation">{person.externalAffiliation}</p>
+          )}
+        </div>
 
-      <div className="contributor-actions">
-        <a
-          href={person.linkedinUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="contributor-linkedin-link"
-          aria-label={`LinkedIn profile of ${person.name} (opens in new tab)`}
-        >
-          <LinkedInIcon />
-          <span>LinkedIn</span>
-        </a>
+        <div className="contributor-actions">
+          <a
+            href={person.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="contributor-linkedin-link"
+            aria-label={`LinkedIn profile of ${person.name} (opens in new tab)`}
+          >
+            <LinkedInIcon />
+            <span>LinkedIn</span>
+          </a>
+        </div>
       </div>
     </article>
   );
@@ -150,6 +153,7 @@ export function ContributorsPage() {
     <div>
       <EditorialPageHeader
         compact
+        heroVariant="contributors"
         eyebrow="Mentorship, Leadership & Team"
         title="Contributors"
         subtitle="The People Behind Hindcast London"
@@ -157,28 +161,37 @@ export function ContributorsPage() {
 
       <div className="contributors-top-grid">
         <section className="card contributors-section" aria-labelledby="section-mentorship">
-          <h2 id="section-mentorship" className="contributors-section-title">
-            Academic Mentorship
-          </h2>
+          <div className="section-heading-row" style={{ marginBottom: "0.75rem" }}>
+            <UiIcon name="medal" size={20} />
+            <h2 id="section-mentorship" className="contributors-section-title" style={{ margin: 0 }}>
+              Academic Mentorship
+            </h2>
+          </div>
           <div className="contributors-single-grid">
-            <ProfileCard person={ACADEMIC_MENTOR} />
+            <ProfileCard person={ACADEMIC_MENTOR} featured />
           </div>
         </section>
 
         <section className="card contributors-section" aria-labelledby="section-leadership">
-          <h2 id="section-leadership" className="contributors-section-title">
-            Project Leadership
-          </h2>
+          <div className="section-heading-row" style={{ marginBottom: "0.75rem" }}>
+            <UiIcon name="star" size={20} />
+            <h2 id="section-leadership" className="contributors-section-title" style={{ margin: 0 }}>
+              Project Leadership
+            </h2>
+          </div>
           <div className="contributors-single-grid">
-            <ProfileCard person={PROJECT_LEADER} />
+            <ProfileCard person={PROJECT_LEADER} featured />
           </div>
         </section>
       </div>
 
       <section className="card contributors-section" aria-labelledby="section-contributors">
-        <h2 id="section-contributors" className="contributors-section-title">
-          Project Contributors
-        </h2>
+        <div className="section-heading-row" style={{ marginBottom: "0.85rem" }}>
+          <UiIcon name="users" size={20} />
+          <h2 id="section-contributors" className="contributors-section-title" style={{ margin: 0 }}>
+            Project Contributors
+          </h2>
+        </div>
         <div className="contributors-team-grid">
           {PROJECT_CONTRIBUTORS.map((person) => (
             <ProfileCard key={person.id} person={person} />

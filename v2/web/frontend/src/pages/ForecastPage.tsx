@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { ApiClientError, fetchForecast, fetchForecastCompare } from "../api/client";
 import { ForecastOverlaySeries, ForecastReplayChart } from "../components/ForecastReplayChart";
 import { ErrorBanner, LoadingPanel } from "../components/States";
+import { UiIcon } from "../components/UiIcon";
 import { EditorialPageHeader } from "../components/WestminsterBrand";
 import { useRelease } from "../context/ReleaseContext";
 import {
@@ -346,7 +347,8 @@ export function ForecastPage() {
     <div>
       <EditorialPageHeader
         compact
-        eyebrow="Historical Replay Instrument · 392 Midnight Origins"
+        heroVariant="forecast"
+        eyebrow="Forecasting Workspace · 392 Midnight Origins"
         title={
           <>
             Forecast Lab · <em>London at Midnight</em>
@@ -360,9 +362,30 @@ export function ForecastPage() {
           </>
         }
         rightSlot={
-          <span className={activeRevealed ? "badge badge-ok" : "badge badge-gold"}>
-            {activeRevealed ? "State: Observed Usage Revealed" : "State: Blind Pre-Reveal"}
+          <span className={activeRevealed ? "hero-pill hero-pill-ok" : "hero-pill hero-pill-gold"}>
+            <UiIcon name="eye" size={14} />
+            <span>{activeRevealed ? "State: Observed Usage Revealed" : "State: Blind Pre-Reveal"}</span>
           </span>
+        }
+        metaPills={
+          <>
+            <span className="hero-pill">
+              <UiIcon name="layers" size={14} />
+              <span>{originCatalog.length || 392} forecast origins</span>
+            </span>
+            <span className="hero-pill">
+              <UiIcon name="calendar" size={14} />
+              <span>827 complete days</span>
+            </span>
+            <span className="hero-pill">
+              <UiIcon name="target" size={14} />
+              <span>7 primary methods</span>
+            </span>
+            <span className="hero-pill">
+              <UiIcon name="database" size={14} />
+              <span>ERA5 weather (obs. only)</span>
+            </span>
+          </>
         }
       />
 
@@ -595,6 +618,65 @@ export function ForecastPage() {
 
       {loading && !primarySeriesMeta && (
         <LoadingPanel label={`Loading ${revealed ? "revealed" : "blind"} replay for ${origin}…`} />
+      )}
+
+      {!metaLoading && !loading && !primarySeriesMeta && (
+        <section className="lab-unavailable-card" aria-label="Forecast replay workspace status">
+          <div>
+            <div className="section-heading-row" style={{ marginBottom: "0.6rem" }}>
+              <UiIcon name="flask" size={22} />
+              <h2 style={{ margin: 0 }}>Forecast Replay Artifacts Unavailable</h2>
+            </div>
+            <p className="page-subtitle" style={{ marginBottom: "1rem" }}>
+              The interactive 24-hour replay requires the backend serving API in full release or fixture mode
+              (<span className="mono">/api/v1/forecast</span>). In analytics-only mode or when the API is offline,
+              forecast values are never fabricated.
+            </p>
+            <div className="cta-row" style={{ marginTop: 0 }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  retryMeta();
+                  setRetryTick((n) => n + 1);
+                }}
+              >
+                Retry Release Connection
+              </button>
+              <Link to="/analytics" className="btn">
+                <UiIcon name="analytics_nav" size={15} />
+                <span>Open Energy Analytics</span>
+              </Link>
+              <Link to="/methods" className="btn">
+                <UiIcon name="methodology" size={15} />
+                <span>Read Protocol v2.0</span>
+              </Link>
+            </div>
+          </div>
+
+          <div className="lab-unavailable-checklist">
+            <div className="lab-unavailable-item">
+              <UiIcon name="shield_check" size={16} />
+              <span>
+                <strong>Blind-Safe Policy:</strong> Every midnight origin opens with zero target-day actuals until
+                voluntary reveal.
+              </span>
+            </div>
+            <div className="lab-unavailable-item">
+              <UiIcon name="layers" size={16} />
+              <span>
+                <strong>Coverage:</strong> 392 eligible midnight origins across CV (F1–F5), Validation, and Exposed
+                Final Test.
+              </span>
+            </div>
+            <div className="lab-unavailable-item">
+              <UiIcon name="target" size={16} />
+              <span>
+                <strong>Methods:</strong> XGBoost, SARIMAX, Ridge, ARIMA + Weekly, Yesterday, and Four-Week benchmarks.
+              </span>
+            </div>
+          </div>
+        </section>
       )}
 
       {/* =====================================================================

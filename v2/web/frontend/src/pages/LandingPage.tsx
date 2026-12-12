@@ -1,61 +1,79 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ApiClientError, fetchForecast } from "../api/client";
+import { AnimatedCounter } from "../components/AnimatedCounter";
+import { EnergyWaveOverlay } from "../components/EnergyWaveOverlay";
 import { ForecastReplayChart } from "../components/ForecastReplayChart";
 import { ErrorBanner } from "../components/States";
+import { UiIcon } from "../components/UiIcon";
 import { useRelease } from "../context/ReleaseContext";
 import { BlindForecastData } from "../types/api";
 import { formatFixed, formatRecordedDate, METHOD_LABELS } from "../utils/time";
+import { HERO_BACKGROUNDS, UiIconName } from "../utils/uiAssets";
 
 type PreviewTab = "forecast" | "analytics" | "xai";
 
-const WORKSPACE_CARDS = [
+const WORKSPACE_CARDS: ReadonlyArray<{
+  index: string;
+  to: string;
+  title: string;
+  icon: UiIconName;
+  desc: string;
+}> = [
   {
     index: "01",
     to: "/overview",
     title: "Overview",
+    icon: "home_nav",
     desc: "Verify trial scale, diurnal panel shape, scoped final metrics, and primary data sources."
   },
   {
     index: "02",
     to: "/analytics",
     title: "Energy Analytics",
+    icon: "analytics_nav",
     desc: "Explore 5 real Y4 EDA tabs: monthly/daily trends, 7×24 heatmaps, weather bins, coverage, and ACF."
   },
   {
     index: "03",
     to: "/forecast",
     title: "Forecast Lab",
+    icon: "flask",
     desc: "Replay all 392 historical midnight origins across 7 primary methods with voluntary outcome reveal."
   },
   {
     index: "04",
     to: "/models",
     title: "Model Performance",
+    icon: "trophy",
     desc: "Compare primary models across interactive multi-metric bars, export full CSVs, and trace representative cases."
   },
   {
     index: "05",
     to: "/xai",
     title: "Explainable AI",
+    icon: "brain",
     desc: "Decompose any forecast hour with model-specific attribution (TreeSHAP, Ridge, SARIMAX, ARIMA) or lag rules."
   },
   {
     index: "06",
     to: "/engineering",
     title: "Data Engineering",
+    icon: "database",
     desc: "Inspect Raw → Bronze → Silver → Gold lineage, deduplication, quarantine rules, and feature availability."
   },
   {
     index: "07",
     to: "/methods",
     title: "Methodology",
+    icon: "book",
     desc: "Review protocol v2.0, assumed_gmt clock alignment, blocked weather fallback, and governance gates."
   },
   {
     index: "08",
     to: "/contributors",
     title: "Contributors",
+    icon: "users",
     desc: "Meet the academic mentor, team leader, and contributors behind Hindcast London."
   }
 ];
@@ -117,16 +135,22 @@ export function LandingPage() {
 
   return (
     <div>
-      {/* Opening Scene: Royal Panorama Hybrid — London at Midnight */}
+      {/* Opening Scene: Cinematic London at Midnight */}
       <section className="midnight-hero" aria-labelledby="landing-hero-title">
         <div className="midnight-hero-stage">
-          <div className="midnight-hero-bg" aria-hidden="true" />
+          <img
+            src={HERO_BACKGROUNDS.landing}
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+            decoding="async"
+            className="midnight-hero-img"
+          />
           <div className="midnight-hero-scrim" aria-hidden="true" />
+          <EnergyWaveOverlay />
 
           <div className="midnight-hero-content">
-           <div className="midnight-eyebrow" style={{ fontSize: "18px" }}>
-  London Energy Forecasting Platform
-</div>
+            <div className="midnight-eyebrow">London Energy Forecasting Platform</div>
             <h1 id="landing-hero-title" className="midnight-title">
               London <em>at Midnight.</em>
             </h1>
@@ -138,8 +162,9 @@ export function LandingPage() {
             </p>
 
             <div className="midnight-scale-pill" aria-label="Documented trial scale">
+              <UiIcon name="bolt" size={22} tone="gold" />
               <span className="midnight-scale-number">
-                {meta ? meta.evidence_counts.audited_raw_half_hour_rows.toLocaleString() : "—"}
+                {meta ? <AnimatedCounter value={meta.evidence_counts.audited_raw_half_hour_rows} /> : "—"}
               </span>
               <span>
                 audited raw half-hour readings across{" "}
@@ -152,7 +177,8 @@ export function LandingPage() {
 
             <div className="cta-row" style={{ marginTop: 0 }}>
               <Link to={labHref} className="btn btn-brass">
-                Begin the Replay →
+                <UiIcon name="play" size={14} />
+                <span>Begin the Replay →</span>
               </Link>
               <Link to="/engineering" className="btn btn-on-dark">
                 Explore Data Pipeline
@@ -160,6 +186,9 @@ export function LandingPage() {
               <a href="#explore-platform" className="btn btn-on-dark">
                 Explore Workspaces
               </a>
+              <Link to="/methods" className="btn btn-on-dark">
+                Read Methodology
+              </Link>
             </div>
           </div>
 
@@ -172,7 +201,8 @@ export function LandingPage() {
         {/* Live Synchronized Blind Replay Preview (168h -> 24h Storytelling Curve Preserved) */}
         <div className="midnight-preview-box">
           <div className="chart-header-row">
-            <div>
+            <div className="section-heading-row">
+              <UiIcon name="chart_bars" size={18} />
               <strong>
                 Historical Midnight Replay · {defaultOrigin ? formatRecordedDate(defaultOrigin) : "Loading origin…"}
               </strong>{" "}
@@ -225,12 +255,15 @@ export function LandingPage() {
       {/* Direct Explore Platform Grid (All 8 Workspaces Immediately Accessible) */}
       <section id="explore-platform" className="card" aria-labelledby="explore-platform-heading">
         <div className="chart-header-row">
-          <div>
-            <div className="editorial-eyebrow-row" style={{ marginBottom: "0.2rem" }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
+            <div className="editorial-eyebrow-row" style={{ marginBottom: "0.25rem" }}>
               <span className="editorial-eyebrow-rule" aria-hidden="true" />
               <span className="editorial-eyebrow">Eight Analytical Workspaces</span>
             </div>
-            <h2 id="explore-platform-heading">Explore the Platform</h2>
+            <div className="section-heading-row">
+              <UiIcon name="layers" size={20} />
+              <h2 id="explore-platform-heading">Explore the Platform</h2>
+            </div>
           </div>
           <span className="badge badge-ok">
             {meta ? `${meta.available_origins.length} origins · 7 primary methods · synthetic=false` : "Release mode"}
@@ -243,10 +276,11 @@ export function LandingPage() {
         <div className="workspace-grid">
           {WORKSPACE_CARDS.map((card) => (
             <Link key={card.to} to={card.to} className="workspace-card">
-              <div>
+              <div className="workspace-card-head">
+                <UiIcon name={card.icon} size={22} />
                 <span className="workspace-card-index">{card.index}</span>
-                <div className="workspace-card-title">{card.title} →</div>
               </div>
+              <div className="workspace-card-title">{card.title} →</div>
               <p className="workspace-card-desc">{card.desc}</p>
             </Link>
           ))}
@@ -256,7 +290,10 @@ export function LandingPage() {
       {/* Pipeline Transformation Story */}
       <section className="card card-accent-left" aria-labelledby="pipeline-story-heading">
         <div className="chart-header-row">
-          <h2 id="pipeline-story-heading">From Half-Hour Meter Readings to Hourly Panel Demand</h2>
+          <div className="section-heading-row">
+            <UiIcon name="pipeline" size={20} />
+            <h2 id="pipeline-story-heading">From Half-Hour Meter Readings to Hourly Panel Demand</h2>
+          </div>
           <span className="badge badge-gold">Target: avg_kwh_per_complete_home</span>
         </div>
         <p className="page-subtitle">
@@ -371,7 +408,10 @@ export function LandingPage() {
       {headline && (
         <section className="card" aria-labelledby="scoped-evidence-heading">
           <div className="chart-header-row">
-            <h2 id="scoped-evidence-heading">Scoped Historical Evaluation Evidence (A4.final)</h2>
+            <div className="section-heading-row">
+              <UiIcon name="trophy" size={20} />
+              <h2 id="scoped-evidence-heading">Scoped Historical Evaluation Evidence (A4.final)</h2>
+            </div>
             <span className="badge badge-warn">V1-Exposed Historical Test Window</span>
           </div>
 

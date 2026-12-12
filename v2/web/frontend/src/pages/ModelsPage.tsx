@@ -8,6 +8,7 @@ import {
   fetchExperiments
 } from "../api/client";
 import { EmptyState, ErrorBanner, LoadingPanel } from "../components/States";
+import { UiIcon } from "../components/UiIcon";
 import { EditorialPageHeader } from "../components/WestminsterBrand";
 import { useRelease } from "../context/ReleaseContext";
 import {
@@ -351,37 +352,46 @@ export function ModelsPage() {
     <div>
       <EditorialPageHeader
         compact
+        heroVariant="models"
         eyebrow="Model Evaluation · Scoped Benchmarks & Selection"
-        title="Model Performance"
+        title={
+          <>
+            Model <em>Performance</em>
+          </>
+        }
         subtitle="Compare all seven primary forecasting methods on a shared, truthful scale across MAE, RMSE, MSE, R², and signed Bias, audit representative test cases, and inspect the frozen 160-fit experiment ledger."
         rightSlot={
-          <span className="badge badge-gold">
-            7 Primary Methods · {PHASE_LABELS[barPhase] ?? barPhase}
+          <span className="hero-pill hero-pill-gold">
+            <UiIcon name="trophy" size={14} />
+            <span>7 Primary Methods · {PHASE_LABELS[barPhase] ?? barPhase}</span>
           </span>
         }
       />
 
-      {/* Restrained inline disclosure strip (replaces heavy padded alert container) */}
+      {/* Restrained inline disclosure strip */}
       <div className="perf-disclosure-strip" role="note">
-        <span>
-          <strong>Previously Exposed Final Test (V1):</strong>{" "}
-          {meta?.exposure_note ??
-            "The final historical test period [2013-09-01T00:00:00, 2014-02-28T00:00:00) was previously exposed in V1 and is not a genuinely unseen test set."}
+        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.55rem" }}>
+          <UiIcon name="info" size={17} />
+          <span>
+            <strong>Previously Exposed Final Test (V1):</strong>{" "}
+            {meta?.exposure_note ??
+              "The final historical test period [2013-09-01T00:00:00, 2014-02-28T00:00:00) was previously exposed in V1 and is not a genuinely unseen test set."}
+          </span>
         </span>
         <Link to="/methods" className="link-inline">
           Protocol &amp; selection rules →
         </Link>
       </div>
 
-      {/* Editorial Underline Tabs */}
+      {/* Editorial Tabs with SVG Icons */}
       <div className="perf-tablist" role="tablist" aria-label="Model performance views">
         {(
           [
-            ["scores", "Multi-Metric Comparison & Scores"],
-            ["cases", "Representative Cases (5)"],
-            ["experiments", "Experiments & Selection (160 Fits)"]
-          ] as Array<[PerfTab, string]>
-        ).map(([id, label]) => (
+            ["scores", "Multi-Metric Comparison & Scores", "chart_bars"],
+            ["cases", "Representative Cases (5)", "layers"],
+            ["experiments", "Experiments & Selection (160 Fits)", "flask"]
+          ] as const
+        ).map(([id, label, icon]) => (
           <button
             key={id}
             type="button"
@@ -389,8 +399,10 @@ export function ModelsPage() {
             aria-selected={activeTab === id}
             className="perf-tab-btn"
             onClick={() => setTab(id)}
+            style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem" }}
           >
-            {label}
+            <UiIcon name={icon} size={16} />
+            <span>{label}</span>
           </button>
         ))}
       </div>

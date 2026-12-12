@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Lightbulb</title>
+  <defs>
+    <linearGradient id="stroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F4C95D"/>
+      <stop offset="100%" stop-color="#4DE6EA"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#stroke)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M80 158c-18-17-28-39-28-64a76 76 0 0 1 152 0c0 25-10 47-28 64-10 9-15 19-16 32H96c-1-13-6-23-16-32zM96 190h64m-56 20h48m-36 20h24M128 8v20M29 48l18 12m180-12-18 12M14 112h22m184 0h22"/>
+  </g>
+</svg>

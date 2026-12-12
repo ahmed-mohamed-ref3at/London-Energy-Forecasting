@@ -6,8 +6,18 @@ import { EDA_TABS, EdaTabId } from "../components/eda/edaConstants";
 import { PatternsTab } from "../components/eda/PatternsTab";
 import { TrendsTab } from "../components/eda/TrendsTab";
 import { WeatherTab } from "../components/eda/WeatherTab";
+import { UiIcon } from "../components/UiIcon";
 import { EditorialPageHeader } from "../components/WestminsterBrand";
 import "../styles/eda.css";
+import { UiIconName } from "../utils/uiAssets";
+
+const EDA_TAB_ICONS: Record<EdaTabId, UiIconName> = {
+  trends: "chart_bars",
+  patterns: "calendar_clock",
+  weather: "cloud_rain",
+  coverage: "layers",
+  diagnostics: "lightbulb"
+};
 
 function resolveActiveTab(searchParams: URLSearchParams): EdaTabId {
   const rawTab = searchParams.get("tab");
@@ -106,11 +116,16 @@ export function AnalyticsPage() {
 
   return (
     <div className="eda-root">
-      {/* Refinement C Editorial Header Banner */}
+      {/* Cinematic London Skyline Header Banner */}
       <EditorialPageHeader
         compact
-        eyebrow="Historical EDA · Youssef Y4 Analytical Suite"
-        title="Energy Analytics"
+        heroVariant="analytics"
+        eyebrow="London Energy Forecasting Platform · Y4 Analytical Suite"
+        title={
+          <>
+            Energy <em>Analytics</em>
+          </>
+        }
         subtitle={
           <>
             Empirical exploration of participating London smart-meter households (Nov 2011–Feb 2014). Every chart,
@@ -119,12 +134,37 @@ export function AnalyticsPage() {
             <span className="mono">avg_kwh_per_complete_home</span>).
           </>
         }
+        actions={
+          <>
+            <Link to="/forecast" className="btn btn-emerald btn-sm">
+              <UiIcon name="play" size={14} />
+              <span>Open Forecast Lab</span>
+            </Link>
+            <Link to="/engineering" className="btn btn-on-dark btn-sm">
+              <UiIcon name="book" size={14} />
+              <span>View Data Dictionary</span>
+            </Link>
+            <Link to="/methods" className="btn btn-on-dark btn-sm">
+              <UiIcon name="methodology" size={14} />
+              <span>Read Methodology</span>
+            </Link>
+          </>
+        }
         metaPills={
           <div className="eda-meta-pills" aria-label="Dataset scope summary">
-            <span className="eda-meta-pill eda-meta-pill-ok">19,864 grid hrs · 19,863 valid y</span>
-            <span className="eda-meta-pill">827 complete 24h days</span>
+            <span className="eda-meta-pill eda-meta-pill-ok">
+              <UiIcon name="clock" size={13} />
+              <span>19,864 grid hrs · 19,863 valid y</span>
+            </span>
+            <span className="eda-meta-pill">
+              <UiIcon name="calendar" size={13} />
+              <span>827 complete 24h days</span>
+            </span>
             <span className="eda-meta-pill eda-meta-pill-warn">
-              ERA5 weather: observational only · <Link to="/methods">Methods →</Link>
+              <UiIcon name="cloud_rain" size={13} />
+              <span>
+                ERA5 weather: observational only · <Link to="/methods">Methods →</Link>
+              </span>
             </span>
           </div>
         }
@@ -150,8 +190,8 @@ export function AnalyticsPage() {
               onClick={() => selectTab(tab.id)}
               onKeyDown={(e) => handleTabKeyDown(e, idx)}
             >
-              <span className="eda-tab-top">
-                <span className="eda-tab-index">{tab.indexLabel}</span>
+              <span className="eda-tab-top eda-tab-icon-wrap">
+                <UiIcon name={EDA_TAB_ICONS[tab.id]} size={18} />
                 <span className="eda-tab-title">{tab.title}</span>
               </span>
               <span className="eda-tab-sub">{tab.subtitle}</span>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ApiClientError, fetchGlobalXai, fetchLocalXai, fetchRuleXai } from "../api/client";
 import { EmptyState, ErrorBanner, LoadingPanel, UnavailableNotice } from "../components/States";
+import { UiIcon } from "../components/UiIcon";
 import { EditorialPageHeader } from "../components/WestminsterBrand";
 import { WaterfallItem, XaiWaterfallChart } from "../components/XaiWaterfallChart";
 import { useRelease } from "../context/ReleaseContext";
@@ -388,9 +389,20 @@ export function XaiPage() {
 
       <EditorialPageHeader
         compact
+        heroVariant="xai"
         eyebrow="Model-Specific Attribution · Blind-Safe Decomposition"
-        title="Explainable AI"
+        title={
+          <>
+            Explainable <em>AI</em>
+          </>
+        }
         subtitle="Inspect why a model forecast moved up or down for a specific hour, verify deterministic benchmark rules, or explore model-specific global behavior across phases."
+        rightSlot={
+          <span className="hero-pill hero-pill-ok">
+            <UiIcon name="shield_check" size={14} />
+            <span>37,632 Verified Local XAI Keys</span>
+          </span>
+        }
       />
 
       {/* Scope Tabs */}
@@ -401,8 +413,10 @@ export function XaiPage() {
           aria-selected={scope === "local"}
           className={scope === "local" ? "tab-btn tab-btn-active" : "tab-btn"}
           onClick={() => switchScope("local")}
+          style={{ display: "inline-flex", alignItems: "center", gap: "0.42rem" }}
         >
-          This Hour (Local XAI)
+          <UiIcon name="brain" size={15} />
+          <span>This Hour (Local XAI)</span>
         </button>
         <button
           type="button"
@@ -410,8 +424,10 @@ export function XaiPage() {
           aria-selected={scope === "rule"}
           className={scope === "rule" ? "tab-btn tab-btn-active" : "tab-btn"}
           onClick={() => switchScope("rule")}
+          style={{ display: "inline-flex", alignItems: "center", gap: "0.42rem" }}
         >
-          Benchmark Rule
+          <UiIcon name="sliders" size={15} />
+          <span>Benchmark Rule</span>
         </button>
         <button
           type="button"
@@ -419,8 +435,10 @@ export function XaiPage() {
           aria-selected={scope === "global"}
           className={scope === "global" ? "tab-btn tab-btn-active" : "tab-btn"}
           onClick={() => switchScope("global")}
+          style={{ display: "inline-flex", alignItems: "center", gap: "0.42rem" }}
         >
-          Overall Behavior (Global XAI)
+          <UiIcon name="chart_bar" size={15} />
+          <span>Overall Behavior (Global XAI)</span>
         </button>
       </div>
 

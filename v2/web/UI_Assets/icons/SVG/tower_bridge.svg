@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Tower Bridge</title>
+  <defs>
+    <linearGradient id="stroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F4C95D"/>
+      <stop offset="100%" stop-color="#4DE6EA"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#stroke)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 190h216M35 190V82h34v108M187 190V82h34v108M30 82h44l-8-17H38zM182 82h44l-8-17h-28zM35 65l17-30 17 30M187 65l17-30 17 30M69 110h118M69 110l-32 45m32-45 32 45m86-45 32 45m-32-45-32 45M20 155h216M35 82h34m118 0h34M100 190v-35h56v35M100 155h56"/>
+  </g>
+</svg>

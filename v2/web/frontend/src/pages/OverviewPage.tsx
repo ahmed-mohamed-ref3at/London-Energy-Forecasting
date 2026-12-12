@@ -1,13 +1,23 @@
 import { CSSProperties, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ApiClientError, fetchAnalytics } from "../api/client";
+import { AnimatedCounter } from "../components/AnimatedCounter";
 import { fmtNum, QuantileChart, QuantilePoint } from "../components/Charts";
 import { ErrorBanner, LoadingPanel } from "../components/States";
+import { UiIcon } from "../components/UiIcon";
 import { EditorialPageHeader } from "../components/WestminsterBrand";
 import { useRelease } from "../context/ReleaseContext";
 import { SEASON_THEMES } from "../styles/seasons";
 import { AnalyticsSummaryItem } from "../types/api";
 import { formatFixed, METHOD_LABELS } from "../utils/time";
+import { UiIconName } from "../utils/uiAssets";
+
+const SEASON_ICONS: Record<string, UiIconName> = {
+  DJF: "snowflake",
+  MAM: "leaf",
+  JJA: "sun",
+  SON: "flower"
+};
 
 export function OverviewPage() {
   const { meta, loading: metaLoading, error: metaError, retry: retryMeta } = useRelease();
@@ -72,18 +82,42 @@ export function OverviewPage() {
     <div>
       <EditorialPageHeader
         compact
+        heroVariant="overview"
         eyebrow="Executive Summary · Verified Trial Panel"
-        title="Platform Overview"
+        title={
+          <>
+            Platform <em>Overview</em>
+          </>
+        }
         subtitle="Verified study scale, historical trial-panel demand profile, scoped A4.final evaluation summary, and primary data sources across Hindcast London."
+        rightSlot={
+          <>
+            <span className="hero-pill">
+              <UiIcon name="calendar" size={15} />
+              <span>Nov 2011 – Feb 2014</span>
+            </span>
+            <span className="hero-pill hero-pill-gold">
+              <UiIcon name="clock" size={15} />
+              <span>827d / 4,320h test</span>
+            </span>
+          </>
+        }
       />
 
-      <div className="notice" role="note">
-        <strong>Panel vs. City Scope:</strong> All energy figures measure{" "}
-        <span className="mono">{meta?.target ?? "avg_kwh_per_complete_home"}</span> (
-        <strong>{meta?.unit ?? "kWh per complete home-hour"}</strong>) across participating London trial households
-        with two valid half-hour readings in the recorded hour. This is a historical trial study, <strong>not</strong> a
-        live or London-wide city grid demand estimate.{" "}
-        <Link to="/methods">Read methodology &amp; clock policy →</Link>
+      <div className="notice notice-with-icon" role="note">
+        <div className="notice-with-icon-main">
+          <UiIcon name="info" size={20} />
+          <div>
+            <strong>Panel vs. City Scope:</strong> All energy figures measure{" "}
+            <span className="mono">{meta?.target ?? "avg_kwh_per_complete_home"}</span> (
+            <strong>{meta?.unit ?? "kWh per complete home-hour"}</strong>) across participating London trial households
+            with two valid half-hour readings in the recorded hour. This is a historical trial study,{" "}
+            <strong>not</strong> a live or London-wide city grid demand estimate.
+          </div>
+        </div>
+        <Link to="/methods" className="btn btn-sm">
+          Read Methodology &amp; Clock Policy →
+        </Link>
       </div>
 
       {metaError && <ErrorBanner error={metaError} onRetry={retryMeta} context="Release metadata" />}
@@ -92,48 +126,160 @@ export function OverviewPage() {
       {meta && (
         <>
           <section aria-label="Documented trial scale and serving coverage" className="kpi-grid">
-            <div className="kpi-card" style={{ "--kpi-accent": "var(--accent-gold)" } as CSSProperties}>
-              <div className="kpi-label">Audited Raw Readings (Half-Hour)</div>
-              <div className="kpi-value mono">{meta.evidence_counts.audited_raw_half_hour_rows.toLocaleString()}</div>
-              <div className="kpi-note">
-                Valid Silver readings: {meta.evidence_counts.valid_readings_in_diagnostics.toLocaleString()} (168 raw
-                files)
+            <div className="kpi-card kpi-card-gold kpi-card-with-icon">
+              <span className="kpi-icon-badge">
+                <UiIcon name="bolt" size={22} tone="gold" />
+              </span>
+              <div className="kpi-body">
+                <div className="kpi-label">Audited Raw Readings (Half-Hour)</div>
+                <div className="kpi-value mono">
+                  <AnimatedCounter value={meta.evidence_counts.audited_raw_half_hour_rows} />
+                </div>
+                <div className="kpi-note">
+                  Valid Silver readings: {meta.evidence_counts.valid_readings_in_diagnostics.toLocaleString()} (168 raw
+                  files)
+                </div>
               </div>
             </div>
 
-            <div className="kpi-card" style={{ "--kpi-accent": "var(--accent-mint)" } as CSSProperties}>
-              <div className="kpi-label">Valid Participating Households</div>
-              <div className="kpi-value mono">{meta.evidence_counts.valid_households_in_diagnostics.toLocaleString()}</div>
-              <div className="kpi-note">Dynamic panel count varies by hour; distinct grain from hourly labels</div>
-            </div>
-
-            <div className="kpi-card" style={{ "--kpi-accent": "var(--accent-blue)" } as CSSProperties}>
-              <div className="kpi-label">Canonical Hourly Labels (BASE)</div>
-              <div className="kpi-value mono">{meta.evidence_counts.defined_hourly_labels.toLocaleString()}</div>
-              <div className="kpi-note">
-                Out of {meta.evidence_counts.canonical_hourly_rows.toLocaleString()} grid hours (1 terminal null) ·{" "}
-                {meta.evidence_counts.complete_24h_days ?? "—"} / {meta.evidence_counts.total_calendar_days ?? "—"} full
-                days
+            <div className="kpi-card kpi-card-emerald kpi-card-with-icon">
+              <span className="kpi-icon-badge">
+                <UiIcon name="home_energy" size={22} tone="emerald" />
+              </span>
+              <div className="kpi-body">
+                <div className="kpi-label">Valid Participating Households</div>
+                <div className="kpi-value mono">
+                  <AnimatedCounter value={meta.evidence_counts.valid_households_in_diagnostics} />
+                </div>
+                <div className="kpi-note">Dynamic panel count varies by hour; distinct grain from hourly labels</div>
               </div>
             </div>
 
-            <div className="kpi-card" style={{ "--kpi-accent": "var(--accent-lavender)" } as CSSProperties}>
-              <div className="kpi-label">Verified Forecast &amp; XAI Coverage</div>
-              <div className="kpi-value mono">
-                {(meta.evidence_counts.eligible_origins ?? meta.available_origins.length).toLocaleString()} origins
+            <div className="kpi-card kpi-card-cyan kpi-card-with-icon">
+              <span className="kpi-icon-badge">
+                <UiIcon name="clock" size={22} tone="cyan" />
+              </span>
+              <div className="kpi-body">
+                <div className="kpi-label">Canonical Hourly Labels (BASE)</div>
+                <div className="kpi-value mono">
+                  <AnimatedCounter value={meta.evidence_counts.defined_hourly_labels} />
+                </div>
+                <div className="kpi-note">
+                  Out of {meta.evidence_counts.canonical_hourly_rows.toLocaleString()} grid hours (1 terminal null) ·{" "}
+                  {meta.evidence_counts.complete_24h_days ?? "—"} / {meta.evidence_counts.total_calendar_days ?? "—"} full
+                  days
+                </div>
               </div>
-              <div className="kpi-note">
-                {meta.evidence_counts.primary_prediction_points?.toLocaleString() ?? "—"} primary points ·{" "}
-                {meta.evidence_counts.primary_local_xai_keys?.toLocaleString() ?? "—"} local XAI keys
+            </div>
+
+            <div className="kpi-card kpi-card-purple kpi-card-with-icon">
+              <span className="kpi-icon-badge">
+                <UiIcon name="stack" size={22} tone="gold" />
+              </span>
+              <div className="kpi-body">
+                <div className="kpi-label">Verified Forecast &amp; XAI Coverage</div>
+                <div className="kpi-value mono">
+                  <AnimatedCounter
+                    value={meta.evidence_counts.eligible_origins ?? meta.available_origins.length}
+                    suffix=" origins"
+                  />
+                </div>
+                <div className="kpi-note">
+                  {meta.evidence_counts.primary_prediction_points?.toLocaleString() ?? "—"} primary points ·{" "}
+                  {meta.evidence_counts.primary_local_xai_keys?.toLocaleString() ?? "—"} local XAI keys
+                </div>
               </div>
             </div>
           </section>
 
-          {/* Scoped Headline Results */}
-          {meta.headline_metrics && (
-            <section className="card card-accent-left" aria-labelledby="overview-results-heading">
+          {/* Executive Project at a Glance + End-to-End Pipeline Strip */}
+          <div className="overview-executive-grid">
+            <section className="card" aria-labelledby="overview-glance-heading">
+              <div className="section-heading-row" style={{ marginBottom: "0.45rem" }}>
+                <UiIcon name="target" size={20} tone="gold" />
+                <h2 id="overview-glance-heading">Project at a Glance</h2>
+              </div>
+              <p className="page-subtitle">
+                A reproducible data engineering and forecasting platform transforming historical London smart-meter
+                readings into verified 24-hour household energy demand forecasts.
+              </p>
+              <ul className="overview-glance-list">
+                <li>
+                  <UiIcon name="database" size={16} tone="cyan" />
+                  <span>
+                    Audit {meta.evidence_counts.audited_raw_half_hour_rows.toLocaleString()} raw half-hour readings across
+                    168 source blocks
+                  </span>
+                </li>
+                <li>
+                  <UiIcon name="gear" size={16} tone="gold" />
+                  <span>Engineer blind-safe temporal, lag, and calendar features at midnight origin</span>
+                </li>
+                <li>
+                  <UiIcon name="chart_bars" size={16} tone="cyan" />
+                  <span>Evaluate 7 primary methods (XGBoost, SARIMAX, Ridge, ARIMA + 3 benchmarks)</span>
+                </li>
+                <li>
+                  <UiIcon name="brain" size={16} tone="gold" />
+                  <span>Reconcile local and global attributions with Explainable AI (TreeSHAP &amp; exact linear)</span>
+                </li>
+                <li>
+                  <UiIcon name="shield_check" size={16} tone="emerald" />
+                  <span>Enforce strict blind-reveal, clock alignment, and governance gates</span>
+                </li>
+              </ul>
+            </section>
+
+            <section className="card" aria-labelledby="overview-pipeline-heading">
+              <div className="chart-header-row" style={{ marginBottom: "0.35rem" }}>
+                <div className="section-heading-row">
+                  <UiIcon name="pipeline" size={20} tone="cyan" />
+                  <h2 id="overview-pipeline-heading">The End-to-End Pipeline</h2>
+                </div>
+                <Link to="/engineering" className="btn btn-sm">
+                  Inspect Pipeline →
+                </Link>
+              </div>
+              <p className="page-subtitle">
+                Every hourly panel target traces deterministically from raw CSV blocks through Bronze, Silver, and
+                analysis-ready Gold stages.
+              </p>
+              <div className="overview-pipeline-flow" aria-label="Medallion pipeline stages">
+                <Link to="/engineering?stage=raw" className="overview-pipeline-node" style={{ textDecoration: "none" }}>
+                  <UiIcon name="database" size={20} tone="cyan" />
+                  <span className="overview-pipeline-title">Raw Data</span>
+                  <span className="overview-pipeline-sub">167.9M rows · 168 files</span>
+                </Link>
+                <Link to="/engineering?stage=bronze" className="overview-pipeline-node overview-pipeline-node-gold" style={{ textDecoration: "none" }}>
+                  <UiIcon name="bronze" size={20} tone="gold" />
+                  <span className="overview-pipeline-title">Bronze</span>
+                  <span className="overview-pipeline-sub">Typed Parquet ingest</span>
+                </Link>
+                <Link to="/engineering?stage=silver" className="overview-pipeline-node" style={{ textDecoration: "none" }}>
+                  <UiIcon name="shield_check" size={20} tone="turquoise" />
+                  <span className="overview-pipeline-title">Silver</span>
+                  <span className="overview-pipeline-sub">Validated &amp; deduped</span>
+                </Link>
+                <Link to="/engineering?stage=gold" className="overview-pipeline-node overview-pipeline-node-emerald" style={{ textDecoration: "none" }}>
+                  <UiIcon name="gold_stage" size={20} tone="emerald" />
+                  <span className="overview-pipeline-title">Gold</span>
+                  <span className="overview-pipeline-sub">19,863 hourly targets</span>
+                </Link>
+              </div>
+            </section>
+          </div>
+        </>
+      )}
+
+      <div className={meta?.headline_metrics ? "overview-main-grid" : ""}>
+        {/* Scoped Headline Results */}
+        {meta?.headline_metrics && (
+          <section className="card card-accent-left" aria-labelledby="overview-results-heading">
               <div className="chart-header-row">
-                <h2 id="overview-results-heading">Final Test Evaluation Summary (A4.final · 4,320 Hours)</h2>
+                <div className="section-heading-row">
+                  <UiIcon name="trophy" size={20} />
+                  <h2 id="overview-results-heading">Final Test Evaluation Summary (A4.final · 4,320 Hours)</h2>
+                </div>
                 <Link to="/models" className="btn btn-sm">
                   Full Performance Explorer →
                 </Link>
@@ -166,7 +312,19 @@ export function OverviewPage() {
                         </td>
                         <td>{formatFixed(m.mae, 6)}</td>
                         <td>{formatFixed(m.rmse, 6)}</td>
-                        <td>{m.skill_vs_weekly !== null ? `${(m.skill_vs_weekly * 100).toFixed(2)}%` : "ref"}</td>
+                        <td
+                          style={{
+                            color:
+                              m.skill_vs_weekly === null
+                                ? "var(--text-muted)"
+                                : m.skill_vs_weekly >= 0
+                                ? "var(--accent-mint)"
+                                : "var(--accent-coral)",
+                            fontWeight: 600
+                          }}
+                        >
+                          {m.skill_vs_weekly !== null ? `${(m.skill_vs_weekly * 100).toFixed(2)}%` : "ref"}
+                        </td>
                         <td>
                           {m.n_days}d / {m.n_hours.toLocaleString()}h
                         </td>
@@ -190,13 +348,14 @@ export function OverviewPage() {
               )}
             </section>
           )}
-        </>
-      )}
 
       {/* Preserved 24-Hour Trial Panel Diurnal Profile */}
       <section className="card card-elevated card-accent-top" aria-labelledby="overview-profile-heading">
         <div className="chart-header-row">
-          <h2 id="overview-profile-heading">24-Hour Trial Panel Demand Profile (All Periods)</h2>
+          <div className="section-heading-row">
+            <UiIcon name="trend_up" size={20} />
+            <h2 id="overview-profile-heading">24-Hour Trial Panel Demand Profile (All Periods)</h2>
+          </div>
           <span className="badge badge-ok">
             {meta
               ? `${meta.evidence_counts.complete_24h_days ?? "—"} complete days · ${meta.evidence_counts.defined_hourly_labels.toLocaleString()} valid hours`
@@ -223,7 +382,7 @@ export function OverviewPage() {
                   } as CSSProperties
                 }
               >
-                <span className="season-dot" style={{ background: theme.accent }} aria-hidden="true" />
+                <UiIcon name={SEASON_ICONS[code]} size={14} />
                 {theme.shortLabel} · {theme.name}
               </Link>
             );
@@ -289,37 +448,124 @@ export function OverviewPage() {
         <div className="cta-row">
           <Link
             to={defaultOrigin ? `/forecast?origin=${encodeURIComponent(defaultOrigin)}&method_id=xgboost` : "/forecast"}
-            className="btn btn-primary"
+            className="btn btn-emerald"
           >
-            Open Forecast Lab →
+            <UiIcon name="flask" size={15} />
+            <span>Open Forecast Lab →</span>
           </Link>
           <Link to="/analytics" className="btn">
-            Explore Energy Analytics →
+            <UiIcon name="analytics_nav" size={15} />
+            <span>Explore Energy Analytics →</span>
           </Link>
           <Link to="/engineering" className="btn">
-            Inspect Data Engineering →
+            <UiIcon name="database" size={15} />
+            <span>Inspect Data Engineering →</span>
           </Link>
           <Link to="/xai" className="btn">
-            Explainable AI →
+            <UiIcon name="brain" size={15} />
+            <span>Explainable AI →</span>
           </Link>
         </div>
       </section>
+      </div>
 
-      {/* Primary Sources */}
+      {/* Workspace Showcase Cards */}
+      <div className="overview-quick-grid" aria-label="Explore core analytical workspaces">
+        <Link to="/analytics" className="glass-card overview-quick-card">
+          <div className="overview-quick-card-head">
+            <span className="section-heading-row">
+              <UiIcon name="analytics_nav" size={20} tone="gold" />
+              <strong style={{ fontSize: "1.05rem" }}>Energy Analytics</strong>
+            </span>
+            <UiIcon name="arrow_right" size={16} tone="cyan" />
+          </div>
+          <p className="kpi-note" style={{ margin: 0 }}>
+            Explore historical demand trends, 7×24 consumption heatmaps, seasonal profiles, and observational ERA5 weather
+            relationships.
+          </p>
+        </Link>
+
+        <Link to="/xai" className="glass-card overview-quick-card">
+          <div className="overview-quick-card-head">
+            <span className="section-heading-row">
+              <UiIcon name="brain" size={20} tone="gold" />
+              <strong style={{ fontSize: "1.05rem" }}>Explainable AI</strong>
+            </span>
+            <UiIcon name="arrow_right" size={16} tone="cyan" />
+          </div>
+          <p className="kpi-note" style={{ margin: 0 }}>
+            Inspect blind-safe TreeSHAP, linear, and state-space feature attributions reconciled within strict protocol
+            tolerances.
+          </p>
+        </Link>
+
+        <Link to="/engineering" className="glass-card overview-quick-card">
+          <div className="overview-quick-card-head">
+            <span className="section-heading-row">
+              <UiIcon name="workflow" size={20} tone="gold" />
+              <strong style={{ fontSize: "1.05rem" }}>Data Engineering</strong>
+            </span>
+            <UiIcon name="arrow_right" size={16} tone="cyan" />
+          </div>
+          <p className="kpi-note" style={{ margin: 0 }}>
+            Trace the reproducible PySpark &amp; Parquet ETL pipeline from 168 raw blocks to leakage-safe modeling
+            features.
+          </p>
+        </Link>
+      </div>
+
+      {/* Primary Sources & Project Info */}
+      <div className="overview-bottom-grid">
       {meta && meta.sources && meta.sources.length > 0 && (
         <section className="card" aria-labelledby="overview-sources-heading">
-          <h2 id="overview-sources-heading">Primary Sources</h2>
-          <ul style={{ margin: "0.4rem 0 0", paddingLeft: "1.2rem", display: "grid", gap: "0.35rem" }}>
+          <div className="section-heading-row" style={{ marginBottom: "0.45rem" }}>
+            <UiIcon name="database" size={19} />
+            <h2 id="overview-sources-heading">Primary Sources</h2>
+          </div>
+          <ul style={{ margin: "0.4rem 0 0", paddingLeft: "1.2rem", display: "grid", gap: "0.42rem" }}>
             {meta.sources.map((src) => (
               <li key={src.url}>
-                <a href={src.url} target="_blank" rel="noopener noreferrer">
-                  {src.label}
+                <a
+                  href={src.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
+                >
+                  <span>{src.label}</span>
+                  <UiIcon name="external_link" size={13} />
                 </a>
               </li>
             ))}
           </ul>
         </section>
       )}
+        <section className="card" aria-labelledby="overview-project-info-heading">
+          <div className="section-heading-row" style={{ marginBottom: "0.55rem" }}>
+            <UiIcon name="info" size={19} />
+            <h2 id="overview-project-info-heading">Project Info &amp; Governance</h2>
+          </div>
+          <div className="kpi-grid" style={{ marginBottom: 0 }}>
+            <div>
+              <div className="kpi-label">Scope</div>
+              <div className="kpi-note" style={{ marginTop: "0.25rem", color: "var(--text-secondary)" }}>
+                Participating London trial households only (not London-wide city grid demand).
+              </div>
+            </div>
+            <div>
+              <div className="kpi-label">Datasets</div>
+              <div className="kpi-note" style={{ marginTop: "0.25rem", color: "var(--text-secondary)" }}>
+                London Datastore SmartMeter &amp; Open-Meteo ERA5 (CC-BY-4.0).
+              </div>
+            </div>
+            <div>
+              <div className="kpi-label">Protocol</div>
+              <div className="kpi-note" style={{ marginTop: "0.25rem", color: "var(--text-secondary)" }}>
+                <Link to="/methods">Methodology &amp; Governance →</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

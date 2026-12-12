@@ -2,6 +2,7 @@ import { CSSProperties, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ApiClientError, fetchMethods } from "../api/client";
 import { ErrorBanner, LoadingPanel } from "../components/States";
+import { UiIcon } from "../components/UiIcon";
 import { EditorialPageHeader } from "../components/WestminsterBrand";
 import { MethodsData, TrainedMethodId } from "../types/api";
 import { METHOD_LABELS, TRAINED_METHOD_LIST } from "../utils/time";
@@ -38,20 +39,84 @@ export function MethodsPage() {
     <div>
       <EditorialPageHeader
         compact
+        heroVariant="methodology"
         eyebrow="Scientific Monograph · Protocol v2.0 & Governance"
-        title="Scientific Methodology & Governance"
+        title={
+          <>
+            Scientific <em>Methodology</em> &amp; Governance
+          </>
+        }
         subtitle="Full scientific provenance, clock alignment, weather eligibility, frozen F1 cutpoints, governance gates, selection rules, accepted limitations, and saved model bundle integrity governing Hindcast London V2."
+        rightSlot={
+          <span className="hero-pill hero-pill-gold">
+            <UiIcon name="book" size={14} />
+            <span>Protocol v2.0 · a4-final</span>
+          </span>
+        }
       />
 
       {error && <ErrorBanner error={error} onRetry={() => setRetryCount((n) => n + 1)} />}
       {loading && <LoadingPanel label="Loading scientific methodology and governance metadata..." />}
 
       {methods && (
-        <>
+        <div className="methods-layout">
+          <nav className="methods-toc" aria-label="Methodology sections">
+            <div className="methods-toc-title">
+              <UiIcon name="book" size={14} />
+              <span>Protocol Contents</span>
+            </div>
+            <ul className="methods-toc-list">
+              <li>
+                <a href="#sec-target" className="methods-toc-link">
+                  <UiIcon name="target" size={14} />
+                  <span>1. Target &amp; Panel Scope</span>
+                </a>
+              </li>
+              <li>
+                <a href="#sec-clock" className="methods-toc-link">
+                  <UiIcon name="clock" size={14} />
+                  <span>2. Clock &amp; Weather Alignment</span>
+                </a>
+              </li>
+              <li>
+                <a href="#sec-weather" className="methods-toc-link">
+                  <UiIcon name="shield_check" size={14} />
+                  <span>3. Weather &amp; Exclusions</span>
+                </a>
+              </li>
+              {methods.frozen_f1_cutpoints && (
+                <li>
+                  <a href="#sec-cutpoints" className="methods-toc-link">
+                    <UiIcon name="sliders" size={14} />
+                    <span>4. Frozen F1 Cutpoints</span>
+                  </a>
+                </li>
+              )}
+              {methods.windows && (
+                <li>
+                  <a href="#sec-windows" className="methods-toc-link">
+                    <UiIcon name="calendar" size={14} />
+                    <span>5. Windows &amp; Selection</span>
+                  </a>
+                </li>
+              )}
+              <li>
+                <a href="#sec-gates" className="methods-toc-link">
+                  <UiIcon name="check_circle" size={14} />
+                  <span>6. Governance &amp; Limits</span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+
+          <div className="methods-content">
           {/* 1 & 2. Target & Clock Alignment */}
           <div className="two-col-grid">
-            <section className="card card-accent-left" style={{ "--card-accent": "var(--accent-blue)" } as CSSProperties}>
-              <h2>1. Target Definition &amp; Panel Scope</h2>
+            <section id="sec-target" className="card card-accent-left" style={{ "--card-accent": "var(--accent-blue)" } as CSSProperties}>
+              <div className="section-heading-row" style={{ marginBottom: "0.55rem" }}>
+                <UiIcon name="target" size={19} />
+                <h2>1. Target Definition &amp; Panel Scope</h2>
+              </div>
               <p>
                 <strong>Target:</strong> <span className="mono">{methods.target}</span> ({methods.unit})
               </p>
@@ -67,8 +132,11 @@ export function MethodsPage() {
               </p>
             </section>
 
-            <section className="card card-accent-left" style={{ "--card-accent": "var(--accent-mint)" } as CSSProperties}>
-              <h2>2. Meter Clock &amp; Weather Alignment</h2>
+            <section id="sec-clock" className="card card-accent-left" style={{ "--card-accent": "var(--accent-mint)" } as CSSProperties}>
+              <div className="section-heading-row" style={{ marginBottom: "0.55rem" }}>
+                <UiIcon name="clock" size={19} />
+                <h2>2. Meter Clock &amp; Weather Alignment</h2>
+              </div>
               <p>
                 <strong>Recorded Clock:</strong> {methods.clock.recorded_clock} (
                 <span className="mono">{methods.clock.clock_status}</span>)
@@ -95,8 +163,11 @@ export function MethodsPage() {
           </div>
 
           {/* 3. Predictive Weather Eligibility & Feature Exclusions */}
-          <section className="card card-accent-left" style={{ "--card-accent": "var(--accent-coral)" } as CSSProperties}>
-            <h2>3. Predictive Weather Eligibility &amp; Feature Exclusions</h2>
+          <section id="sec-weather" className="card card-accent-left" style={{ "--card-accent": "var(--accent-coral)" } as CSSProperties}>
+            <div className="section-heading-row" style={{ marginBottom: "0.55rem" }}>
+              <UiIcon name="shield_check" size={19} />
+              <h2>3. Predictive Weather Eligibility &amp; Feature Exclusions</h2>
+            </div>
             <p>
               <strong>Provider &amp; Attribution:</strong> {methods.weather.provider} — {methods.weather.attribution}
             </p>
@@ -132,8 +203,11 @@ export function MethodsPage() {
 
           {/* 4. Frozen F1-Train Cutpoints */}
           {methods.frozen_f1_cutpoints && (
-            <section className="card card-accent-left" style={{ "--card-accent": "var(--accent-lavender)" } as CSSProperties}>
-              <h2>4. Frozen F1-Train Cutpoints &amp; Binning Rules</h2>
+            <section id="sec-cutpoints" className="card card-accent-left" style={{ "--card-accent": "var(--accent-lavender)" } as CSSProperties}>
+              <div className="section-heading-row" style={{ marginBottom: "0.55rem" }}>
+                <UiIcon name="sliders" size={19} />
+                <h2>4. Frozen F1-Train Cutpoints &amp; Binning Rules</h2>
+              </div>
               <p className="page-subtitle">
                 Fitted exclusively on the initial F1 training prefix{" "}
                 <span className="mono">
@@ -204,7 +278,7 @@ export function MethodsPage() {
 
           {/* 5. Evaluation Windows, Selection Rules & Paired Bootstrap */}
           {methods.windows && (
-            <section className="card">
+            <section id="sec-windows" className="card">
               <h2>5. Evaluation Windows, Selection Rules &amp; XAI Tolerances</h2>
               <div className="table-wrap">
                 <table className="data-table">
@@ -293,7 +367,7 @@ export function MethodsPage() {
           )}
 
           {/* 6. Governance Gates & Accepted Limitations */}
-          <div className="two-col-grid">
+          <div id="sec-gates" className="two-col-grid">
             {methods.governance_gates && methods.governance_gates.length > 0 && (
               <section className="card">
                 <h2>6. Governance Approval Gates</h2>
@@ -466,7 +540,8 @@ export function MethodsPage() {
               </Link>
             </div>
           </section>
-        </>
+          </div>
+        </div>
       )}
     </div>
   );

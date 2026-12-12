@@ -1,3 +1,4 @@
+import path from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
@@ -10,9 +11,17 @@ const apiProxy = {
 
 export default defineConfig({
   plugins: [react()],
+  resolve: {
+    alias: {
+      "@ui-assets": path.resolve(__dirname, "../UI_Assets")
+    }
+  },
   server: {
     port: 5173,
-    proxy: apiProxy
+    proxy: apiProxy,
+    fs: {
+      allow: [path.resolve(__dirname, "..")]
+    }
   },
   preview: {
     port: 5173,
