@@ -17,7 +17,7 @@
     "noFallthroughCasesInSwitch": true,
     "baseUrl": ".",
     "paths": {
-      "@ui-assets/*": ["../Hindcast_London_UI_Assets/*"]
+      "@ui-assets/*": ["../UI_Assets/*"]
     }
   },
   "include": ["src"]

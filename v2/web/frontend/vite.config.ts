@@ -13,7 +13,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      "@ui-assets": path.resolve(__dirname, "../Hindcast_London_UI_Assets")
+      "@ui-assets": path.resolve(__dirname, "../UI_Assets")
     }
   },
   server: {
