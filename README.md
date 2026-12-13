@@ -159,3 +159,11 @@ For query parameters and response schemas, see [OpenAPI](v2/web/backend/openapi.
 | Bishoy Ashraf | Machine learning and model comparison |
 | Youssef Wael Mahmoud | Data preparation, analytics, and feature engineering |
 
+
+---
+
+## Project status
+
+**Where this came from.** Team project, five contributors in the commit history; Noura's track was the statistical modelling notebooks under `v2/statistical/`.
+
+**What I checked.** All Python sources compile and all notebooks parse (checked 13 Dec 2026); the React app and the API were not run here, so the interface is unverified.
