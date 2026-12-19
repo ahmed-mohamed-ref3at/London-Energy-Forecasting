@@ -85,6 +85,7 @@ async function runBrowserScript(routePath, scriptFn, viewport = "1280,900") {
   const injectedHtml = baseHtml.replace(
     "</head>",
     `<script>window.addEventListener("DOMContentLoaded", async () => {
+      if(window.self !== window.top)return;
       const delay = (ms) => new Promise((r) => setTimeout(r, ms));
       const waitFor = async (pred, msg, tries = 240) => {
         for (let i = 0; i < tries; i++) {
@@ -201,10 +202,10 @@ after(async () => {
   }
 });
 
-test("C01 Landing preserves 168h historical replay preview, scale figure, and 8 ordered directory cards", async () => {
-  const res = await runBrowserScript("/", async ({ waitFor }) => {
+test("C01 Advanced landing preserves 168h historical replay preview, scale figure, and 8 ordered directory cards", async () => {
+  const res = await runBrowserScript("/advanced", async ({ waitFor }) => {
     await waitFor(
-      () => document.body.textContent.includes("a4-final-v2") && document.querySelectorAll("svg path").length >= 2,
+      () => document.body.textContent.includes("a4-final-v2") && document.querySelector(".midnight-preview-box svg") && document.body.textContent.includes("168h observed history"),
       "Landing failed to load live a4-final-v2 blind forecast preview"
     );
     const text = document.body.textContent;
@@ -692,7 +693,7 @@ test("C08 Error handling and mobile 375px/320px zero-overflow & dark header cont
   });
 
   await runBrowserScript(
-    "/",
+    "/advanced",
     async ({ waitFor }) => {
       await waitFor(() => document.body.textContent.includes("a4-final-v2"), "Mobile landing did not load");
       const overflow = document.documentElement.scrollWidth - window.innerWidth;
@@ -836,4 +837,302 @@ test("C09 Contributors page renders all 6 profiles, exact roles, local WebP avat
     "375,812"
   );
   assert.deepEqual(mob.navLinks, EXPECTED_NAV_ORDER);
+});
+
+test("Standard Mode Campaign Planner enforces blind planning, Option C XAI round-trip, No Campaign exclusions, and Performance tabs", async () => {
+  await runBrowserScript("/?day=2013-02-04", async ({ waitFor }) => {
+    const q = (s) => document.querySelector(s);
+    const qa = (s) => Array.from(document.querySelectorAll(s));
+    const has = (s) => document.body.innerText.includes(s);
+    const ok = (cond, msg) => {
+      if (!cond) throw new Error(msg);
+    };
+
+    await waitFor(() => q(".gridPlot"), "Campaign Planner chart did not load");
+
+    // 1. Two-page primary navigation + product identity + blind pre-reveal state
+    const navLabels = qa(".mainNav a").map((a) => a.textContent.trim());
+    ok(
+      navLabels.length === 2 &&
+        navLabels[0] === "Campaign Planner" &&
+        navLabels[1] === "Performance",
+      `Expected 2 Standard Mode nav links, got: ${navLabels.join(", ")}`
+    );
+    ok(has("Smarter Energy Campaigns"), "Missing approved product identity");
+    ok(has("Actuals hidden") && !q(".lineSwatch.real"), "Pre-reveal chart must be blind");
+    ok(q(".summaryStrip")?.children.length === 3, "Expected exactly 3 summary indicators");
+    ok(has("Higher than ") && has("% of recent daily peaks"), "Missing plain-English percentile");
+
+    // 24h table must expose forecast only (2 columns) before reveal
+    const tableBody = q(".hourlyDetails tbody");
+    ok(
+      tableBody &&
+        tableBody.rows.length === 24 &&
+        tableBody.rows[19].cells.length === 2 &&
+        tableBody.rows[19].cells[1].textContent === "0.830",
+      "Pre-reveal 24h table must show forecast only"
+    );
+
+    // No campaign type pre-selected -> Reveal button disabled
+    const radios = qa('input[name="campaignType"]');
+    ok(radios.length === 3 && radios.every((r) => !r.checked), "Campaign type must not be pre-selected");
+    ok(q(".revealBtn")?.disabled === true, "Reveal button must be disabled before selecting campaign type");
+
+    // 2. Duration change updates suggested window automatically; manual override + switching type preserves hours
+    qa(".timingFieldset .segments button")[2].click(); // 3 hr
+    await waitFor(() => q('select[aria-label="Time window"]')?.options.length === 22, "3hr options not updated");
+
+    // Click hour 00:00 on chart to manually override window to 00:00–03:00
+    q(".hotspots button").click();
+    await waitFor(() => q('select[aria-label="Time window"]')?.value === "0", "Chart click did not update start");
+    ok(has("Use suggested hours"), "Missing restore suggested hours button on manual override");
+    ok(Boolean(q(".suggestedBand")), "Missing suggested window outline when manually overridden");
+
+    // Select Awareness, then switch to Incentive -> manual start 0 must be preserved
+    q('input[name="campaignType"][value="awareness"]').click();
+    await waitFor(() => q(".revealBtn")?.disabled === false, "Reveal should enable after campaign choice");
+    q('input[name="campaignType"][value="incentive"]').click();
+    ok(q('select[aria-label="Time window"]')?.value === "0", "Switching campaign type erased manual hours");
+
+    // 3. Option C Explainable AI + Technical link round-trip preserving planner draft
+    ok(has("Why these hours?"), "Missing Option C XAI section");
+    q(".xaiExpandDetails summary").click();
+    await waitFor(() => qa(".driverItem").length >= 1 && qa(".driverItem").length <= 3, "Expected 1..3 XAI drivers");
+    q(".techXaiLink").click();
+    await waitFor(() => window.location.pathname === "/xai" && has("← Back to Campaign Planner"), "Did not open Advanced XAI with return link");
+    const backBtn = qa("a.btn").find((a) => a.textContent.includes("Back to Campaign Planner"));
+    backBtn.click();
+    await waitFor(() => window.location.pathname === "/" && q(".gridPlot"), "Did not return to Campaign Planner");
+    ok(
+      q('input[name="campaignType"][value="incentive"]')?.checked === true &&
+        q('select[aria-label="Time window"]')?.value === "0",
+      "Planner draft was lost after returning from Advanced Mode XAI"
+    );
+
+    // 4. Reveal timed campaign & verify evaluation
+    q(".revealBtn").click();
+    await waitFor(() => has("Actuals revealed") && q(".review"), "Timed reveal failed");
+    ok(
+      q(".hourlyDetails tbody").rows[19].cells[2]?.textContent === "0.803" &&
+        has("Actual peak occurred outside selected hours"),
+      "Post-reveal evaluation incorrect"
+    );
+
+    // 5. Advance to next day (5 Feb 2013) and log a No Campaign decision
+    q('[aria-label="Next day"]').click();
+    await waitFor(() => has("5 Feb 2013") && has("Actuals hidden"), "Next day did not reset to blind state");
+    q('input[name="campaignType"][value="none"]').click();
+    await waitFor(() => Boolean(q(".skipNoticeCard")), "No Campaign notice missing");
+    ok(!q(".timingFieldset") && !q(".xaiCard") && !q(".selection"), "No Campaign must hide timing, XAI, and chart window");
+    q(".revealBtn").click();
+    await waitFor(() => has("No campaign run on this day"), "No Campaign reveal failed");
+
+    // 6. Verify Performance -> My Decisions (No Campaign excluded from timing metrics) & CSV export
+    q(".secondaryActionLink").click();
+    await waitFor(() => window.location.pathname === "/performance" && qa(".kpiCard").length === 4, "Performance page did not load");
+    const kpiValues = qa(".kpiCard .kpiValue").map((el) => el.textContent.trim());
+    // Days reviewed = 2, Campaigns planned = 1 (excludes No Campaign), Peaks covered = 0.0%
+    ok(kpiValues[0] === "2" && kpiValues[1] === "1" && kpiValues[2] === "0.0%", `Unexpected KPI values: ${kpiValues.join(", ")}`);
+
+    let exportedBlob = null;
+    const origCreateObj = URL.createObjectURL;
+    URL.createObjectURL = (b) => {
+      exportedBlob = b;
+      return "blob:mock";
+    };
+    const origClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {};
+    q(".exportGroup button").click();
+    URL.createObjectURL = origCreateObj;
+    HTMLAnchorElement.prototype.click = origClick;
+    const csvText = exportedBlob ? await exportedBlob.text() : "";
+    ok(
+      csvText.includes("2013-02-04") &&
+        csvText.includes("Incentive Campaign") &&
+        csvText.includes("2013-02-05") &&
+        csvText.includes("No Campaign"),
+      "CSV export missing logged decisions"
+    );
+
+    // 7. Verify Performance -> Compare Strategies (180 shared days, 5 strategies)
+    q("#tab-strategies").click();
+    await waitFor(() => has("Would the same hours work every day?") && qa(".barRow").length === 5, "Compare Strategies did not render 5 strategies");
+    ok(has("180 shared historical days") && has("XGBoost forecast") && has("Ridge forecast"), "Missing 180-day strategy labels");
+
+    // The default fixed start trails the planner at one hour and ties it at four.
+    const durations = qa(".durationFieldset button");
+    const counts = () => qa(".barValueCol span").map((el) => parseInt(el.textContent, 10));
+    durations[0].click();
+    await waitFor(() => counts()[0] === 57 && counts()[4] === 145, "One-hour results did not update");
+    ok(has("88 more peaks"), "One-hour comparison must reflect the selected fixed start");
+    durations[3].click();
+    await waitFor(() => counts()[0] === 179 && counts()[4] === 179, "Four-hour results did not update");
+    ok(has("as many peaks"), "A tie must not be described as a forecast win");
+    q(".strategiesBox details summary").click();
+    await waitFor(() => qa(".strategiesBox details[open] .strategyTable tbody tr").length === 5, "Detailed results missing");
+
+    // 8. How it works dialog opens & closes cleanly
+    q(".helpBtn").click();
+    await waitFor(() => q("dialog[open]"), "How it works dialog did not open");
+    q(".dialogDoneBtn").click();
+    await waitFor(() => !q("dialog[open]"), "How it works dialog did not close");
+  });
+});
+
+test("Standard Mode layout fits phone, tablet, laptop, and desktop widths without horizontal overflow", async () => {
+  await runBrowserScript("/", async ({ waitFor }) => {
+    const frame = document.createElement("iframe");
+    frame.src = "/?day=2013-02-04";
+    frame.style = "width:320px;height:900px;border:0;position:absolute;top:0;left:0";
+    document.body.append(frame);
+
+    const checkNoOverflow = async () => {
+      for (const width of [320, 375, 390, 768, 1024, 1366, 1440]) {
+        frame.style.width = `${width}px`;
+        await waitFor(() => frame.contentWindow.innerWidth === width, "Iframe width did not resize");
+        const doc = frame.contentDocument;
+        const pageOverflow = doc.documentElement.scrollWidth - frame.contentWindow.innerWidth;
+        if (pageOverflow > 2) {
+          throw new Error(`Document horizontal overflow at ${width}px: +${pageOverflow}px`);
+        }
+        const overflowing = Array.from(
+          doc.querySelectorAll(
+            ".topHeader,.wrap,.summaryStrip,.desk,.plotCard,.gridPlot,.peak aside,.box,.chartFoot,.perfTabs"
+          )
+        ).filter((el) => el.scrollWidth > el.clientWidth + 2);
+        if (overflowing.length) {
+          throw new Error(
+            `Component overflow at ${width}px: ${overflowing
+              .map((w) => `${w.className} (${w.scrollWidth}/${w.clientWidth})`)
+              .join(", ")}`
+          );
+        }
+      }
+    };
+
+    const q = (s) => frame.contentDocument?.querySelector(s);
+    await waitFor(() => q(".gridPlot"), "Planner chart missing in responsive frame");
+    await checkNoOverflow();
+
+    q(".xaiExpandDetails summary").click();
+    q(".pastWeekDetails summary").click();
+    await waitFor(() => q(".heat"), "Past week heatmap missing");
+    await checkNoOverflow();
+
+    q('input[name="campaignType"][value="awareness"]').click();
+    q(".revealBtn").click();
+    await waitFor(() => q(".review"), "Post-reveal panel missing");
+    await checkNoOverflow();
+
+    q(".mainNav a:nth-child(2)").click();
+    await waitFor(() => q(".kpiGrid"), "Performance My Decisions missing");
+    await checkNoOverflow();
+
+    q("#tab-strategies").click();
+    await waitFor(() => q(".barList"), "Performance Compare Strategies missing");
+    await checkNoOverflow();
+  });
+});
+
+test("Standard Mode preserves legacy decision logs without fabricating types and redirects legacy URLs (/patterns, /log)", async () => {
+  await runBrowserScript("/patterns?day=2013-02-04", async ({ waitFor }) => {
+    const q = (s) => document.querySelector(s);
+    const ok = (cond, msg) => {
+      if (!cond) throw new Error(msg);
+    };
+
+    // /patterns?day=2013-02-04 redirects to /?day=2013-02-04&week=1 with past week expanded
+    await waitFor(
+      () =>
+        window.location.pathname === "/" &&
+        window.location.search.includes("day=2013-02-04") &&
+        q(".pastWeekDetails[open]") &&
+        q(".heat"),
+      "Legacy /patterns redirect did not open Campaign Planner with past week expanded"
+    );
+    ok(
+      q(".heat").children.length === 8 && !q(".pastWeekDetails tbody").textContent.includes("4 Feb"),
+      "Past week heatmap must strictly exclude target day 4 Feb"
+    );
+  });
+
+  await runBrowserScript("/log?day=2013-02-04", async ({ waitFor }) => {
+    // Seed legacy v1 record on DOMContentLoaded before /api/meta resolves
+    localStorage.setItem(
+      "hindcast-decisions-v1-a4-final-v2",
+      JSON.stringify([
+        {
+          day: "2013-02-04T00:00:00",
+          start: 18,
+          length: 2,
+          peak: 19,
+          best: 18,
+          share: 100,
+          note: "Legacy pre-migration decision"
+        }
+      ])
+    );
+
+    const q = (s) => document.querySelector(s);
+    const has = (s) => document.body.innerText.includes(s);
+    await waitFor(
+      () =>
+        window.location.pathname === "/performance" &&
+        has("Legacy replay (type not recorded)") &&
+        has("Legacy pre-migration decision"),
+      "Legacy /log redirect or legacy storage migration failed"
+    );
+
+    // Click Replay -> must open Campaign Planner blind (Actuals hidden)
+    q(".replayLink").click();
+    await waitFor(
+      () => window.location.pathname === "/" && has("Actuals hidden") && !q(".review"),
+      "Replay from log must start with actuals hidden"
+    );
+  });
+});
+
+test("Theme follows the system, survives a new document and preserves blind and revealed decisions", async () => {
+  await runBrowserScript("/", async ({ waitFor }) => {
+    const q = (selector) => document.querySelector(selector);
+    const check = (value, message) => { if (!value) throw new Error(message); };
+    const toggle = await waitFor(() => q(".gridPlot") && q(".themeToggle"), "Missing planner or theme switch");
+    const current = () => document.documentElement.dataset.theme;
+    const initial = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    const other = initial === "dark" ? "light" : "dark";
+    const series = () => [...document.querySelectorAll(".gridPlot path[stroke]")].map(p => getComputedStyle(p).stroke);
+    check(current() === initial, "First visit must follow the system");
+    check(toggle.matches('button[aria-label="Dark mode"]') && toggle.tabIndex === 0, "Theme control needs a name and keyboard access");
+    check(series().length === 1 && series()[0] !== "none", "Expected a visible forecast only");
+    const originalStroke = series()[0];
+    q('input[value="incentive"]').click();
+    q(".hotspots button:nth-child(16)").click();
+    await waitFor(() => q(".windowSelectLabel select").value === "15", "Time adjustment failed");
+    toggle.focus();
+    toggle.click();
+    await waitFor(() => current() === other && toggle.getAttribute("aria-pressed") === String(other === "dark"), "Theme state mismatch");
+    check(document.activeElement === toggle, "Focus lost during toggle");
+    check(localStorage.getItem("hindcast-theme") === other, "Theme preference missing");
+    check(series().length === 1 && series()[0] !== originalStroke && !q(".review"), "Forecast should adapt and stay blind");
+    check(q('input[value="incentive"]').checked && q(".windowSelectLabel select").value === "15", "Draft changed");
+
+    const frame = document.createElement("iframe");
+    frame.width = "390";
+    frame.height = "844";
+    frame.src = "/";
+    document.body.append(frame);
+    const phone = await waitFor(() => frame.contentDocument?.querySelector(".gridPlot") && frame.contentDocument, "Phone planner failed");
+    check(phone.documentElement.dataset.theme === other, "Saved choice lost on next visit");
+    const plot = phone.querySelector(".gridPlot").getBoundingClientRect();
+    const button = phone.querySelector(".revealBtn").getBoundingClientRect();
+    check(button.bottom < plot.top && button.bottom < 940 && plot.height >= 125, "Phone decision order or chart height regressed");
+    frame.remove();
+
+    q(".revealBtn").click();
+    await waitFor(() => q(".review"), "Reveal failed");
+    toggle.click();
+    await waitFor(() => current() === initial && q(".review"), "Result lost on theme change");
+    check(series().length === 2 && series()[0] !== series()[1], "Forecast and recorded demand must be distinct");
+    check(q(".gridPlot path[stroke-dasharray]"), "Forecast needs a non-colour cue after reveal");
+  });
 });

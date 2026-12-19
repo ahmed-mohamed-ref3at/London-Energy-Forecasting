@@ -2,7 +2,8 @@ import { CSSProperties, FormEvent, Fragment, useEffect, useMemo, useState } from
 import { Link, useSearchParams } from "react-router-dom";
 import { ApiClientError, fetchEngineering, fetchFeatures } from "../api/client";
 import { AnimatedCounter } from "../components/AnimatedCounter";
-import { EnergyWaveOverlay } from "../components/EnergyWaveOverlay";
+import { PageHero } from "../components/PageHero";
+import { Reveal } from "../components/Reveal";
 import {
   ARCHITECTURE_NODES,
   ArchitectureDiagram,
@@ -20,7 +21,6 @@ import { UiIcon } from "../components/UiIcon";
 import "../styles/engineering.css";
 import { EngineeringData, FeaturesData } from "../types/api";
 import { formatFixed, METHOD_LABELS } from "../utils/time";
-import { HERO_BACKGROUNDS } from "../utils/uiAssets";
 
 const VALID_NODES = new Set<ArchitectureNodeId>([
   "raw",
@@ -274,33 +274,18 @@ export function EngineeringPage() {
         </div>
       )}
 
-      {/* ================================================================= */}
-      {/* 1. CINEMATIC ENGINEERING HERO (Cartographic Meridian Plate Asset) */}
-      {/* ================================================================= */}
-      <section className="eng-hero" aria-labelledby="eng-hero-title">
-        <img
-          src={HERO_BACKGROUNDS.engineering}
-          alt=""
-          aria-hidden="true"
-          loading="eager"
-          decoding="async"
-          className="eng-hero-img"
-        />
-        <div className="eng-hero-scrim" aria-hidden="true" />
-        <EnergyWaveOverlay />
-        <div className="eng-hero-top">
-          <div>
-            <div className="eng-eyebrow">DATA ENGINEERING AT SCALE</div>
-            <h1 id="eng-hero-title" className="eng-hero-title">
-              Data <em style={{ fontStyle: "italic", color: "var(--accent-gold)" }}>Engineering</em>
-            </h1>
-            <p className="eng-hero-subtitle">167.9M Smart-Meter Readings. Engineered for Prediction.</p>
-            <p className="eng-hero-desc">
-              A reproducible PySpark and Parquet pipeline built for scale, integrity, and leakage-safe historical
-              forecasting.
-            </p>
-          </div>
-
+      {/* 1. UNIFIED PAGE HERO */}
+      <PageHero
+        titleId="eng-hero-title"
+        eyebrow="Data Engineering at Scale"
+        title={
+          <>
+            Data <em>Engineering</em>
+          </>
+        }
+        subtitle="167.9M Smart-Meter Readings. Engineered for Prediction. A reproducible PySpark and Parquet pipeline built for scale, integrity, and leakage-safe historical forecasting."
+        heroVariant="engineering"
+        rightSlot={
           <div className="eng-tech-stack" aria-label="Pipeline technology stack">
             {["Python", "PySpark", "Apache Parquet", "Pandas", "NumPy", "PyArrow"].map((tech) => (
               <span key={tech} className="eng-tech-pill">
@@ -308,10 +293,12 @@ export function EngineeringPage() {
               </span>
             ))}
           </div>
-        </div>
+        }
+      />
 
-        <div className="eng-hero-metrics" aria-label="Key pipeline scale metrics">
-          <div className="eng-hero-metric" style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+      <Reveal>
+        <section className="eng-hero-metrics" aria-label="Key pipeline scale metrics" style={{ marginBottom: "1.5rem" }}>
+          <div className="kpi-card" style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
             <UiIcon name="database" size={24} tone="gold" />
             <div>
               <div className="eng-hero-metric-val">
@@ -320,7 +307,7 @@ export function EngineeringPage() {
               <div className="eng-hero-metric-label">Audited raw readings</div>
             </div>
           </div>
-          <div className="eng-hero-metric" style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+          <div className="kpi-card" style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
             <UiIcon name="layers" size={24} tone="cyan" />
             <div>
               <div className="eng-hero-metric-val">
@@ -329,7 +316,7 @@ export function EngineeringPage() {
               <div className="eng-hero-metric-label">Source files</div>
             </div>
           </div>
-          <div className="eng-hero-metric" style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+          <div className="kpi-card" style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
             <UiIcon name="users" size={24} tone="emerald" />
             <div>
               <div className="eng-hero-metric-val">
@@ -338,7 +325,7 @@ export function EngineeringPage() {
               <div className="eng-hero-metric-label">Participating households</div>
             </div>
           </div>
-          <div className="eng-hero-metric" style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+          <div className="kpi-card" style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
             <UiIcon name="shield_check" size={24} tone="emerald" />
             <div>
               <div className="eng-hero-metric-val">
@@ -347,8 +334,8 @@ export function EngineeringPage() {
               <div className="eng-hero-metric-label">Valid readings retained</div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </Reveal>
 
       {engError && <ErrorBanner error={engError} onRetry={() => setEngRetry((n) => n + 1)} />}
 

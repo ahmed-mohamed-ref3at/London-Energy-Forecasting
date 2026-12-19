@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 5173",
+    "test:unit": "node --test tests/planner-logic.test.mjs tests/model-performance-scale.test.mjs tests/analytics-filter-state.test.mjs",
     "test:analytics": "node --test tests/analytics-filter-state.test.mjs",
     "test:e2e": "node --test tests/functional-release.test.mjs"
   },

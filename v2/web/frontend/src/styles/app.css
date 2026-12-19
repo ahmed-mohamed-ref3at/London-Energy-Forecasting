@@ -103,7 +103,7 @@
   --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Typography Families */
-  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
@@ -1275,7 +1275,7 @@ table.data-table tr:last-child td {
 .midnight-hero-bg {
   position: absolute;
   inset: 0;
-  background-image: url("/images/westminster-royal-midnight.jpg");
+  background-image: none;
   background-size: cover;
   background-position: 68% 36%;
   filter: saturate(1.04) contrast(1.03);

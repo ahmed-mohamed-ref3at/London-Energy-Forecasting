@@ -1,0 +1,1120 @@
+body:has(.peak),
+html:has(.peak) {
+  background: var(--workspace-bg);
+  scroll-padding-top: 12px;
+}
+
+/* Protected Advanced Mode return pill */
+.modeBack {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  margin: 18px auto 0;
+}
+.modeBack a {
+  display: inline-flex;
+  padding: 8px 18px;
+  border: 1px solid #54bdb2;
+  border-radius: 30px;
+  background: #0b2834;
+  color: #92f2d5;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.peak {
+  --ink: #121d38;
+  --pad: clamp(20px, 2vw, 28px);
+  --ink-strong: #101a35;
+  --muted: #586681;
+  --accent: #2b53ea;
+  --accent-dark: #1639b7;
+  --accent-soft: #eef2ff;
+  --forecast-blue: #315bf5;
+  --line: #e1e6ef;
+  --surface: #ffffff;
+  --surface-alt: #f7fafb;
+  --observed: #008772;
+  --heat-empty: #e5e9ed;
+  --heat-rgb: 36, 79, 203;
+  --input-edge: #d4dbea;
+  --window: #eae7ff;
+  --window-edge: #8466ee;
+  --switch-track: #f0f2f8;
+  --switch-active: white;
+  --note-bg: #f0f5ff;
+  --note-ink: #314466;
+  background: var(--workspace-bg);
+  color: var(--ink);
+  font: 15.5px/1.5 "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  overflow-x: clip;
+}
+
+.peak *,
+.peak *::before,
+.peak *::after {
+  box-sizing: border-box;
+}
+
+.peak :is(h1, h2, h3, p, fieldset, legend, blockquote, ul, ol) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font-family: inherit;
+}
+
+.peak h1 {
+  font: 700 clamp(28px, 2.5vw, 36px) / 1.18 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -.045em;
+  color: var(--ink-strong);
+}
+
+.peak h2 {
+  font-size: 19px;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+  color: var(--ink-strong);
+}
+
+.peak h3 {
+  font-size: 15.5px;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  font-weight: 650;
+  color: var(--ink-strong);
+}
+
+.peak p {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.52;
+  margin: 6px 0 0;
+}
+
+.peak code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12.5px;
+  background: #eef3f7;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--ink);
+}
+
+.peak a,
+.peak button,
+.peak summary {
+  font: 600 14px/1.35 "Segoe UI", system-ui, Arial, sans-serif;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.peak a,
+.peak button,
+.peak .row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.peak .row {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.peak .wrapGap {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.peak .spread {
+  justify-content: space-between;
+}
+
+.peak button {
+  border: 0;
+  background: none;
+  border-radius: 8px;
+  padding: 7px 10px;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.peak button:not(:disabled):hover {
+  background: var(--accent-soft);
+}
+
+.peak button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.peak :is(a, button, select, summary, textarea, input):focus-visible,
+.peak .dates label:focus-within {
+  outline: 3px solid #c2590a;
+  outline-offset: 2px;
+}
+
+.peak a:hover,
+.peak summary:hover {
+  color: var(--accent-dark);
+  text-decoration: underline;
+}
+
+.peak .lucide {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  stroke-width: 1.9;
+}
+
+.peak .wrap {
+  width: min(1220px, 92%);
+  margin-inline: auto;
+}
+
+.peak .mainContent {
+  flex: 1;
+  padding-bottom: 12px;
+}
+
+.peak .jump {
+  position: absolute;
+  top: -120px;
+  left: 12px;
+  background: var(--surface);
+  color: var(--ink-strong);
+  border: 2px solid var(--ink-strong);
+  border-radius: 8px;
+  padding: 10px 14px;
+  z-index: 20;
+}
+.peak .jump:focus {
+  top: 8px;
+}
+
+/* Standard navigation and workspace */
+.peak .topHeader {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.peak .headerInner { min-height: 72px; }
+.peak .brand {
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -.045em;
+  gap: 10px;
+}
+.peak .brand img { width: 36px; height: 36px; }
+.peak .mainNav { gap: 28px; align-self: stretch; }
+.peak .mainNav a {
+  height: 100%;
+  position: relative;
+  font-size: 15px;
+  color: var(--muted);
+}
+.peak .mainNav a[aria-current], .peak .mainNav a:hover { color: var(--accent); }
+.peak .mainNav a[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 4px 4px 0 0;
+}
+.peak :is(.mainNav a,.brand,.advanced,.primary):hover { text-decoration: none; }
+.peak .actions { gap: 14px; }
+.peak .helpBtn { color: var(--muted); }
+.peak .advanced, .peak .secondaryBtn, .peak .shuffle {
+  background: var(--surface);
+  border: 1px solid var(--input-edge);
+  color: var(--ink);
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+.peak .advanced:hover { border-color: var(--accent); color: var(--accent); }
+.peak .datebar, .peak .perfHeader { padding: 30px 0 24px; }
+.peak .datebar p { font-size: 16px; margin-top: 5px; }
+.peak .simBadge { font-size: 13px; color: var(--muted); margin-bottom: 7px; gap: 6px; font-weight: 600; }
+.peak .simBadge svg { width: 15px; height: 15px; }
+.peak .shuffle { padding: 11px; }
+.peak .desk {
+  display: grid;
+  grid-template-columns: minmax(0,1.65fr) minmax(370px,1fr);
+  grid-template-rows: max-content 1fr;
+  column-gap: 22px;
+  align-items: start;
+}
+.peak .demandPanel, .peak aside, .peak .box, .peak .kpiGrid {
+  background: var(--surface);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 10px rgb(25 47 103 / 4%);
+  min-width: 0;
+}
+.peak .desk > aside { grid-column: 2; grid-row: 1 / span 2; }
+.peak .demandPanel {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  border-radius: 0 0 18px 18px;
+  border-top: 0;
+}
+.peak .trialScale { display: block; color: var(--muted); font-size: 13px; margin-top: 5px; }
+.peak .box, .peak aside { padding: var(--pad); }
+.peak .statusBox, .peak .emptyStateBox {
+  text-align: center;
+  padding-block: 60px;
+  margin-top: 24px;
+}
+.peak :is(.emptyStateBox,.statusBox,[role=alert]) :is(a,button) { margin-top: 20px; }
+.peak .alertBanner, .peak .inlineError { background: #fff0dc; color: #753819; padding: 12px; border-radius: 8px; }
+
+/* The recommendation and explanation share a single disclosure. */
+.peak .xaiCard { position: relative; background: #172d88; border-radius: 17px 17px 0 0; }
+.peak .recommendation {
+  position: relative;
+  isolation: isolate;
+  background: #172d88;
+  color: white;
+  border-radius: 17px 17px 0 0;
+  overflow: hidden;
+}
+.peak .river {
+  position: absolute;
+  height: 100%;
+  width: auto;
+  right: 0;
+  bottom: 0;
+  z-index: -2;
+}
+.peak .recommendation::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(95deg,#152775 0%,#192f8d 31%,rgb(23 45 136 / 93%) 42%,transparent 68%);
+  z-index: -1;
+}
+.peak .recCopy { padding: 21px var(--pad) 54px; }
+.peak .skipped .recCopy { padding-bottom: 30px; }
+.peak .recCopy span { font-size: 15px; font-weight: 600; gap: 9px; }
+.peak .recCopy svg { color: #a3d7ff; width: 20px; height: 20px; }
+.peak .recCopy strong {
+  font-size: clamp(36px,3.45vw,50px);
+  display: block;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+  margin: 3px 0 7px;
+}
+.peak .recCopy p { max-width: min(54%,365px); color: #eef2ff; font-size: 14px; line-height: 1.44; }
+.peak .xaiExpandDetails summary {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  position: absolute;
+  transform: translateY(-100%);
+  padding: 8px 0 19px;
+  left: var(--pad);
+  color: white;
+}
+.peak :is(.noteDetails,.xaiExpandDetails,.pastWeekDetails) summary::-webkit-details-marker { display: none; }
+.peak details[open] > summary .lucide-chevron-down { transform: rotate(180deg); }
+.peak .xaiDriversBody { padding: 4px var(--pad) 18px; background: #f5f8ff; border-bottom: 1px solid var(--line); }
+.peak .driverItem { padding: 13px 0; border-bottom: 1px solid var(--line); }
+.peak .driverTop { flex-wrap: wrap; gap: 4px; }
+.peak .driversGrid > p { font-size: 14px; margin-block: 14px 3px; }
+.peak .directionTag { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; color: #2452cc; }
+.peak .dir-lowered { color: #713bb5; }
+.peak .xaiFooterBar { flex-wrap: wrap; padding-top: 12px; font-size: 13px; color: var(--muted); }
+.peak .xaiBoundaryNote { flex: 1 1 280px; }
+
+/* Demand chart */
+.peak .plotCard { flex: 1; display: flex; flex-direction: column; padding: 20px var(--pad) 14px; min-width: 0; }
+.peak .plotHead { align-items: baseline; }
+.peak .forecastSummary { margin: 0 var(--pad); padding: 13px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.peak .forecastSummary .row { flex-wrap: wrap; gap: 6px; }
+.peak .forecastSummary svg { color: var(--accent); }
+.peak .forecastSummary p { font-size: 13px; }
+.peak .percentile { color: var(--muted); margin-left: 6px; padding-left: 12px; border-left: 1px solid #c6ceda; }
+.peak .textInfoBtn { padding: 5px; }
+.peak .hourlyDetails summary { font-size: 13px; }
+.peak .hourlyDetails[open] .tableWrap { max-height: 330px; margin-block: 12px; }
+/* How it works modal dialog */
+.peak dialog {
+  width: min(540px, 94vw);
+  padding: 24px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 18px 42px rgba(9, 29, 49, 0.22);
+}
+.peak dialog::backdrop {
+  background: rgba(9, 29, 49, 0.56);
+}
+.peak .dialogHeader {
+  margin-bottom: 14px;
+}
+.peak .iconCloseBtn {
+  color: var(--muted);
+  padding: 6px;
+}
+.peak .dialogSteps {
+  padding-left: 20px;
+  margin-bottom: 14px;
+}
+.peak .dialogSteps li {
+  margin-bottom: 10px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.peak .dialogNotes {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+.peak .dialogNotes p {
+  margin: 0;
+  font-size: 13.5px;
+}
+.peak .dialogNotes p + p {
+  margin-top: 8px;
+}
+.peak .dialogFooter {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.peak .dialogDoneBtn {
+  width: auto !important;
+  margin: 0 !important;
+  padding: 9px 18px !important;
+}
+
+.peak .dates {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 9px;
+  gap: 0;
+}
+.peak .dates button {
+  padding: 8px 10px;
+  color: var(--ink);
+  border-radius: 8px;
+}
+.peak .dates .dateSelectLabel {
+  border-inline: 1px solid var(--line);
+  position: relative;
+  padding: 6px 13px;
+  font-weight: 650;
+  font-size: 14px;
+  color: var(--ink-strong);
+  cursor: pointer;
+}
+.peak .dates select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  margin: 0;
+}
+.peak .plotCard:has(.actualPin) .gridPlot { margin-top: 68px; }
+.peak .status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  padding: 4px 0;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.peak .status svg {
+  width: 13.5px;
+  height: 13.5px;
+}
+.peak .status.open {
+  color: #007464;
+}
+
+.peak .unit {
+  margin: 3px 0 12px;
+  font-size: 13.5px;
+}
+
+.peak .key {
+  gap: 16px;
+  font-size: 13.5px;
+  color: var(--ink);
+  flex-wrap: wrap;
+}
+.peak .key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.peak .lineSwatch {
+  display: inline-block;
+  width: 20px;
+  height: 3px;
+  border-radius: 2px;
+}
+.peak .lineSwatch.forecastSwatch {
+  background: var(--forecast-blue);
+}
+.peak .lineSwatch.forecastSwatch.dashed {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--forecast-blue) 0 6px,
+    transparent 6px 10px
+  );
+}
+.peak .lineSwatch.real {
+  background: var(--observed);
+  height: 3.5px;
+}
+.peak .windowSwatch {
+  display: inline-block;
+  width: 14px;
+  height: 12px;
+  border-radius: 3px;
+}
+.peak .windowSwatch.chosen {
+  background: var(--window);
+  border: 1px solid var(--window-edge);
+}
+.peak .windowSwatch.suggested {
+  background: rgba(29, 99, 200, 0.07);
+  border: 1.5px dashed var(--forecast-blue);
+}
+
+.peak .gridPlot {
+  position: relative;
+  flex: 1 0 auto;
+  min-height: 172px;
+  margin: 50px 9px 38px 38px;
+}
+.peak .rule {
+  position: absolute;
+  width: 100%;
+  border-top: 1px dashed #dce5ec;
+}
+.peak .rule span,
+.peak .tick {
+  position: absolute;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1;
+}
+.peak .rule span {
+  right: calc(100% + 9px);
+  transform: translateY(-50%);
+}
+.peak .tick {
+  top: calc(100% + 11px);
+  transform: translateX(-50%);
+}
+.peak .gridPlot .tick:last-of-type {
+  transform: translateX(-85%);
+}
+
+.peak .selection {
+  position: absolute;
+  inset-block: 0;
+  background: var(--window);
+  border-inline: 1.5px solid var(--window-edge);
+}
+.peak .suggestedBand {
+  position: absolute;
+  inset-block: 0;
+  background: rgba(29, 99, 200, 0.06);
+  border-inline: 1.5px dashed var(--forecast-blue);
+}
+
+.peak .gridPlot svg,
+.peak .hotspots {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.peak .hotspots button {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border-radius: 0;
+}
+.peak .hotspots button:not(:disabled):hover {
+  background: #254ff00d;
+}
+
+.peak .peakPin {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--surface);
+  pointer-events: none;
+}
+.peak .peakPin.forecastPin {
+  background: var(--forecast-blue);
+}
+.peak .peakPin.actualPin, .peak .actualPin ~ .cursor i {
+  background: var(--observed);
+}
+
+.peak .cursor {
+  position: absolute;
+  bottom: 0;
+  border-left: 1px dashed #6473a3;
+  pointer-events: none;
+}
+.peak .cursor i {
+  position: absolute;
+  top: -6px;
+  left: -6.5px;
+  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--surface);
+  background: var(--accent);
+  box-shadow: 0 0 0 2px #3454ff32;
+}
+
+.peak .bubble {
+  transform: translate(-50%, calc(-100% - 12px));
+  position: absolute;
+  z-index: 2;
+  background: var(--ink-strong);
+  border-radius: 8px;
+  text-align: center;
+  white-space: nowrap;
+  padding: 6px 11px;
+  color: var(--surface);
+  line-height: 1.35;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(9, 29, 49, 0.22);
+}
+.peak .bubbleActual {
+  color: #8ce9d5;
+}
+.peak .bubbleForecast {
+  color: #cde2ff;
+}
+
+.peak .chartFoot {
+  padding-top: 6px;
+  margin-top: auto;
+  font-size: 13.5px;
+  color: var(--muted);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.peak .chartHint {
+  gap: 6px;
+}
+.peak .hourlyDetails[open] {
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* Campaign choices */
+.peak .planningControls, .peak .review { display: grid; gap: 18px; }
+.peak fieldset { min-width: 0; }
+.peak legend, .peak .windowSelectLabel, .peak .fixedSelectField, .peak .inlineField {
+  display: block;
+  font-weight: 600;
+  font-size: 15px;
+}
+.peak .campaignChoiceFieldset legend {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -.035em;
+  margin-bottom: 16px;
+}
+.peak .choiceStack { display: grid; gap: 9px; }
+.peak .choiceCard {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--input-edge);
+  border-radius: 12px;
+  gap: 13px;
+  padding: 13px 14px;
+  cursor: pointer;
+}
+.peak .choiceCard:hover { border-color: #8da7ff; }
+.peak .choiceCard.selected { border-color: var(--accent); box-shadow: inset 0 0 0 .5px var(--accent); background: #f4f7ff; }
+.peak .choiceCard input { order: 1; width: 18px; height: 18px; margin: 0 0 0 auto; flex: none; accent-color: var(--accent); cursor: pointer; }
+.peak .choiceIcon { width: 40px; height: 40px; padding: 10px; border-radius: 11px; color: var(--accent); background: #ebf1ff; }
+.peak .choiceCard:nth-child(2) svg { color: #7646ce; background: #f3edff; }
+.peak .choiceCard:nth-child(3) svg { color: #56637b; background: #f0f2f7; }
+.peak .choiceText { line-height: 1.38; }
+.peak .choiceText strong { font-size: 16px; font-weight: 650; }
+.peak .choiceText span { display: block; font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+.peak .segments { background: var(--switch-track); border-radius: 11px; padding: 4px; gap: 4px; margin-top: 8px; }
+.peak .segments button { flex: 1; color: var(--muted); padding: 9px 4px; }
+.peak .segments button[aria-pressed=true] { background: var(--switch-active); box-shadow: 0 1px 4px #22376026; color: var(--accent); font-weight: 700; }
+.peak .windowSelectLabel { margin-top: 17px; }
+.peak .compactTime { display: none; }
+.peak .fieldLabel { display: block; font-weight: 600; font-size: 15px; }
+.peak select, .peak textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--input-edge);
+  border-radius: 10px;
+  margin-top: 8px;
+  display: block;
+  color: var(--ink);
+  background: var(--surface);
+  font: inherit;
+  font-size: 14px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.peak textarea { cursor: text; resize: vertical; min-height: 90px; }
+.peak .noteDetails summary { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+.peak .noteDetails summary:hover { color: var(--accent); }
+.peak .skipNoticeCard, .peak .manualOverrideBox, .peak .reviewFeedback, .peak .personalCheckOutcome, .peak .strategySummaryNote {
+  background: var(--note-bg);
+  padding: 14px 16px;
+  color: var(--note-ink);
+  border-radius: 10px;
+  font-size: 14px;
+}
+.peak .manualOverrideBox { margin-top: 10px; }
+.peak .manualOverrideBox p { margin: 0; font-size: 14px; }
+.peak .restoreBtn { padding: 8px 0 0; }
+.peak .primary {
+  background: var(--accent);
+  color: white;
+  border-radius: 11px;
+  height: 50px;
+  padding: 0 22px;
+  font-size: 16px;
+  font-weight: 650;
+  gap: 10px;
+}
+.peak .primary:not(:disabled):hover { background: var(--accent-dark); color: white; }
+.peak .primary:disabled { opacity: 1; background: #4865c7; color: white; }
+.peak .revealHelper { font-size: 13px; color: var(--muted); margin-top: -8px; text-align: center; }
+.peak .eyebrow { color: var(--accent); font-weight: 600; font-size: 14px; }
+.peak .review h2 { font-size: 26px; letter-spacing: -.035em; }
+.peak .review h2:focus { outline: none; }
+.peak .evalRow { display: flex; justify-content: space-between; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.peak .evalRow span { color: var(--muted); }
+.peak .evalRow b { text-align: right; }
+.peak .postRevealActions { display: grid; gap: 16px; }
+.peak aside { scroll-margin: 12px; }
+.peak .pastWeekDetails { margin-top: 22px; padding-block: 18px; }
+.peak .pastWeekDetails summary { color: var(--ink); font-size: 16px; gap: 12px; }
+.peak .pastWeekDetails summary span { font-weight: 400; font-size: 14px; color: var(--muted); }
+.peak .pastWeekDetails svg:first-child { color: var(--accent); }
+.peak .pastWeekDetails .lucide-chevron-down { margin-left: auto; }
+.peak .impactCard { gap: 14px; margin: 26px auto 0; }
+.peak .impactCard svg { color: var(--accent); width: 26px; height: 26px; }
+.peak .impactCard h2 { font-size: 16px; }
+.peak .impactCard p { margin-top: 3px; font-size: 14px; }
+/* 6. Integrated Past Week Insights */
+.peak .subtleNote {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.peak .pastWeekSummaryGrid {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+}
+.peak .pastWeekSummaryGrid.threeCols {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.peak .pastWeekSummaryGrid.twoCols {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.peak .miniStat {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.peak .miniStat span {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.peak .miniStat strong {
+  font-size: 17px;
+  color: var(--ink-strong);
+}
+.peak .miniStat small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.peak .patternsDetail {
+  margin-top: 10px;
+}
+.peak .heat {
+  margin: 14px 0;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.peak .heat > div {
+  display: grid;
+  min-width: 780px;
+  grid-template-columns: 104px repeat(24, 1fr);
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 3px;
+  font-size: 13px;
+}
+.peak .heat button {
+  font-size: 12px;
+  border-radius: 4px;
+  padding: 0;
+  height: 34px;
+}
+.peak .heat > div + div button {
+  color: var(--surface);
+}
+.peak .heat button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px #d97706;
+}
+.peak .heatInspectBar {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+/* Tables & Footer */
+.peak .tableWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.peak table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+  font-size: 13.5px;
+  text-align: left;
+}
+.peak caption {
+  text-align: left;
+  font-size: 12.5px;
+  color: var(--muted);
+  padding-bottom: 6px;
+}
+.peak :is(th, td) {
+  padding: 9px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.peak thead th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  background: var(--surface-alt);
+}
+.peak tbody tr.inWindowRow th,
+.peak tbody tr.inWindowRow td {
+  background: #eaf0ff;
+}
+
+.peak .siteFooter {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding: 18px 0 26px;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.peak .footerLinks {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* Performance */
+.peak .perfTabs {
+  display: flex;
+  width: fit-content;
+  background: var(--switch-track);
+  padding: 4px;
+  border-radius: 12px;
+  margin-bottom: 22px;
+}
+.peak .perfTabBtn { color: var(--muted); padding: 11px 19px; }
+.peak .perfTabBtn.active { color: var(--accent); background: var(--switch-active); box-shadow: 0 2px 4px #17275f14; }
+.peak .decisionsStack { display: grid; gap: 20px; grid-template-columns: minmax(0,1fr); }
+.peak .kpiGrid { display: grid; grid-template-columns: repeat(4,1fr); padding: 24px 0; gap: 18px 0; }
+.peak .kpiCard { padding: 0 var(--pad); display: flex; flex-direction: column; gap: 4px; }
+.peak .kpiCard + .kpiCard { border-left: 1px solid var(--line); }
+.peak .kpiLabel { font-weight: 600; }
+.peak .kpiValue { font-size: 32px; letter-spacing: -.04em; color: var(--accent); }
+.peak .kpiMeta { font-size: 13px; color: var(--muted); }
+.peak .filterBar, .peak .controlPair, .peak .strategyControls {
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: end;
+  margin: 20px 0;
+}
+.peak .filterIconLabel { display: inline-flex; align-items: center; gap: 7px; padding: 12px 0; }
+.peak .logTopBar, .peak .decisionCardHead { flex-wrap: wrap; }
+.peak .decisionCard { padding: 18px 0; border-top: 1px solid var(--line); }
+.peak .decisionCard:last-child { padding-bottom: 0; }
+.peak .decisionCard p, .peak .decisionNote { font-size: 14px; margin-top: 12px; }
+.peak .decisionNote { overflow-wrap: anywhere; padding-left: 12px; border-left: 3px solid #96a9d9; }
+.peak .pillBadge { background: #edf2fa; color: #495571; padding: 4px 9px; font-size: 13px; border-radius: 7px; }
+.peak .outcome-covered { color: #046554; background: #dcf6ee; }
+.peak .outcome-missed { color: #8a4f08; background: #fff2e3; }
+.peak .strategiesHead h2 { font-size: 23px; }
+.peak .durationFieldset { width: 260px; }
+.peak .strategyControls { gap: 24px; padding-bottom: 21px; border-bottom: 1px solid var(--line); }
+.peak .barList { display: grid; gap: 15px; margin: 20px 0 24px; }
+.peak .barRow { display: grid; grid-template-columns: minmax(280px,26%) 1fr 172px; align-items: center; gap: 20px; }
+.peak .barStrategyName, .peak .barValueCol { display: flex; gap: 10px; align-items: baseline; font-weight: 600; font-size: 15px; }
+.peak .barValueCol { justify-content: space-between; }
+.peak .barRow span { font-size: 13px; color: var(--muted); font-weight: 400; }
+.peak .barTrack { height: 13px; background: #eef2fa; border-radius: 4px; }
+.peak .barFill { height: 100%; background: #9daccc; border-radius: inherit; }
+.peak .leaderRow .barFill { background: var(--accent); }
+.peak .leaderRow strong { color: var(--accent); }
+.peak .strategySummaryNote { display: flex; gap: 10px; }
+.peak .strategySummaryNote svg { color: var(--accent); margin-top: 2px; }
+.peak .strategySummaryNote p { font-size: inherit; color: inherit; }
+.peak .strategiesBox details { margin-top: 18px; }
+.peak .strategiesBox summary { margin-bottom: 10px; }
+.peak .methodDetails svg { vertical-align: middle; }
+.peak .methodDetailsBody li { list-style: disc; margin: 12px 0 0 18px; color: var(--muted); font-size: 14px; }
+.peak .strategyTable { min-width: 860px; }
+.peak .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Compact desktop and responsive controls */
+@media (min-width: 961px) and (max-height: 830px) {
+  .peak { --pad: 20px; }
+  .peak .headerInner { min-height: 60px; }
+  .peak .datebar, .peak .perfHeader { padding: 12px 0; }
+  .peak h1 { font-size: 30px; }
+  .peak .recCopy { padding-block: 14px 43px; }
+  .peak .recCopy strong { font-size: 42px; margin: 0 0 4px; }
+  .peak .xaiExpandDetails summary { padding-bottom: 12px; }
+  .peak .plotCard { padding-block: 12px 9px; }
+  .peak .gridPlot { min-height: 148px; }
+  .peak .forecastSummary { padding: 9px 0; }
+  .peak .planningControls { gap: 13px; }
+  .peak .campaignChoiceFieldset legend { margin-bottom: 12px; font-size: 20px; }
+  .peak .choiceCard { padding-block: 9px; }
+  .peak .windowSelectLabel { margin-top: 12px; }
+  .peak .primary { height: 46px; }
+}
+@media (max-width: 1120px) {
+  .peak .wrap { width: 95%; }
+  .peak .recommendation::after { background: linear-gradient(95deg,#152775 0%,#192f8d 32%,#172d88d9 51%,transparent 73%); }
+  .peak .desk { column-gap: 15px; }
+  .peak .choiceCard { gap: 9px; padding-inline: 11px; }
+  .peak .choiceText span { font-size: 13px; }
+  .peak .mainNav { gap: 18px; }
+  .peak .actions { gap: 5px; }
+  .peak .river { max-width: 77%; height: auto; mask-image: linear-gradient(transparent, black 9%); }
+  .peak .recommendation { background: #263da6; }
+  .peak .barRow { grid-template-columns: 270px 1fr 166px; }
+}
+@media (max-width: 960px) {
+  .peak .wrap { width: min(92%, 760px); }
+  .peak .recommendation { background: #172d88; }
+  .peak .headerInner { flex-wrap: wrap; padding-top: 14px; gap: 4px; }
+  .peak .mainNav { order: 3; width: 100%; height: 50px; gap: 26px; }
+  .peak .datebar { padding: 18px 0; gap: 20px; }
+  .peak .datebar p { font-size: 14px; }
+  .peak .replayDate { flex: none; }
+  .peak .desk { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; row-gap: 14px; }
+  .peak .desk > aside { grid-column: auto; grid-row: auto; }
+  .peak .demandPanel { border-radius: 18px; border-top: 1px solid var(--line); }
+  .peak .xaiCard, .peak .recommendation, .peak .xaiDriversBody { border-radius: 17px; }
+  .peak .xaiCard:has(details[open]) .recommendation { border-radius: 17px 17px 0 0; }
+  .peak .xaiDriversBody { border-radius: 0 0 17px 17px; }
+  .peak .river { max-width: none; height: 100%; mask-image: none; }
+  .peak .recCopy { padding-block: 15px 45px; }
+  .peak .xaiExpandDetails summary { padding-bottom: 13px; }
+  .peak .plotCard { padding: 16px var(--pad) 12px; }
+  .peak .kpiGrid { grid-template-columns: repeat(2,1fr); }
+  .peak .kpiCard:nth-child(3) { border-left: 0; }
+  .peak .barRow { grid-template-columns: 1fr auto; gap: 6px; }
+  .peak .barTrackCol { grid-row: 2; grid-column: 1/-1; }
+  .peak .pastWeekSummaryGrid.threeCols { grid-template-columns: 1fr; }
+}
+@media (min-width: 710px) and (max-width: 960px) {
+  .peak .choiceStack { grid-template-columns: repeat(3,1fr); }
+  .peak .choiceCard { display: grid; grid-template-columns: 1fr auto; padding: 12px; gap: 5px; }
+  .peak .choiceCard input { order: 0; grid-area: 1 / 2; }
+  .peak .choiceText { grid-column: 1 / -1; }
+  .peak .choiceIcon { width: 32px; height: 32px; padding: 6px; }
+
+}
+@media (max-width: 740px) {
+  .peak .datebar { display: block; }
+  .peak .datebar p { font-size: 13.5px; }
+  .peak .replayDate { display: flex; align-items: center; justify-content: space-between; margin-top: 15px; flex-wrap: wrap; gap: 6px; }
+  .peak .simBadge { margin-bottom: 0; }
+  .peak .recommendation { background: #263da6; }
+  .peak .river { width: 78%; height: auto; mask-image: linear-gradient(transparent, black 12%); }
+  .peak .pastWeekDetails summary span, .peak .helpBtn span { display: none; }
+  .peak .filterBar, .peak .strategyControls { gap: 10px; }
+  .peak .filterIconLabel { display: none; }
+  .peak .barStrategyName { flex-wrap: wrap; gap: 0 8px; }
+  .peak .barValueCol { flex-direction: column; align-items: end; gap: 0; }
+  .peak .barValueCol span { white-space: nowrap; }
+  .peak .inlineField { flex: 1 1 150px; }
+  .peak .impactCard { align-items: flex-start; }
+  .peak .forecastSummary .percentile { padding-left: 0; border: 0; margin-left: 0; }
+}
+@media (min-width: 561px) {
+  .peak .tick:not(.wideTick) { display: none; }
+}
+@media (max-width: 560px) {
+  .peak { --pad: 16px; }
+  .peak .wrap { width: calc(100% - 28px); }
+  .peak .brand { font-size: 18px; gap: 6px; }
+  .peak .brand img { width: 29px; height: 29px; }
+  .peak .advanced, .peak .helpBtn { padding: 9px; }
+  .peak .headerInner { padding-top: 8px; }
+  .peak .mainNav { height: 42px; }
+  .peak .trialScale { font-size: 12px; line-height: 1.35; }
+  .peak .desk { row-gap: 10px; }
+  .peak .recCopy { padding-block: 12px 42px; }
+  .peak .advanced .modeSuffix { display: none; }
+  .peak .advanced { font-size: 12px; gap: 4px; padding-inline: 7px; }
+  .peak .advanced svg { width: 14px; }
+  .peak .mainNav { gap: 0; justify-content: space-between; }
+  .peak .mainNav a { font-size: 14px; gap: 6px; }
+  .peak h1 { font-size: clamp(22px,6.5vw,30px); }
+  .peak .datebar { padding-block: 10px; }
+  .peak .replayDate { margin-top: 10px; }
+  .peak .simBadge { font-size: 12px; }
+  .peak .dates .dateSelectLabel { padding-inline: 8px; font-size: 13px; gap: 5px; }
+  .peak .dates button, .peak .shuffle { padding: 9px; }
+  .peak .dateControlsGroup { flex: 1; }
+  .peak .dates { flex: 1; justify-content: space-between; }
+  .peak .dates .dateSelectLabel { flex: 1; justify-content: center; }
+  .peak .recCopy strong { font-size: 32px; }
+  .peak .recCopy span { font-size: 14px; }
+  .peak .recCopy p { font-size: 13px; max-width: 63%; }
+  .peak .river { width: 95%; right: -9%; }
+  .peak .recommendation::after { background: linear-gradient(100deg,#162976 10%,#1b308bf5 57%,transparent 78%); }
+  .peak .plotHead { gap: 3px; align-items: start; }
+  .peak .plotHead h2 { font-size: 17px; }
+  .peak .plotHead .unit { font-size: 12px; margin: 2px 0 7px; }
+  .peak .plotCard:has(.actualPin) .gridPlot { margin-top: 68px; }
+  .peak .status { font-size: 11px; gap: 3px; }
+  .peak .key { gap: 6px 12px; font-size: 12px; }
+  .peak .gridPlot { min-height: 133px; margin: 52px 6px 30px 31px; }
+  .peak .tick, .peak .rule span { font-size: 10px; }
+  .peak .tick:not(.phoneTick) { display: none; }
+  .peak .chartFoot { font-size: 12px; }
+  .peak .chartHint { flex: 1 1 145px; }
+  .peak .forecastSummary > .row > span:first-of-type { width: calc(100% - 30px); }
+  .peak .percentile { margin: 0; border: 0; padding: 0; }
+  .peak .forecastSummary { font-size: 13px; padding-block: 9px; }
+  .peak .forecastSummary .row { gap: 2px 5px; }
+  .peak .campaignChoiceFieldset legend { font-size: 18px; margin-bottom: 9px; }
+  .peak .planningControls { gap: 11px; }
+  .peak .choiceCard { padding: 8px; }
+  .peak .revealBtn { height: 46px; }
+  .peak .choiceText strong { font-size: 14px; }
+  .peak .revealHelper { font-size: 12px; margin-top: -3px; }
+  .peak .key span { font-size: 12px; }
+  .peak .windowSelectLabel { margin-top: 12px; }
+  .peak .choiceIcon { width: 34px; height: 34px; padding: 7px; }
+  .peak .pastWeekSummaryGrid.twoCols { grid-template-columns: 1fr; }
+  .peak .perfTabs { width: 100%; }
+  .peak .perfTabBtn { flex: auto; padding-inline: 4px; font-size: 13px; }
+  .peak .perfTabBtn svg { display: none; }
+  .peak .kpiLabel { font-size: 14px; }
+  .peak .kpiValue { font-size: 25px; }
+  .peak .fixedSelectField, .peak .durationFieldset { width: 100%; }
+  .peak .strategySummaryNote svg { display: none; }
+}
+@media (max-width: 960px) {
+  .peak .timingFieldset {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    align-items: end;
+  }
+  .peak .timingFieldset .segments { margin-top: 0; }
+  .peak .timingFieldset .windowSelectLabel { margin: 0; min-width: 0; }
+  .peak .manualOverrideBox { grid-column: 1 / -1; margin-top: 0; }
+  .peak .timingFieldset .fieldLabel { margin-bottom: 8px; }
+}
+@media (min-width: 375px) and (max-width: 709px) {
+  .peak .choiceStack { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .peak .choiceCard { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 6px; padding: 8px 6px; }
+  .peak .choiceCard input { grid-area: 1 / 2; }
+  .peak .choiceIcon { width: 27px; height: 27px; border-radius: 7px; padding: 4px; }
+  .peak .choiceText { grid-column: 1 / -1; }
+  .peak .choiceText strong { display: block; font-size: clamp(12.5px, 3.3vw, 15px); letter-spacing: -.03em; }
+  .peak .choiceText span { font-size: 12px; line-height: 1.3; }
+}
+@media (max-width: 460px) {
+  .peak .actions { gap: 2px; }
+  .peak .actions .advanced span { display: none; }
+  .peak .actions .advanced { padding: 9px; }
+  .peak .actions .advanced svg { width: 17px; }
+  .peak .timingFieldset .segments { gap: 1px; padding-inline: 2px; }
+  .peak .timingFieldset button { font-size: 13px; padding-inline: 0; min-height: 36px; }
+}
+@media (min-width: 375px) and (max-width: 540px) {
+  /* Keep the full suggested label inside the native menu. */
+  .peak .timeInput { display: block; position: relative; margin-top: 8px; }
+  .peak .compactTime {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 9px;
+    font-size: 14px;
+    background: var(--surface);
+    border: 1px solid var(--input-edge);
+    border-radius: 10px;
+    min-height: 44px;
+  }
+  .peak .timeInput select { position: absolute; inset: 0; margin: 0; opacity: 0; }
+  .peak .timeInput:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+}
+@media (max-width: 374px) {
+  .peak .brand { font-size: 16px; gap: 4px; }
+  .peak .brand img { width: 24px; height: 24px; }
+  .peak .timingFieldset { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 370px) {
+  .peak { --pad: 13px; }
+  .peak .mainNav a { font-size: 13px; }
+  .peak .mainNav svg { display: none; }
+  .peak .plotHead { flex-wrap: wrap; }
+  .peak .plotHead .unit { margin-bottom: 2px; }
+  .peak .recCopy p { max-width: 66%; }
+  .peak .choiceText span { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .peak *, .peak *::before, .peak *::after { transition: none !important; animation: none !important; }
+}

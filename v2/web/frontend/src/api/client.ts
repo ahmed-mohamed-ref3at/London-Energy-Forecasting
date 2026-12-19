@@ -18,6 +18,8 @@ import {
   MethodId,
   MethodsData,
   Phase,
+  PlannerDayData,
+  PlannerStrategiesData,
   RuleXaiData,
   TrainedMethodId
 } from "../types/api";
@@ -324,4 +326,20 @@ export function fetchExperiments(
   signal?: AbortSignal
 ): Promise<ApiEnvelope<ExperimentsData>> {
   return requestJson<ExperimentsData>(`/api/experiments${buildQueryString(params ?? {})}`, signal);
+}
+
+export function fetchPlannerDay(
+  params: { origin: string },
+  signal?: AbortSignal
+): Promise<ApiEnvelope<PlannerDayData>> {
+  return requestJson<PlannerDayData>(
+    `/api/planner/day${buildQueryString({ origin: params.origin })}`,
+    signal
+  );
+}
+
+export function fetchPlannerStrategies(
+  signal?: AbortSignal
+): Promise<ApiEnvelope<PlannerStrategiesData>> {
+  return requestJson<PlannerStrategiesData>("/api/planner/strategies", signal);
 }

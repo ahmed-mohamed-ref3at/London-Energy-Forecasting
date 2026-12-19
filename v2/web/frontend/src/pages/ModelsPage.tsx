@@ -617,7 +617,7 @@ export function ModelsPage() {
                         key={bundle.method_id}
                         type="button"
                         role="listitem"
-                        className={`mmb-row${isSelected ? " mmb-row-selected" : ""}${isBest ? " mmb-row-best" : ""}`}
+                        className={`mmb-row${isSelected ? " mmb-row-selected" : ""}${isBest ? " mmb-row-best" : ""}${isBench ? " mmb-row-benchmark" : ""}`}
                         aria-pressed={isSelected}
                         data-method-id={bundle.method_id}
                         onClick={() => setSelectedBarMethod(bundle.method_id)}

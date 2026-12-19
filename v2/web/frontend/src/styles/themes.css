@@ -1,0 +1,1062 @@
+/* ============================================================================
+   HINDCAST LONDON — UNIFIED GLOBAL THEME SYSTEM (LIGHT & DARK)
+   Single centralized design system powering Campaign Planner, Performance,
+   and all 9 Advanced Mode analytical workspaces.
+   Built on UI_Assets/icons/hindcast-icon-tokens.css.
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   1. Shared Theme Tokens & Scrollbar Defaults
+   ---------------------------------------------------------------------------- */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --workspace-bg: #041320;
+  --hl-surface-card: rgba(11, 36, 56, 0.86);
+  --hl-surface-elevated: rgba(14, 46, 70, 0.92);
+  --hl-surface-header: rgba(5, 20, 34, 0.9);
+  --hl-border-glow: rgba(50, 230, 232, 0.24);
+  --hl-border-strong: rgba(50, 230, 232, 0.45);
+  --hl-gold-border: rgba(255, 211, 78, 0.62);
+  --hl-gold-bg: linear-gradient(135deg, #ffe07d 0%, #f5c33b 100%);
+  --hl-gold-bg-hover: linear-gradient(135deg, #ffea9e 0%, #ffd34e 100%);
+  --hl-cyan-pill: linear-gradient(135deg, #27cfd6 0%, #0f9fb2 100%);
+
+  /* Advanced Mode semantic tokens */
+  --bg-canvas: #041320;
+  --bg-surface-1: rgba(11, 36, 56, 0.84);
+  --bg-surface-2: rgba(16, 48, 74, 0.9);
+  --bg-surface-3: rgba(22, 60, 90, 0.94);
+  --bg-chart: rgba(6, 22, 36, 0.9);
+  --bg-inset: rgba(7, 25, 42, 0.88);
+  --border-structural: rgba(50, 230, 232, 0.22);
+  --border-strong-token: rgba(50, 230, 232, 0.42);
+  --border-subtle: rgba(145, 169, 189, 0.16);
+  --border-gold: rgba(255, 211, 78, 0.5);
+  --accent-blue: #32e6e8;
+  --accent-blue-hover: #6ef2f4;
+  --accent-blue-soft: rgba(50, 230, 232, 0.14);
+  --accent-gold: #ffd34e;
+  --accent-gold-hover: #ffe184;
+  --accent-gold-soft: rgba(255, 211, 78, 0.16);
+  --accent-mint: #4be0a2;
+  --accent-mint-soft: rgba(75, 224, 162, 0.14);
+  --text-primary: #e8f4ff;
+  --text-secondary: #cde2f4;
+  --text-muted: #91a9bd;
+  --text-on-gold: #061b2a;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --workspace-bg: #eef7fc;
+  --hl-surface-card: rgba(255, 255, 255, 0.92);
+  --hl-surface-elevated: #f4fafd;
+  --hl-surface-header: rgba(255, 255, 255, 0.92);
+  --hl-border-glow: rgba(14, 148, 168, 0.22);
+  --hl-border-strong: rgba(14, 148, 168, 0.42);
+  --hl-gold-border: rgba(212, 154, 18, 0.65);
+  --hl-gold-bg: linear-gradient(135deg, #ffe285 0%, #f5c33b 100%);
+  --hl-gold-bg-hover: linear-gradient(135deg, #ffea9e 0%, #ffd34e 100%);
+  --hl-cyan-pill: linear-gradient(135deg, #10b5c4 0%, #0891a0 100%);
+
+  /* Advanced Mode semantic tokens (full Light Mode — zero dark surfaces) */
+  --bg-canvas: #eef7fc;
+  --bg-surface-1: rgba(255, 255, 255, 0.94);
+  --bg-surface-2: #f4fafd;
+  --bg-surface-3: #e3f2fa;
+  --bg-chart: #f8fcff;
+  --bg-inset: #f2f8fc;
+  --border-structural: rgba(14, 148, 168, 0.22);
+  --border-strong-token: rgba(14, 148, 168, 0.45);
+  --border-subtle: rgba(11, 34, 57, 0.1);
+  --border-gold: rgba(212, 154, 18, 0.55);
+  --accent-blue: #008b99;
+  --accent-blue-hover: #006f7a;
+  --accent-blue-soft: rgba(0, 153, 168, 0.12);
+  --accent-gold: #b07200;
+  --accent-gold-hover: #8a5800;
+  --accent-gold-soft: rgba(245, 195, 59, 0.22);
+  --accent-mint: #0b8a64;
+  --accent-mint-soft: rgba(11, 138, 100, 0.12);
+  --accent-coral: #c4364d;
+  --accent-lavender: #6e44b8;
+  --text-primary: #0b2239;
+  --text-secondary: #284660;
+  --text-muted: #4f6b82;
+  --text-on-gold: #061b2a;
+  --ok-ink: #076b4d;
+  --error-ink: #9c2438;
+  --warn-ink: #805000;
+  --shadow-sm: 0 4px 16px rgba(6, 27, 42, 0.06);
+  --shadow-md: 0 10px 28px rgba(6, 27, 42, 0.09);
+  --shadow-cyan: 0 0 0 1px rgba(14, 148, 168, 0.28), 0 8px 22px rgba(14, 148, 168, 0.1);
+  --shadow-gold: 0 0 0 1px rgba(212, 154, 18, 0.42), 0 8px 22px rgba(212, 154, 18, 0.12);
+}
+
+/* Consistent themed scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong-token) transparent;
+}
+
+/* ----------------------------------------------------------------------------
+   2. Official SVG Icon & Brand Logo Rules
+   ---------------------------------------------------------------------------- */
+
+.ui-icon {
+  display: inline-block;
+  flex: 0 0 auto;
+  object-fit: contain;
+  vertical-align: middle;
+  transition: transform 180ms ease, filter 180ms ease, opacity 180ms ease;
+}
+
+.ui-icon-rot-left {
+  transform: rotate(90deg);
+}
+
+.ui-icon-rot-right {
+  transform: rotate(-90deg);
+}
+
+.ui-icon-flip-y {
+  transform: scaleY(-1);
+}
+
+/* Dark mode: crisp subtle luminescence on official cyan/gold SVGs */
+[data-theme="dark"] .ui-icon {
+  filter: drop-shadow(0 0 4px rgba(50, 230, 232, 0.18));
+}
+
+/* Light mode: deepen luminous cyan/white/gold SVGs for crisp WCAG contrast on light cards */
+[data-theme="light"] .ui-icon {
+  filter: brightness(0.62) saturate(1.38) contrast(1.18);
+}
+
+[data-theme="light"] .ui-icon--gold {
+  filter: brightness(0.76) saturate(1.45) contrast(1.16);
+}
+
+[data-theme="light"] .ui-icon--emerald {
+  filter: brightness(0.66) saturate(1.35) contrast(1.14);
+}
+
+[data-theme="light"] .ui-icon--muted {
+  filter: brightness(0.55) saturate(0.95) contrast(1.1);
+}
+
+/* Keep icons on saturated/dark active pills bright in light mode */
+[data-theme="light"] :is(.perfTabBtn.active, .tab-btn[aria-selected="true"], .hour-btn.active) .ui-icon {
+  filter: brightness(1.35) contrast(1.1);
+}
+
+[data-theme="light"] :is(.btn-primary, .btn-brass, .primary) .ui-icon,
+[data-theme="dark"] :is(.btn-primary, .btn-brass, .primary) .ui-icon {
+  filter: brightness(0.16) contrast(1.35);
+}
+
+/* Official Hindcast London Logo */
+.brand-logo-img {
+  display: block;
+  width: auto;
+  object-fit: contain;
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+[data-theme="dark"] .brand-logo-img {
+  filter: none;
+}
+
+[data-theme="light"] .brand-logo-img {
+  filter: none;
+}
+
+/* Shared Theme Toggle Button */
+.peak .themeToggle,
+.app-header .themeToggle {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--hl-border-glow);
+  background: var(--hl-surface-elevated);
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.peak .themeToggle:hover,
+.app-header .themeToggle:hover {
+  border-color: var(--hl-border-strong);
+  transform: translateY(-1px);
+}
+
+/* ----------------------------------------------------------------------------
+   3. Campaign Planner & Performance (.peak) — Unified Hindcast London Theme
+   ---------------------------------------------------------------------------- */
+
+.peak {
+  position: relative;
+  --ink: #0b2239;
+  --ink-strong: #061b2a;
+  --muted: #4b657c;
+  --accent: #008b99;
+  --accent-dark: #006c78;
+  --accent-soft: rgba(16, 181, 196, 0.12);
+  --forecast-blue: #00a3b5;
+  --line: rgba(14, 148, 168, 0.22);
+  --surface: rgba(255, 255, 255, 0.94);
+  --surface-alt: #f3fafe;
+  --observed: #0b966c;
+  --heat-empty: #dce9f2;
+  --heat-rgb: 0, 145, 168;
+  --input-edge: rgba(14, 148, 168, 0.34);
+  --window: rgba(124, 92, 230, 0.15);
+  --window-edge: #7c5ce6;
+  --switch-track: #e9f4fa;
+  --switch-active: #0fa7b8;
+  --note-bg: #edf8fc;
+  --note-ink: #1b435c;
+  background: var(--workspace-bg);
+  color: var(--ink);
+}
+
+[data-theme="dark"] .peak {
+  --ink: #e8f4ff;
+  --ink-strong: #f3f9ff;
+  --muted: #91a9bd;
+  --accent: #32e6e8;
+  --accent-dark: #74f5f7;
+  --accent-soft: rgba(50, 230, 232, 0.14);
+  --forecast-blue: #32e6e8;
+  --line: rgba(50, 230, 232, 0.22);
+  --surface: rgba(11, 36, 56, 0.88);
+  --surface-alt: rgba(14, 46, 70, 0.92);
+  --observed: #4be0a2;
+  --heat-empty: #17344b;
+  --heat-rgb: 50, 230, 232;
+  --input-edge: rgba(50, 230, 232, 0.36);
+  --window: rgba(139, 92, 246, 0.24);
+  --window-edge: #a78bfa;
+  --switch-track: #072235;
+  --switch-active: #10a8b8;
+  --note-bg: rgba(7, 52, 71, 0.65);
+  --note-ink: #d4eef9;
+}
+
+/* Studio Full-Width Atmospheric Waves Backdrop */
+.peak .studioBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.peak .studioBackdropImg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 460px;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 0.36;
+}
+
+[data-theme="light"] .peak .studioBackdropImg {
+  opacity: 0.45;
+}
+
+.peak .studioBackdropScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(238, 247, 252, 0.25) 0%,
+    rgba(238, 247, 252, 0.85) 340px,
+    var(--workspace-bg) 470px
+  );
+}
+
+[data-theme="dark"] .peak .studioBackdropScrim {
+  background: linear-gradient(
+    180deg,
+    rgba(4, 19, 32, 0.22) 0%,
+    rgba(4, 19, 32, 0.82) 340px,
+    var(--workspace-bg) 470px
+  );
+}
+
+.peak > header,
+.peak > main,
+.peak > footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Studio Top Header & Navigation */
+.peak .topHeader {
+  background: var(--hl-surface-header);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--hl-border-glow);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.peak .brand {
+  padding: 2px 0;
+}
+
+.peak .brand img {
+  height: 36px;
+  width: auto;
+}
+
+.peak .mainNav {
+  gap: 12px;
+  align-items: center;
+}
+
+.peak .mainNav a {
+  height: auto;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: var(--muted);
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.peak .mainNav a::after {
+  display: none;
+}
+
+.peak .mainNav a:hover {
+  color: var(--ink-strong);
+  background: var(--accent-soft);
+  border-color: var(--hl-border-glow);
+}
+
+.peak .mainNav a[aria-current="page"] {
+  color: #061b2a;
+  background: linear-gradient(135deg, rgba(255, 211, 78, 0.34), rgba(255, 244, 204, 0.92));
+  border-color: var(--hl-gold-border);
+  box-shadow: 0 2px 12px rgba(212, 154, 18, 0.16);
+}
+
+[data-theme="dark"] .peak .mainNav a[aria-current="page"] {
+  color: #ffd34e;
+  background: linear-gradient(135deg, rgba(255, 211, 78, 0.16), rgba(11, 36, 56, 0.9));
+  border-color: var(--hl-gold-border);
+  box-shadow: 0 0 16px rgba(255, 211, 78, 0.16);
+}
+
+.peak .advanced {
+  border-radius: 999px;
+  border: 1px solid var(--hl-gold-border);
+  background: rgba(255, 211, 78, 0.12);
+  color: var(--ink-strong);
+  padding: 7px 14px;
+}
+
+[data-theme="dark"] .peak .advanced {
+  background: rgba(255, 211, 78, 0.1);
+  color: #fff3cc;
+}
+
+.peak .advanced:hover {
+  background: rgba(255, 211, 78, 0.24);
+  border-color: #ffd34e;
+}
+
+/* Studio Primary Gold CTA Button (matches Campaign Planner preview) */
+.peak .primary {
+  background: var(--hl-gold-bg);
+  color: #061b2a;
+  border: 1px solid var(--hl-gold-border);
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgba(212, 154, 18, 0.22);
+}
+
+.peak .primary:hover:not(:disabled) {
+  background: var(--hl-gold-bg-hover);
+  color: #061b2a;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(212, 154, 18, 0.32);
+}
+
+.peak .primary:disabled {
+  background: rgba(145, 169, 189, 0.25);
+  color: var(--muted);
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+/* Studio Cards & Borders */
+.peak .box,
+.peak .desk,
+.peak .plotCard,
+.peak .kpiCard,
+.peak .decisionCard,
+.peak .impactCard {
+  border-color: var(--hl-border-glow);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="dark"] .peak :is(.box, .desk, .kpiCard, .decisionCard) {
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 28px rgba(2, 10, 18, 0.45), inset 0 1px 0 rgba(50, 230, 232, 0.08);
+}
+
+/* AI-Suggested Hours Recommendation Banner with Official London Energy Skyline */
+.peak .recommendation {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--hl-border-glow);
+  background: #e6f4fb;
+}
+
+[data-theme="dark"] .peak .recommendation {
+  background: #061d2e;
+}
+
+.peak .recommendation .river-artwork {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.peak .recommendation::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(240, 249, 254, 0.96) 0%,
+    rgba(240, 249, 254, 0.86) 44%,
+    rgba(240, 249, 254, 0.2) 78%,
+    rgba(240, 249, 254, 0.04) 100%
+  );
+}
+
+[data-theme="dark"] .peak .recommendation::after {
+  background: linear-gradient(
+    90deg,
+    rgba(6, 27, 42, 0.94) 0%,
+    rgba(6, 27, 42, 0.8) 44%,
+    rgba(6, 27, 42, 0.22) 78%,
+    rgba(6, 27, 42, 0.06) 100%
+  );
+}
+
+.peak .recommendation .recCopy {
+  position: relative;
+  z-index: 2;
+  color: #061b2a;
+}
+
+.peak .recommendation .recCopy p {
+  color: #274864;
+}
+
+[data-theme="dark"] .peak .recommendation .recCopy {
+  color: #f3f9ff;
+}
+
+[data-theme="dark"] .peak .recommendation .recCopy p {
+  color: #c9e0f2;
+}
+
+.peak .xaiExpandDetails {
+  background: var(--surface);
+  color: var(--ink);
+  border-top: 1px solid var(--hl-border-glow);
+}
+
+.peak .xaiExpandDetails summary {
+  color: var(--accent);
+}
+
+.peak .xaiExpandDetails summary:is(:focus-visible, :hover) {
+  color: var(--accent-dark);
+}
+
+.peak .xaiDriversBody {
+  background: var(--surface-alt);
+}
+
+/* Duration Segmented Control & Active Pills */
+.peak .segments button[aria-pressed="true"],
+.peak .perfTabBtn.active {
+  background: var(--hl-cyan-pill);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 3px 12px rgba(16, 181, 196, 0.3);
+}
+
+/* Choice Cards */
+.peak .choiceCard {
+  border-color: var(--hl-border-glow);
+  background: var(--surface-alt);
+}
+
+.peak .choiceCard.selected {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.peak .choiceIcon {
+  background: var(--accent-soft);
+  padding: 6px;
+  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+}
+
+/* Impact Card (Gold-trimmed banner at bottom of Campaign Planner) */
+.peak .impactCard {
+  background: linear-gradient(135deg, rgba(255, 211, 78, 0.14), rgba(255, 255, 255, 0.9));
+  border: 1px solid var(--hl-gold-border);
+}
+
+[data-theme="dark"] .peak .impactCard {
+  background: linear-gradient(135deg, rgba(255, 211, 78, 0.12), rgba(11, 36, 56, 0.88));
+  border: 1px solid var(--hl-gold-border);
+}
+
+/* Performance Header with Official London Skyline Banner */
+.peak .perfHeader {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 24px 28px;
+  margin-bottom: 16px;
+  border: 1px solid var(--hl-border-glow);
+  background: var(--surface);
+  min-height: 108px;
+  display: flex;
+  align-items: center;
+}
+
+.peak .perfHeaderBg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.peak .perfHeader::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(244, 250, 253, 0.96) 0%,
+    rgba(244, 250, 253, 0.78) 38%,
+    rgba(244, 250, 253, 0.08) 82%
+  );
+  pointer-events: none;
+}
+
+[data-theme="dark"] .peak .perfHeader::after {
+  background: linear-gradient(
+    90deg,
+    rgba(6, 27, 42, 0.94) 0%,
+    rgba(6, 27, 42, 0.72) 38%,
+    rgba(6, 27, 42, 0.08) 82%
+  );
+}
+
+.peak .perfHeaderCopy {
+  position: relative;
+  z-index: 2;
+}
+
+/* Studio Dark Mode Overrides for Controls, Modals, Tables, Bars */
+[data-theme="dark"] .peak :is(a, button, select, summary, textarea, input):focus-visible,
+[data-theme="dark"] .peak .dates label:focus-within {
+  outline-color: #ffd34e;
+}
+
+[data-theme="dark"] .peak dialog {
+  background: #0b2438;
+  color: #e8f4ff;
+  border: 1px solid var(--hl-border-strong);
+  box-shadow: 0 20px 60px rgba(2, 10, 18, 0.75);
+}
+
+[data-theme="dark"] .peak dialog::backdrop {
+  background: rgba(3, 12, 22, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+[data-theme="dark"] .peak .status.open {
+  color: var(--observed);
+}
+
+[data-theme="dark"] .peak .percentile {
+  border-color: var(--input-edge);
+}
+
+[data-theme="dark"] .peak .rule {
+  border-color: rgba(50, 230, 232, 0.14);
+}
+
+[data-theme="dark"] .peak .cursor {
+  border-color: #32e6e8;
+}
+
+[data-theme="dark"] .peak .bubble {
+  background: #061b2a;
+  color: #e8f4ff;
+  border: 1px solid var(--hl-gold-border);
+  box-shadow: 0 4px 16px rgba(2, 10, 18, 0.65);
+}
+
+[data-theme="dark"] .peak .hotspots button:hover:not(:disabled) {
+  background: rgba(50, 230, 232, 0.1);
+}
+
+[data-theme="dark"] .peak .heat button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px #ffd34e;
+}
+
+[data-theme="dark"] .peak .inWindowRow :is(td, th) {
+  background: var(--note-bg);
+}
+
+[data-theme="dark"] .peak .barTrack {
+  background: rgba(50, 230, 232, 0.12);
+}
+
+[data-theme="dark"] .peak .barFill {
+  background: #32e6e8;
+}
+
+[data-theme="dark"] .peak .leaderRow .barFill {
+  background: #ffd34e;
+}
+
+[data-theme="dark"] .peak .pillBadge {
+  color: var(--ink);
+  background: rgba(50, 230, 232, 0.14);
+  border: 1px solid rgba(50, 230, 232, 0.25);
+}
+
+[data-theme="dark"] .peak .outcome-covered {
+  color: #4be0a2;
+  background: rgba(75, 224, 162, 0.14);
+  border-color: rgba(75, 224, 162, 0.35);
+}
+
+[data-theme="dark"] .peak :is(.outcome-missed, .alertBanner, .inlineError) {
+  color: #ffd34e;
+  background: rgba(255, 211, 78, 0.14);
+  border-color: rgba(255, 211, 78, 0.35);
+}
+
+[data-theme="dark"] .peak textarea::placeholder {
+  color: var(--muted);
+}
+
+[data-theme="dark"] .peak .choiceCard input {
+  outline: 1px solid var(--muted);
+  border-radius: 50%;
+}
+
+[data-theme="dark"] .peak .choiceCard input:focus-visible {
+  outline: 3px solid #ffd34e;
+}
+
+/* ----------------------------------------------------------------------------
+   4. Advanced Mode Layout & Navigation — Responsive & Theme-Consistent
+   ---------------------------------------------------------------------------- */
+
+.app-header .header-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-header .nav-bar {
+  min-width: 0;
+}
+
+.app-header .nav-link:focus-visible {
+  outline-offset: -3px;
+}
+
+.modeBack a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--hl-border-strong);
+  background: var(--hl-surface-card);
+  color: var(--accent-blue);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.86rem;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.modeBack a:hover {
+  border-color: var(--accent-blue);
+  transform: translateY(-1px);
+}
+
+@media (min-width: 1141px) and (max-width: 1490px) {
+  .app-header .nav-link {
+    padding-inline: 0.5rem;
+    gap: 0.32rem;
+  }
+  .app-header .header-bar {
+    gap: 0.55rem;
+  }
+}
+
+@media (min-width: 1141px) {
+  .app-header .mobile-menu-btn {
+    display: none;
+  }
+}
+
+@media (max-width: 1140px) {
+  .app-header .mobile-menu-btn {
+    display: inline-flex;
+  }
+  .app-header .nav-bar {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-header .header-inner {
+    padding-inline: 12px;
+  }
+  .app-header .header-bar {
+    gap: 6px;
+  }
+  .app-header .brand-logo-img {
+    height: 30px;
+  }
+  .peak .brand img {
+    height: 28px;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   5. Complete Light Mode for All Advanced Pages (Zero Dark/Light Mixing)
+   ---------------------------------------------------------------------------- */
+
+html[data-theme="light"],
+[data-theme="light"] body {
+  background-color: var(--workspace-bg);
+  color: var(--text-primary);
+}
+
+/* Ambient Light Backdrop using official -light.webp artwork */
+[data-theme="light"] .hl-page-backdrop {
+  background: var(--workspace-bg);
+}
+
+[data-theme="light"] .hl-backdrop-img {
+  opacity: 0.34;
+  filter: blur(2px) saturate(1.08) brightness(1.04);
+}
+
+[data-theme="light"] .hl-backdrop-scrim {
+  background:
+    radial-gradient(ellipse 75% 45% at 78% 12%, rgba(50, 230, 232, 0.14) 0%, transparent 60%),
+    linear-gradient(
+      180deg,
+      rgba(238, 247, 252, 0.56) 0%,
+      rgba(238, 247, 252, 0.84) 45%,
+      rgba(238, 247, 252, 0.96) 100%
+    );
+}
+
+/* Light Mode Header & Footer */
+[data-theme="light"] .app-header,
+[data-theme="light"] .app-header.app-header-midnight,
+[data-theme="light"] .app-header.app-header-scrolled {
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid rgba(14, 148, 168, 0.22);
+  box-shadow: 0 4px 20px rgba(6, 27, 42, 0.07);
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .header-divider {
+  background: rgba(14, 148, 168, 0.24);
+}
+
+[data-theme="light"] .app-header .nav-link {
+  color: #294661;
+}
+
+[data-theme="light"] .app-header .nav-link:hover {
+  color: #061b2a;
+  background: rgba(0, 153, 168, 0.1);
+  border-color: rgba(0, 153, 168, 0.26);
+}
+
+[data-theme="light"] .app-header .nav-link.active {
+  color: #061b2a;
+  background: linear-gradient(135deg, rgba(255, 211, 78, 0.35), rgba(255, 245, 208, 0.92));
+  border-color: rgba(212, 154, 18, 0.72);
+  box-shadow: 0 2px 12px rgba(212, 154, 18, 0.16);
+}
+
+[data-theme="light"] .app-header .mobile-menu-btn {
+  background: #f2f8fc;
+  border-color: rgba(14, 148, 168, 0.34);
+  color: #0b2239;
+}
+
+[data-theme="light"] .meta-footer {
+  background: rgba(255, 255, 255, 0.9);
+  border-top: 1px solid rgba(14, 148, 168, 0.22);
+  color: var(--text-secondary);
+}
+
+[data-theme="light"] .meta-footer a {
+  color: #007d8a;
+}
+
+[data-theme="light"] .meta-footer .footer-scope,
+[data-theme="light"] .meta-footer .footer-sep {
+  color: #4f6b82;
+}
+
+/* Light Mode Hero Banners (official -light.webp artwork + crisp light scrim) */
+[data-theme="light"] .page-main :is(.editorial-header-cinematic, .midnight-hero, .eng-hero) {
+  background: #e9f5fc;
+  border-color: rgba(14, 148, 168, 0.28);
+  box-shadow: var(--shadow-md);
+  color: #0b2239;
+}
+
+[data-theme="light"] .page-main :is(.editorial-hero-overlay, .midnight-hero-scrim, .eng-hero-scrim) {
+  background: linear-gradient(
+    90deg,
+    rgba(244, 250, 254, 0.96) 0%,
+    rgba(244, 250, 254, 0.88) 42%,
+    rgba(244, 250, 254, 0.32) 72%,
+    rgba(244, 250, 254, 0.06) 100%
+  );
+}
+
+[data-theme="light"] .page-main :is(.editorial-title, .midnight-title, .eng-hero-title) {
+  color: #072038;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+[data-theme="light"] .page-main :is(.editorial-title em, .midnight-title em, .eng-hero-title em) {
+  color: #a86d00;
+}
+
+[data-theme="light"] .page-main :is(.editorial-eyebrow, .midnight-eyebrow, .eng-eyebrow, .midnight-tagline) {
+  color: #9e6500;
+}
+
+[data-theme="light"] .page-main :is(.editorial-subtitle, .midnight-lead, .eng-hero-subtitle, .eng-hero-desc) {
+  color: #21405a;
+}
+
+[data-theme="light"] .page-main .midnight-scale-pill,
+[data-theme="light"] .page-main .eng-tech-pill,
+[data-theme="light"] .page-main .editorial-header-meta .badge {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(14, 148, 168, 0.34);
+  color: #0b2239;
+}
+
+[data-theme="light"] .page-main .midnight-scale-number {
+  color: #007d8a;
+}
+
+/* Light Mode Cards, Panels, Tables, Inputs & Controls */
+[data-theme="light"] .page-main :is(
+  .card,
+  .eda-panel,
+  .eda-filter-bar,
+  .eda-tablist,
+  .kpi-card,
+  .workspace-card,
+  .contributor-card,
+  .perf-highlight-item,
+  .eda-kpi-card,
+  .eng-challenge-card,
+  .methods-toc,
+  .lab-unavailable-card,
+  .perf-disclosure-strip,
+  .notice,
+  .table-wrap,
+  .inspector-panel,
+  .selected-hour-strip,
+  .overview-pipeline-node,
+  .overview-quick-card,
+  .contributor-linkedin-link,
+  .season-pill,
+  .glass-card,
+  .eng-inspector,
+  .chart-wrap,
+  .chart-shell,
+  .eda-chart-frame,
+  .perf-stage
+) {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: var(--border-structural);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .page-main :is(
+  .chart-wrap,
+  .chart-shell,
+  .eda-chart-frame,
+  .perf-stage,
+  .eng-inspector
+) {
+  background: #f8fcff;
+}
+
+/* Light Mode SVG Chart Typography & Gridlines Contrast */
+[data-theme="light"] .page-main svg text[fill="#D5E0EC"],
+[data-theme="light"] .page-main svg text[fill="#F5F0E7"],
+[data-theme="light"] .page-main svg text[fill="#E8F4FF"],
+[data-theme="light"] .page-main svg text[fill="#f3f6fa"],
+[data-theme="light"] .page-main svg text[fill="#ffffff"],
+[data-theme="light"] .page-main svg text[fill="#fff"] {
+  fill: #0b2239;
+}
+
+[data-theme="light"] .page-main svg text[fill="#A8B8CB"],
+[data-theme="light"] .page-main svg text[fill="#A0AFC3"],
+[data-theme="light"] .page-main svg text[fill="#91A9BD"],
+[data-theme="light"] .page-main svg text[fill="#98b0c7"] {
+  fill: #3d5a73;
+}
+
+[data-theme="light"] .page-main svg text[fill="#EDBE70"],
+[data-theme="light"] .page-main svg text[fill="#FFD34E"],
+[data-theme="light"] .page-main svg text[fill="#ffd45a"] {
+  fill: #996000;
+}
+
+[data-theme="light"] .page-main svg text[fill="#79C9F2"],
+[data-theme="light"] .page-main svg text[fill="#48dccf"],
+[data-theme="light"] .page-main svg text[fill="#32E6E8"] {
+  fill: #007d8a;
+}
+
+[data-theme="light"] .page-main svg line[stroke^="rgba(168, 184, 203"] {
+  stroke: rgba(11, 34, 57, 0.14);
+}
+
+/* Light Mode Form Controls, Buttons, Tabs, Badges & Tables */
+[data-theme="light"] .page-main :is(
+  .data-table thead th,
+  select,
+  input[type="text"],
+  input[type="search"],
+  input[type="number"],
+  .hour-btn,
+  .tab-btn,
+  .badge,
+  .btn:not(.btn-primary, .btn-brass, .btn-emerald)
+) {
+  background: var(--bg-inset);
+  border-color: rgba(14, 148, 168, 0.34);
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .page-main :is(.tab-btn[aria-selected="true"], .hour-btn.active) {
+  background: var(--hl-cyan-pill);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+[data-theme="light"] .page-main .btn:not(.btn-primary, .btn-brass, .btn-emerald):not(:disabled):hover {
+  background: #e1f3fa;
+  border-color: #008b99;
+  color: #061b2a;
+}
+
+[data-theme="light"] .page-main :is(.btn-primary, .btn-brass) {
+  background: var(--hl-gold-bg);
+  border-color: var(--hl-gold-border);
+  color: #061b2a;
+}
+
+[data-theme="light"] .page-main :is(.btn-primary, .btn-brass):not(:disabled):hover {
+  background: var(--hl-gold-bg-hover);
+  color: #061b2a;
+}
+
+[data-theme="light"] .page-main .btn-emerald {
+  background: linear-gradient(135deg, #27c893, #11a377);
+  color: #ffffff;
+}
+
+[data-theme="light"] .page-main :is(.badge-ok, .btn.btn-reveal:not(:hover)) {
+  color: #076b4d;
+  background: #e0f7ef;
+  border-color: #5cb89c;
+}
+
+[data-theme="light"] .page-main .badge-gold,
+[data-theme="light"] .page-main .eng-illustrative-tag {
+  color: #794804;
+  background: #fff3cf;
+  border-color: rgba(212, 154, 18, 0.5);
+}
+
+[data-theme="light"] .page-main .data-table tbody tr:nth-child(even) {
+  background: var(--bg-inset);
+}
+
+[data-theme="light"] .page-main :is(
+  .kpi-value,
+  .overview-pipeline-title,
+  .overview-pipeline-sub,
+  .season-pill,
+  .perf-highlight-num
+) {
+  color: var(--text-primary);
+}
+
+/* Scientific Chart Scroll Regions & Focus Ring */
+.page-main .chart-wrap .chart-svg,
+.page-main .chart-shell .svg-chart {
+  min-width: 920px;
+}
+
+.page-main .eda-svg-scroll .eda-svg {
+  min-width: 820px;
+}
+
+.page-main :is(.chart-wrap, .chart-shell, .eda-svg-scroll):focus-visible {
+  outline: 3px solid var(--accent-blue);
+  outline-offset: -3px;
+}

@@ -2,14 +2,15 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ApiClientError, fetchForecast } from "../api/client";
 import { AnimatedCounter } from "../components/AnimatedCounter";
-import { EnergyWaveOverlay } from "../components/EnergyWaveOverlay";
 import { ForecastReplayChart } from "../components/ForecastReplayChart";
+import { PageHero } from "../components/PageHero";
+import { Reveal } from "../components/Reveal";
 import { ErrorBanner } from "../components/States";
 import { UiIcon } from "../components/UiIcon";
 import { useRelease } from "../context/ReleaseContext";
 import { BlindForecastData } from "../types/api";
 import { formatFixed, formatRecordedDate, METHOD_LABELS } from "../utils/time";
-import { HERO_BACKGROUNDS, UiIconName } from "../utils/uiAssets";
+import { UiIconName } from "../utils/uiAssets";
 
 type PreviewTab = "forecast" | "analytics" | "xai";
 
@@ -135,71 +136,53 @@ export function LandingPage() {
 
   return (
     <div>
-      {/* Opening Scene: Cinematic London at Midnight */}
-      <section className="midnight-hero" aria-labelledby="landing-hero-title">
-        <div className="midnight-hero-stage">
-          <img
-            src={HERO_BACKGROUNDS.landing}
-            alt=""
-            aria-hidden="true"
-            loading="eager"
-            decoding="async"
-            className="midnight-hero-img"
-          />
-          <div className="midnight-hero-scrim" aria-hidden="true" />
-          <EnergyWaveOverlay />
+      {/* Opening Scene: Unified PageHero (exact 280px desktop height) */}
+      <PageHero
+        titleId="landing-hero-title"
+        eyebrow="London Energy Forecasting Platform"
+        title={
+          <>
+            London <em>at Midnight.</em>
+          </>
+        }
+        subtitle="A day predicted before it began. Stand at midnight on a real historical London trial date with seven days of measured household electricity behind you and twenty-four hours ahead."
+        heroVariant="landing"
+        actions={
+          <>
+            <Link to={labHref} className="btn btn-brass">
+              <UiIcon name="play" size={14} />
+              <span>Begin the Replay →</span>
+            </Link>
+            <Link to="/engineering" className="btn">
+              Explore Data Pipeline
+            </Link>
+            <a href="#explore-platform" className="btn">
+              Explore Workspaces
+            </a>
+            <Link to="/methods" className="btn">
+              Read Methodology
+            </Link>
+          </>
+        }
+      />
 
-          <div className="midnight-hero-content">
-            <div className="midnight-eyebrow">London Energy Forecasting Platform</div>
-            <h1 id="landing-hero-title" className="midnight-title">
-              London <em>at Midnight.</em>
-            </h1>
-            <p className="midnight-tagline">A day predicted before it began.</p>
-            <p className="midnight-lead">
-              Stand at midnight on a real historical London trial date with seven days of measured household electricity
-              behind you and twenty-four hours ahead. Inspect the model’s blind forecast, reveal observed demand by
-              choice, and trace every hour back to its feature attributions and data pipeline.
-            </p>
+      <div className="midnight-scale-pill" aria-label="Documented trial scale" style={{ marginBottom: "1.5rem" }}>
+        <UiIcon name="bolt" size={20} tone="gold" />
+        <span className="midnight-scale-number">
+          {meta ? <AnimatedCounter value={meta.evidence_counts.audited_raw_half_hour_rows} /> : "—"}
+        </span>
+        <span>
+          audited raw half-hour readings across{" "}
+          <strong>{meta ? meta.evidence_counts.valid_households_in_diagnostics.toLocaleString() : "—"}</strong>{" "}
+          participating London trial households →{" "}
+          <strong>{meta ? meta.evidence_counts.defined_hourly_labels.toLocaleString() : "—"}</strong> hourly panel
+          labels
+        </span>
+      </div>
 
-            <div className="midnight-scale-pill" aria-label="Documented trial scale">
-              <UiIcon name="bolt" size={22} tone="gold" />
-              <span className="midnight-scale-number">
-                {meta ? <AnimatedCounter value={meta.evidence_counts.audited_raw_half_hour_rows} /> : "—"}
-              </span>
-              <span>
-                audited raw half-hour readings across{" "}
-                <strong>{meta ? meta.evidence_counts.valid_households_in_diagnostics.toLocaleString() : "—"}</strong>{" "}
-                participating London trial households →{" "}
-                <strong>{meta ? meta.evidence_counts.defined_hourly_labels.toLocaleString() : "—"}</strong> hourly panel
-                labels
-              </span>
-            </div>
-
-            <div className="cta-row" style={{ marginTop: 0 }}>
-              <Link to={labHref} className="btn btn-brass">
-                <UiIcon name="play" size={14} />
-                <span>Begin the Replay →</span>
-              </Link>
-              <Link to="/engineering" className="btn btn-on-dark">
-                Explore Data Pipeline
-              </Link>
-              <a href="#explore-platform" className="btn btn-on-dark">
-                Explore Workspaces
-              </a>
-              <Link to="/methods" className="btn btn-on-dark">
-                Read Methodology
-              </Link>
-            </div>
-          </div>
-
-          <div className="midnight-art-credit">
-            Conceptual Westminster architectural artwork · Scientific observations from participating London smart-meter
-            trial households (Nov 2011–Feb 2014).
-          </div>
-        </div>
-
-        {/* Live Synchronized Blind Replay Preview (168h -> 24h Storytelling Curve Preserved) */}
-        <div className="midnight-preview-box">
+      {/* Live Synchronized Blind Replay Preview */}
+      <Reveal>
+        <section className="card midnight-preview-box" style={{ marginBottom: "1.5rem" }}>
           <div className="chart-header-row">
             <div className="section-heading-row">
               <UiIcon name="chart_bars" size={18} />
@@ -249,11 +232,11 @@ export function LandingPage() {
               </p>
             </>
           )}
-        </div>
-      </section>
+        </section>
+      </Reveal>
 
-      {/* Direct Explore Platform Grid (All 8 Workspaces Immediately Accessible) */}
-      <section id="explore-platform" className="card" aria-labelledby="explore-platform-heading">
+      {/* Direct Explore Platform Grid (Unbordered section wrapper — zero nested cards) */}
+      <section id="explore-platform" className="hl-section" aria-labelledby="explore-platform-heading">
         <div className="chart-header-row">
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
             <div className="editorial-eyebrow-row" style={{ marginBottom: "0.25rem" }}>
@@ -404,9 +387,9 @@ export function LandingPage() {
         )}
       </section>
 
-      {/* Scoped Scientific Evidence & Final Actions */}
+      {/* Scoped Scientific Evidence & Final Actions (Unbordered section wrapper — zero nested cards) */}
       {headline && (
-        <section className="card" aria-labelledby="scoped-evidence-heading">
+        <section className="hl-section" aria-labelledby="scoped-evidence-heading">
           <div className="chart-header-row">
             <div className="section-heading-row">
               <UiIcon name="trophy" size={20} />

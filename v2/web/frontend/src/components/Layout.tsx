@@ -1,11 +1,18 @@
 import React, { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useRelease } from "../context/ReleaseContext";
-import { BRAND_ASSETS, HERO_BACKGROUNDS, HeroVariant, UiIconName } from "../utils/uiAssets";
+import { useTheme } from "../context/ThemeContext";
+import { getHeroBackground, HeroVariant, UiIconName } from "../utils/uiAssets";
+import { ThemeToggle } from "./ThemeToggle";
+import { SiteFooter } from "./SiteFooter";
 import { UiIcon } from "./UiIcon";
+import { BrandLogo } from "./WestminsterBrand";
 
 function resolveBackdropVariant(pathname: string): HeroVariant {
-  if (pathname === "/") return "landing";
+  if (pathname === "/advanced") return "landing";
+  if (pathname === "/overview") return "overview";
+  if (pathname === "/methods") return "methodology";
+  if (pathname === "/contributors") return "contributors";
   return "internal";
 }
 
@@ -22,7 +29,7 @@ export const WORKSPACE_NAV_ITEMS: ReadonlyArray<{
   { to: "/overview", label: "Overview", short: "Overview", icon: "home_nav" },
   { to: "/analytics", label: "Energy Analytics", short: "Analytics", icon: "analytics_nav" },
   { to: "/forecast", label: "Forecast Lab", short: "Forecast Lab", icon: "forecast_nav" },
-  { to: "/models", label: "Model Performance", short: "Performance", icon: "trophy" },
+  { to: "/models", label: "Model Performance", short: "Performance", icon: "model_nav" },
   { to: "/xai", label: "Explainable AI", short: "XAI", icon: "brain" },
   { to: "/engineering", label: "Data Engineering", short: "Engineering", icon: "data_nav" },
   { to: "/methods", label: "Methodology", short: "Methodology", icon: "methodology" },
@@ -30,14 +37,14 @@ export const WORKSPACE_NAV_ITEMS: ReadonlyArray<{
 ];
 
 export function Layout({ children }: LayoutProps) {
-  const { synthetic, release, health, error, retry } = useRelease();
+  const { synthetic, release, error, retry } = useRelease();
+  const { theme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
     setMenuOpen(false);
-    // Reset scroll to top on route change unless navigating to a hash anchor
     if (!location.hash) {
       window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     }
@@ -50,9 +57,9 @@ export function Layout({ children }: LayoutProps) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const isLanding = location.pathname === "/";
+  const isLanding = location.pathname === "/advanced";
   const backdropVariant = resolveBackdropVariant(location.pathname);
-  const backdropUrl = HERO_BACKGROUNDS[backdropVariant];
+  const backdropUrl = getHeroBackground(backdropVariant, theme);
   const headerClass = [
     "app-header",
     isLanding ? "app-header-midnight" : "",
@@ -63,10 +70,10 @@ export function Layout({ children }: LayoutProps) {
 
   return (
     <>
-      {/* Full-viewport atmospheric London backdrop so glassmorphism depth shines behind all content */}
+      {/* Full-viewport atmospheric London backdrop matching active Light/Dark theme */}
       <div className={`hl-page-backdrop hl-backdrop-${backdropVariant}`} aria-hidden="true">
         <img
-          key={backdropVariant}
+          key={`${backdropVariant}-${theme}`}
           src={backdropUrl}
           alt=""
           loading="eager"
@@ -103,12 +110,7 @@ export function Layout({ children }: LayoutProps) {
           <div className="header-bar">
             <div className="brand-group">
               <NavLink to="/" className="brand-title" aria-label="Hindcast London — Home">
-                <img
-                  src={BRAND_ASSETS.logo}
-                  alt="Hindcast London — London Energy Forecasting"
-                  className="brand-logo-img"
-                  height={38}
-                />
+                <BrandLogo height={46} />
               </NavLink>
             </div>
 
@@ -129,11 +131,12 @@ export function Layout({ children }: LayoutProps) {
                     <>
                       <UiIcon
                         name={item.icon}
-                        size={15}
+                        size={18}
                         tone={isActive ? "gold" : "cyan"}
                         className="nav-link-icon"
                       />
-                      <span>{item.label}</span>
+                      <span className="nav-label-full">{item.label}</span>
+                      <span className="nav-label-short">{item.short}</span>
                     </>
                   )}
                 </NavLink>
@@ -141,6 +144,11 @@ export function Layout({ children }: LayoutProps) {
             </nav>
 
             <div className="header-actions-right">
+              <ThemeToggle />
+              <NavLink to="/" className="header-exit-btn" aria-label="Exit Advanced Mode">
+                <UiIcon name="replay" size={16} tone="cyan" />
+                <span>Exit Advanced</span>
+              </NavLink>
               <button
                 type="button"
                 className="btn btn-sm mobile-menu-btn"
@@ -161,49 +169,7 @@ export function Layout({ children }: LayoutProps) {
         </div>
       </main>
 
-      <footer className="meta-footer">
-        <div className="meta-footer-inner">
-          <NavLink to="/" className="footer-brand" aria-label="Hindcast London — Home">
-            <img
-              src={BRAND_ASSETS.logo}
-              alt="Hindcast London — London Energy Forecasting"
-              className="footer-logo-img"
-              height={32}
-            />
-          </NavLink>
-
-          <div className="footer-center">
-            <div className="footer-scope">
-              Participating London trial households only (not London-wide city grid demand) · London Datastore &amp;
-              Open-Meteo ERA5 (CC-BY-4.0)
-            </div>
-            <div className="footer-links">
-              <span>
-                Release: <strong className="mono">{release ?? "connecting…"}</strong>
-                {health?.mode ? ` (${health.mode})` : ""}
-              </span>
-              <span className="footer-sep" aria-hidden="true">·</span>
-              <NavLink to="/methods">Methodology &amp; Governance</NavLink>
-              <span className="footer-sep" aria-hidden="true">·</span>
-              <NavLink to="/contributors">Contributors</NavLink>
-              <span className="footer-sep" aria-hidden="true">·</span>
-              <a
-                href="https://github.com/ahmed-mohamed-ref3at/London-Energy-Forecasting"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer-ext-link"
-              >
-                <span>GitHub</span>
-                <UiIcon name="external_link" size={12} />
-              </a>
-            </div>
-          </div>
-
-          <div className="footer-version">
-            <span className="version-pill mono">v2.0</span>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
