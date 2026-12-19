@@ -160,7 +160,7 @@ export function ContributorsPage() {
       />
 
       <div className="contributors-top-grid">
-        <section className="card contributors-section" aria-labelledby="section-mentorship">
+        <section className="hl-section contributors-section" aria-labelledby="section-mentorship">
           <div className="section-heading-row" style={{ marginBottom: "0.75rem" }}>
             <UiIcon name="medal" size={20} />
             <h2 id="section-mentorship" className="contributors-section-title" style={{ margin: 0 }}>
@@ -172,7 +172,7 @@ export function ContributorsPage() {
           </div>
         </section>
 
-        <section className="card contributors-section" aria-labelledby="section-leadership">
+        <section className="hl-section contributors-section" aria-labelledby="section-leadership">
           <div className="section-heading-row" style={{ marginBottom: "0.75rem" }}>
             <UiIcon name="star" size={20} />
             <h2 id="section-leadership" className="contributors-section-title" style={{ margin: 0 }}>
@@ -185,7 +185,7 @@ export function ContributorsPage() {
         </section>
       </div>
 
-      <section className="card contributors-section" aria-labelledby="section-contributors">
+      <section className="hl-section contributors-section" aria-labelledby="section-contributors">
         <div className="section-heading-row" style={{ marginBottom: "0.85rem" }}>
           <UiIcon name="users" size={20} />
           <h2 id="section-contributors" className="contributors-section-title" style={{ margin: 0 }}>

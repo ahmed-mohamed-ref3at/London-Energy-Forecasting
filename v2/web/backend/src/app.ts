@@ -3,6 +3,7 @@ import { LoadAnalyticsResult, RealAnalyticsStore } from "./analyticsLoader.js";
 import { queryRealAnalytics } from "./analyticsQuery.js";
 import { serializeScoresToCsv } from "./csv.js";
 import { LoadStoreResult, XAI_ABSOLUTE_TOLERANCES } from "./loader.js";
+import { buildPlannerDayPayload, getPlannerStrategiesPayload } from "./plannerService.js";
 import { buildFullForecastKey } from "./releaseLoader.js";
 import {
   ApiEnvelope,
@@ -2082,6 +2083,51 @@ export function createApp(
       model_bundles: store.modelMetadata,
       rows: paged.page
     });
+  });
+
+  // =========================================================================
+  // 15. Standard Mode Campaign Planner Context (Strictly blind-safe)
+  // =========================================================================
+  app.get("/api/planner/day", requireReleaseOnly, (req: Request, res: Response) => {
+    const store = releaseStore!;
+    const origin = getSingleQueryParam(req.query.origin, "origin");
+    if (!origin) {
+      throw new ValidationError(422, "MISSING_PARAMETER", "Parameter 'origin' is required.", "origin");
+    }
+    if (!isMidnightRecordedTimestamp(origin)) {
+      throw new ValidationError(
+        422,
+        "INVALID_TIMESTAMP",
+        "Parameter 'origin' must be a timezone-naive midnight recorded timestamp YYYY-MM-DDT00:00:00.",
+        "origin"
+      );
+    }
+
+    const payload = buildPlannerDayPayload(store, origin);
+    if (!payload) {
+      sendError(
+        res,
+        404,
+        "FORECAST_NOT_FOUND",
+        `No eligible campaign planner forecast available for origin='${origin}'.`,
+        "origin"
+      );
+      return;
+    }
+
+    res.setHeader("Cache-Control", "public, max-age=300");
+    res.setHeader("X-Reveal-State", "pre_reveal");
+    sendEnvelope(res, store, { origin, method_id: "xgboost", reveal: false }, payload);
+  });
+
+  // =========================================================================
+  // 16. Standard Mode 180-Day Historical Strategy Comparison
+  // =========================================================================
+  app.get("/api/planner/strategies", requireReleaseOnly, (_req: Request, res: Response) => {
+    const store = releaseStore!;
+    const payload = getPlannerStrategiesPayload(store);
+    res.setHeader("Cache-Control", "public, max-age=300");
+    sendEnvelope(res, store, { phase: "test" }, payload);
   });
 
   // Unknown API routes -> 404 JSON error

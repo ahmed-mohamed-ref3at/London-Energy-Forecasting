@@ -1,6 +1,7 @@
-import React, { useState } from "react";
-import { BRAND_ASSETS, HERO_BACKGROUNDS, HeroVariant } from "../utils/uiAssets";
-import { EnergyWaveOverlay } from "./EnergyWaveOverlay";
+import React from "react";
+import { useTheme } from "../context/ThemeContext";
+import { BRAND_ASSETS, getBrandLogo, HeroVariant, ThemeAssetMode } from "../utils/uiAssets";
+import { PageHero } from "./PageHero";
 
 interface RoyalSpireLogoProps {
   size?: number;
@@ -8,7 +9,7 @@ interface RoyalSpireLogoProps {
 }
 
 /**
- * Hindcast London brand symbol powered by the official SVG asset.
+ * Hindcast London standalone London symbol powered by the official favicon SVG asset.
  */
 export function RoyalSpireLogo({ size = 32, className }: RoyalSpireLogoProps) {
   return (
@@ -18,8 +19,39 @@ export function RoyalSpireLogo({ size = 32, className }: RoyalSpireLogoProps) {
       width={size}
       height={size}
       aria-hidden="true"
-      className={className}
+      className={`brand-symbol-img${className ? ` ${className}` : ""}`}
       style={{ width: size, height: size, objectFit: "contain" }}
+    />
+  );
+}
+
+interface BrandLogoProps {
+  height?: number;
+  compact?: boolean;
+  themeOverride?: ThemeAssetMode;
+  className?: string;
+}
+
+/**
+ * Official Hindcast London theme-aware full logo (or compact symbol),
+ * automatically switching between Light and Dark variants via ThemeContext.
+ */
+export function BrandLogo({ height = 46, compact = false, themeOverride, className }: BrandLogoProps) {
+  const { theme } = useTheme();
+  const activeTheme = themeOverride ?? theme;
+
+  if (compact) {
+    return <RoyalSpireLogo size={height} className={className} />;
+  }
+  return (
+    <img
+      key={activeTheme}
+      src={getBrandLogo(activeTheme)}
+      alt="Hindcast London — Historical Energy Forecasting"
+      height={height}
+      draggable={false}
+      className={`brand-logo-img${className ? ` ${className}` : ""}`}
+      style={{ height, width: "auto", objectFit: "contain" }}
     />
   );
 }
@@ -37,10 +69,8 @@ interface EditorialPageHeaderProps {
 }
 
 /**
- * Full-width Cinematic London Hero Banner — ZERO Cropping Architecture.
- * Uses object-fit: contain anchored right on a complementary deep midnight navy (#031725) canvas
- * with seamless left-edge alpha blending, so every landmark (Big Ben spire, streetlamp, London Eye,
- * terraced houses, meridian plate) remains 100% uncropped across desktop, tablet, and mobile.
+ * Canonical wrapper around PageHero so every analytical workspace shares
+ * identical hero dimensions, full-bleed London imagery, and editorial hierarchy.
  */
 export function EditorialPageHeader({
   eyebrow,
@@ -49,49 +79,19 @@ export function EditorialPageHeader({
   rightSlot,
   actions,
   metaPills,
-  compact = false,
   heroVariant = "overview",
   className = ""
 }: EditorialPageHeaderProps) {
-  const bgUrl = HERO_BACKGROUNDS[heroVariant];
-  const [imgError, setImgError] = useState(false);
-
   return (
-    <header
-      className={`editorial-header editorial-header-cinematic editorial-hero-${heroVariant}${
-        compact ? " editorial-header-compact" : ""
-      }${className ? ` ${className}` : ""}`}
-    >
-      {!imgError && (
-        <div className="editorial-hero-media" aria-hidden="true">
-          <img
-            src={bgUrl}
-            alt=""
-            loading="eager"
-            decoding="async"
-            className="editorial-hero-img"
-            onError={() => setImgError(true)}
-          />
-        </div>
-      )}
-      <div className="editorial-hero-overlay" aria-hidden="true" />
-      <EnergyWaveOverlay />
-      <div className="editorial-hero-accent-line" aria-hidden="true" />
-
-      <div className="editorial-header-top">
-        <div className="editorial-header-main">
-          <div className="editorial-eyebrow-row hl-stagger-1">
-            <span className="editorial-eyebrow-rule" aria-hidden="true" />
-            <span className="editorial-eyebrow">{eyebrow}</span>
-          </div>
-          <h1 className="editorial-title hl-stagger-2">{title}</h1>
-          {subtitle && <p className="editorial-subtitle hl-stagger-3">{subtitle}</p>}
-          {actions && <div className="editorial-header-actions hl-stagger-4">{actions}</div>}
-        </div>
-        {rightSlot && <div className="editorial-header-right hl-stagger-3">{rightSlot}</div>}
-      </div>
-
-      {metaPills && <div className="editorial-header-meta hl-stagger-4">{metaPills}</div>}
-    </header>
+    <PageHero
+      eyebrow={eyebrow}
+      title={title}
+      subtitle={subtitle}
+      rightSlot={rightSlot}
+      actions={actions}
+      metaPills={metaPills}
+      heroVariant={heroVariant}
+      className={className}
+    />
   );
 }

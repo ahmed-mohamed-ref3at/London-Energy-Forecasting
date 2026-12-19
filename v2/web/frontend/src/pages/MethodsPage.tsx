@@ -366,8 +366,8 @@ export function MethodsPage() {
             </section>
           )}
 
-          {/* 6. Governance Gates & Accepted Limitations */}
-          <div id="sec-gates" className="two-col-grid">
+          {/* 6. Governance Gates & Accepted Limitations (Full-Width Vertical Stack) */}
+          <div id="sec-gates" className="methods-vertical-stack">
             {methods.governance_gates && methods.governance_gates.length > 0 && (
               <section className="card">
                 <h2>6. Governance Approval Gates</h2>

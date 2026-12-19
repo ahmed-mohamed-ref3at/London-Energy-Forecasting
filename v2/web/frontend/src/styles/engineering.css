@@ -39,7 +39,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("/images/cartographic-meridian-plate.jpg");
+  background-image: none;
   background-size: cover;
   background-position: right center;
   opacity: 0.14;

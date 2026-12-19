@@ -382,7 +382,11 @@ export function XaiPage() {
       {returnTo && (
         <div style={{ marginBottom: "0.85rem" }}>
           <Link to={returnTo} className="btn">
-            ← Back to Forecast Lab
+            {returnTo === "/" || returnTo.startsWith("/?")
+              ? "← Back to Campaign Planner"
+              : returnTo.startsWith("/performance")
+              ? "← Back to Performance"
+              : "← Back to Forecast Lab"}
           </Link>
         </div>
       )}

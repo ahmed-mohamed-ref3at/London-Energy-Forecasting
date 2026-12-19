@@ -192,86 +192,102 @@ export function OverviewPage() {
             </div>
           </section>
 
-          {/* Executive Project at a Glance + End-to-End Pipeline Strip */}
-          <div className="overview-executive-grid">
-            <section className="card" aria-labelledby="overview-glance-heading">
-              <div className="section-heading-row" style={{ marginBottom: "0.45rem" }}>
-                <UiIcon name="target" size={20} tone="gold" />
-                <h2 id="overview-glance-heading">Project at a Glance</h2>
+          {/* Wide Horizontal Project at a Glance */}
+          <section className="card overview-glance-section" aria-labelledby="overview-glance-heading">
+            <div className="overview-glance-grid">
+              <div className="overview-glance-intro">
+                <div className="section-heading-row" style={{ marginBottom: "0.45rem" }}>
+                  <UiIcon name="target" size={20} tone="gold" />
+                  <h2 id="overview-glance-heading">Project at a Glance</h2>
+                </div>
+                <p className="page-subtitle" style={{ margin: 0 }}>
+                  A reproducible data engineering and forecasting platform transforming historical London smart-meter
+                  readings into verified 24-hour household energy demand forecasts.
+                </p>
               </div>
-              <p className="page-subtitle">
-                A reproducible data engineering and forecasting platform transforming historical London smart-meter
-                readings into verified 24-hour household energy demand forecasts.
-              </p>
-              <ul className="overview-glance-list">
+              <ul className="overview-glance-checklist">
                 <li>
-                  <UiIcon name="database" size={16} tone="cyan" />
+                  <UiIcon name="check_circle" size={16} tone="cyan" />
                   <span>
-                    Audit {meta.evidence_counts.audited_raw_half_hour_rows.toLocaleString()} raw half-hour readings across
-                    168 source blocks
+                    Audit {meta.evidence_counts.audited_raw_half_hour_rows.toLocaleString()} raw half-hour readings
+                    across 168 source blocks.
                   </span>
                 </li>
                 <li>
-                  <UiIcon name="gear" size={16} tone="gold" />
-                  <span>Engineer blind-safe temporal, lag, and calendar features at midnight origin</span>
+                  <UiIcon name="check_circle" size={16} tone="cyan" />
+                  <span>Engineer blind-safe temporal, lag, and calendar features at midnight origin.</span>
                 </li>
                 <li>
-                  <UiIcon name="chart_bars" size={16} tone="cyan" />
-                  <span>Evaluate 7 primary methods (XGBoost, SARIMAX, Ridge, ARIMA + 3 benchmarks)</span>
+                  <UiIcon name="check_circle" size={16} tone="cyan" />
+                  <span>Evaluate 7 primary methods (XGBoost, SARIMAX, Ridge, ARIMA + 3 benchmarks).</span>
                 </li>
                 <li>
-                  <UiIcon name="brain" size={16} tone="gold" />
-                  <span>Reconcile local and global attributions with Explainable AI (TreeSHAP &amp; exact linear)</span>
+                  <UiIcon name="check_circle" size={16} tone="cyan" />
+                  <span>Reconcile local and global attributions with Explainable AI.</span>
                 </li>
                 <li>
-                  <UiIcon name="shield_check" size={16} tone="emerald" />
-                  <span>Enforce strict blind-reveal, clock alignment, and governance gates</span>
+                  <UiIcon name="check_circle" size={16} tone="cyan" />
+                  <span>Enforce strict blind-reveal, clock alignment, and governance gates.</span>
                 </li>
               </ul>
-            </section>
+            </div>
+          </section>
 
-            <section className="card" aria-labelledby="overview-pipeline-heading">
-              <div className="chart-header-row" style={{ marginBottom: "0.35rem" }}>
-                <div className="section-heading-row">
-                  <UiIcon name="pipeline" size={20} tone="cyan" />
-                  <h2 id="overview-pipeline-heading">The End-to-End Pipeline</h2>
-                </div>
-                <Link to="/engineering" className="btn btn-sm">
-                  Inspect Pipeline →
-                </Link>
+          {/* Horizontal 4-Stage End-to-End Pipeline with Directional Arrows */}
+          <section className="card overview-pipeline-section" aria-labelledby="overview-pipeline-heading">
+            <div className="chart-header-row" style={{ marginBottom: "0.35rem" }}>
+              <div className="section-heading-row">
+                <UiIcon name="pipeline" size={20} tone="cyan" />
+                <h2 id="overview-pipeline-heading">The End-to-End Pipeline</h2>
               </div>
-              <p className="page-subtitle">
-                Every hourly panel target traces deterministically from raw CSV blocks through Bronze, Silver, and
-                analysis-ready Gold stages.
-              </p>
-              <div className="overview-pipeline-flow" aria-label="Medallion pipeline stages">
-                <Link to="/engineering?stage=raw" className="overview-pipeline-node" style={{ textDecoration: "none" }}>
-                  <UiIcon name="database" size={20} tone="cyan" />
-                  <span className="overview-pipeline-title">Raw Data</span>
-                  <span className="overview-pipeline-sub">167.9M rows · 168 files</span>
-                </Link>
-                <Link to="/engineering?stage=bronze" className="overview-pipeline-node overview-pipeline-node-gold" style={{ textDecoration: "none" }}>
-                  <UiIcon name="bronze" size={20} tone="gold" />
-                  <span className="overview-pipeline-title">Bronze</span>
-                  <span className="overview-pipeline-sub">Typed Parquet ingest</span>
-                </Link>
-                <Link to="/engineering?stage=silver" className="overview-pipeline-node" style={{ textDecoration: "none" }}>
-                  <UiIcon name="shield_check" size={20} tone="turquoise" />
-                  <span className="overview-pipeline-title">Silver</span>
-                  <span className="overview-pipeline-sub">Validated &amp; deduped</span>
-                </Link>
-                <Link to="/engineering?stage=gold" className="overview-pipeline-node overview-pipeline-node-emerald" style={{ textDecoration: "none" }}>
-                  <UiIcon name="gold_stage" size={20} tone="emerald" />
-                  <span className="overview-pipeline-title">Gold</span>
-                  <span className="overview-pipeline-sub">19,863 hourly targets</span>
-                </Link>
-              </div>
-            </section>
-          </div>
+              <Link to="/engineering" className="btn btn-sm">
+                Inspect Pipeline →
+              </Link>
+            </div>
+            <p className="page-subtitle">
+              Every hourly panel target traces deterministically from raw CSV blocks through Bronze, Silver, and
+              analysis-ready Gold stages.
+            </p>
+            <div className="overview-pipeline-connected" aria-label="Medallion pipeline stages">
+              <Link to="/engineering?stage=raw" className="overview-pipeline-node" style={{ textDecoration: "none" }}>
+                <UiIcon name="database" size={20} tone="cyan" />
+                <span className="overview-pipeline-title">Raw Data</span>
+                <span className="overview-pipeline-sub">
+                  {(meta.evidence_counts.audited_raw_half_hour_rows / 1_000_000).toFixed(1)}M rows · 168 files
+                </span>
+              </Link>
+              <span className="overview-pipeline-arrow" aria-hidden="true">
+                <UiIcon name="arrow_right" size={18} tone="muted" />
+              </span>
+              <Link to="/engineering?stage=bronze" className="overview-pipeline-node overview-pipeline-node-gold" style={{ textDecoration: "none" }}>
+                <UiIcon name="bronze" size={20} tone="gold" />
+                <span className="overview-pipeline-title">Bronze</span>
+                <span className="overview-pipeline-sub">Typed Parquet ingest</span>
+              </Link>
+              <span className="overview-pipeline-arrow" aria-hidden="true">
+                <UiIcon name="arrow_right" size={18} tone="muted" />
+              </span>
+              <Link to="/engineering?stage=silver" className="overview-pipeline-node" style={{ textDecoration: "none" }}>
+                <UiIcon name="shield_check" size={20} tone="turquoise" />
+                <span className="overview-pipeline-title">Silver</span>
+                <span className="overview-pipeline-sub">Validated &amp; deduplicated</span>
+              </Link>
+              <span className="overview-pipeline-arrow" aria-hidden="true">
+                <UiIcon name="arrow_right" size={18} tone="muted" />
+              </span>
+              <Link to="/engineering?stage=gold" className="overview-pipeline-node overview-pipeline-node-emerald" style={{ textDecoration: "none" }}>
+                <UiIcon name="gold_stage" size={20} tone="emerald" />
+                <span className="overview-pipeline-title">Gold</span>
+                <span className="overview-pipeline-sub">
+                  {meta.evidence_counts.defined_hourly_labels.toLocaleString()} hourly targets
+                </span>
+              </Link>
+            </div>
+          </section>
         </>
       )}
 
-      <div className={meta?.headline_metrics ? "overview-main-grid" : ""}>
+      <div className="overview-vertical-stack">
         {/* Scoped Headline Results */}
         {meta?.headline_metrics && (
           <section className="card card-accent-left" aria-labelledby="overview-results-heading">
@@ -453,66 +469,65 @@ export function OverviewPage() {
             <UiIcon name="flask" size={15} />
             <span>Open Forecast Lab →</span>
           </Link>
-          <Link to="/analytics" className="btn">
-            <UiIcon name="analytics_nav" size={15} />
-            <span>Explore Energy Analytics →</span>
-          </Link>
-          <Link to="/engineering" className="btn">
-            <UiIcon name="database" size={15} />
-            <span>Inspect Data Engineering →</span>
-          </Link>
-          <Link to="/xai" className="btn">
-            <UiIcon name="brain" size={15} />
-            <span>Explainable AI →</span>
-          </Link>
         </div>
       </section>
       </div>
 
-      {/* Workspace Showcase Cards */}
-      <div className="overview-quick-grid" aria-label="Explore core analytical workspaces">
-        <Link to="/analytics" className="glass-card overview-quick-card">
-          <div className="overview-quick-card-head">
-            <span className="section-heading-row">
-              <UiIcon name="analytics_nav" size={20} tone="gold" />
-              <strong style={{ fontSize: "1.05rem" }}>Energy Analytics</strong>
-            </span>
-            <UiIcon name="arrow_right" size={16} tone="cyan" />
-          </div>
-          <p className="kpi-note" style={{ margin: 0 }}>
-            Explore historical demand trends, 7×24 consumption heatmaps, seasonal profiles, and observational ERA5 weather
-            relationships.
+      {/* Explore the Platform — Unified 3-Card Feature Section */}
+      <section className="hl-section overview-explore-section" aria-labelledby="overview-explore-heading">
+        <div className="overview-explore-header">
+          <h2 id="overview-explore-heading" className="overview-explore-title">
+            Explore the Platform
+          </h2>
+          <p className="overview-explore-subtitle">
+            Go deeper into the data, models, and engineering behind this study.
           </p>
-        </Link>
+        </div>
 
-        <Link to="/xai" className="glass-card overview-quick-card">
-          <div className="overview-quick-card-head">
-            <span className="section-heading-row">
-              <UiIcon name="brain" size={20} tone="gold" />
-              <strong style={{ fontSize: "1.05rem" }}>Explainable AI</strong>
+        <div className="overview-explore-grid">
+          <Link to="/analytics" className="overview-explore-card">
+            <div className="overview-explore-card-icon">
+              <UiIcon name="analytics_nav" size={24} tone="cyan" />
+            </div>
+            <h3 className="overview-explore-card-title">Energy Analytics</h3>
+            <p className="overview-explore-card-desc">
+              Historical trends, 7×24 consumption patterns, seasonal profiles, and weather relationships.
+            </p>
+            <span className="overview-explore-card-action">
+              <span>Explore</span>
+              <UiIcon name="arrow_right" size={15} tone="cyan" />
             </span>
-            <UiIcon name="arrow_right" size={16} tone="cyan" />
-          </div>
-          <p className="kpi-note" style={{ margin: 0 }}>
-            Inspect blind-safe TreeSHAP, linear, and state-space feature attributions reconciled within strict protocol
-            tolerances.
-          </p>
-        </Link>
+          </Link>
 
-        <Link to="/engineering" className="glass-card overview-quick-card">
-          <div className="overview-quick-card-head">
-            <span className="section-heading-row">
-              <UiIcon name="workflow" size={20} tone="gold" />
-              <strong style={{ fontSize: "1.05rem" }}>Data Engineering</strong>
+          <Link to="/xai" className="overview-explore-card">
+            <div className="overview-explore-card-icon">
+              <UiIcon name="brain" size={24} tone="cyan" />
+            </div>
+            <h3 className="overview-explore-card-title">Explainable AI</h3>
+            <p className="overview-explore-card-desc">
+              Model explanations, feature attributions, and explainability results (TreeSHAP, linear, and state-space).
+            </p>
+            <span className="overview-explore-card-action">
+              <span>Explore</span>
+              <UiIcon name="arrow_right" size={15} tone="cyan" />
             </span>
-            <UiIcon name="arrow_right" size={16} tone="cyan" />
-          </div>
-          <p className="kpi-note" style={{ margin: 0 }}>
-            Trace the reproducible PySpark &amp; Parquet ETL pipeline from 168 raw blocks to leakage-safe modeling
-            features.
-          </p>
-        </Link>
-      </div>
+          </Link>
+
+          <Link to="/engineering" className="overview-explore-card">
+            <div className="overview-explore-card-icon">
+              <UiIcon name="layers" size={24} tone="cyan" />
+            </div>
+            <h3 className="overview-explore-card-title">Data Engineering</h3>
+            <p className="overview-explore-card-desc">
+              ETL pipeline, data lineage, and engineering architecture from raw blocks to analysis-ready targets.
+            </p>
+            <span className="overview-explore-card-action">
+              <span>Explore</span>
+              <UiIcon name="arrow_right" size={15} tone="cyan" />
+            </span>
+          </Link>
+        </div>
+      </section>
 
       {/* Primary Sources & Project Info */}
       <div className="overview-bottom-grid">

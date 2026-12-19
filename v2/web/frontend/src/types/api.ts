@@ -878,3 +878,154 @@ export interface FeaturesData {
   group_availability_summary: FeatureGroupAvailability[];
   rows: FeatureRecord[];
 }
+
+// --- Standard Mode Campaign Planner & 180-Day Strategy Comparison ---
+
+export type CampaignDuration = 1 | 2 | 3 | 4;
+
+export interface DailyPeakPoint {
+  date: string;
+  peak_hour: number;
+  peak_kwh: number;
+}
+
+export interface PlannerHourlyXaiItem {
+  h: number;
+  target_ts: string;
+  base: number;
+  point: number;
+  additive_abs_error: number;
+  prediction_abs_error: number;
+  contributions: number[];
+}
+
+export interface PlannerDayData {
+  origin: string;
+  phase: Phase;
+  fold_id: string;
+  method_id: "xgboost";
+  config_id: string;
+  fit_id: string;
+  unit: string;
+  revealed: false;
+  points: BlindForecastPoint[];
+  past_week_history: HistoryPoint[];
+  prior_30d_peaks: {
+    reference_window_days: number;
+    window_start_date: string;
+    window_end_exclusive_date: string;
+    min_complete_days_required: number;
+    complete_days: number;
+    incomplete_days_excluded: number;
+    daily_peaks: DailyPeakPoint[];
+  };
+  hourly_local_xai:
+    | {
+        status: "ok";
+        explanation_method: string;
+        reference: string;
+        tolerance: number;
+        component_order: Array<{ component: string; group: string }>;
+        hours: PlannerHourlyXaiItem[];
+      }
+    | {
+        status: "unavailable";
+        reason: string;
+        tolerance: number;
+        component_order: Array<{ component: string; group: string }>;
+        hours: PlannerHourlyXaiItem[];
+      };
+}
+
+export interface StrategyEvalMetrics {
+  strategy_id: "fixed" | "best_fixed" | "same_day_last_week" | "ridge" | "xgboost";
+  label: string;
+  rule_summary: string;
+  duration: CampaignDuration;
+  fixed_start: number | null;
+  window_label: string | null;
+  eligible_days: number;
+  captured_peaks: number;
+  missed_peaks: number;
+  peak_capture_rate: number | null;
+  valid_coverage_days: number;
+  mean_coverage: number | null;
+}
+
+export interface FixedScheduleEvalRow {
+  start: number;
+  window_label: string;
+  eligible_days: number;
+  captured_peaks: number;
+  missed_peaks: number;
+  peak_capture_rate: number | null;
+  valid_coverage_days: number;
+  mean_coverage: number | null;
+}
+
+export interface BestHistoricalFixedSelection {
+  duration: CampaignDuration;
+  selected_start: number;
+  window_label: string;
+  validation_days: number;
+  validation_captured_peaks: number;
+  validation_peak_capture_rate: number;
+  validation_mean_coverage: number;
+}
+
+export interface StrategySampleDayAudit {
+  origin: string;
+  actual_peak_hour: number;
+  best_actual_start: number;
+  chosen_starts: {
+    best_fixed: number;
+    same_day_last_week: number;
+    ridge: number;
+    xgboost: number;
+  };
+}
+
+export interface DurationStrategyComparison {
+  duration: CampaignDuration;
+  best_historical_fixed_selection: BestHistoricalFixedSelection;
+  strategies: {
+    best_fixed: StrategyEvalMetrics;
+    same_day_last_week: StrategyEvalMetrics;
+    ridge: StrategyEvalMetrics;
+    xgboost: StrategyEvalMetrics;
+  };
+  fixed_by_start: FixedScheduleEvalRow[];
+  sample_days: StrategySampleDayAudit[];
+}
+
+export type PlannerStrategiesData =
+  | {
+      status: "ok";
+      unit: string;
+      test_period: {
+        phase: "test";
+        start_date: string;
+        end_date: string;
+        n_days: number;
+        n_hours: number;
+        exposure_note: string;
+      };
+      validation_selection: {
+        phase: "validation";
+        start_date: string;
+        end_date: string;
+        n_days: number;
+        n_hours: number;
+        objective: string;
+      };
+      primary_configs: {
+        weekly: string;
+        ridge: string;
+        xgboost: string;
+      };
+      by_duration: Record<"1" | "2" | "3" | "4", DurationStrategyComparison>;
+    }
+  | {
+      status: "unavailable";
+      reason: string;
+    };
