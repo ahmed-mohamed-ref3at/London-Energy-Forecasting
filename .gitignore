@@ -68,3 +68,44 @@ env/
 # Logs
 *.log
 
+
+# Root navigation only. Keep all other files in these folders ignored.
+!/analytics/
+/analytics/*
+!/analytics/README.md
+!/comparison/
+/comparison/*
+!/comparison/README.md
+!/config/
+/config/*
+!/config/README.md
+!/data/
+/data/*
+!/data/README.md
+!/data_prep/
+/data_prep/*
+!/data_prep/README.md
+!/docs/
+/docs/*
+!/docs/README.md
+!/features/
+/features/*
+!/features/README.md
+!/legacy/
+/legacy/*
+!/legacy/README.md
+!/ml/
+/ml/*
+!/ml/README.md
+!/models/
+/models/*
+!/models/README.md
+!/out/
+/out/*
+!/out/README.md
+!/statistical/
+/statistical/*
+!/statistical/README.md
+!/web/
+/web/*
+!/web/README.md

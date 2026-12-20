@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="594" viewBox="0 0 1000 594" role="img">
+<title>Data pipeline and availability boundary</title>
+<rect width="1000" height="594" fill="#061a2b" rx="18"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#f5fbff">
+<text x="32" y="39" text-anchor="start" font-size="16" fill="#57e4d2" font-weight="700">DATA ENGINEERING    /    FROM METER TO PANEL</text>
+<rect x="32" y="58" width="280" height="111" rx="12" fill="#0e2a40" stroke="#295069" stroke-opacity=".74"/>
+<text x="172" y="92" text-anchor="middle" font-size="22" fill="#f7fbff" font-weight="700">Bronze</text>
+<text x="172" y="121" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Ingest half-hour records</text>
+<text x="172" y="145" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Audit source files</text>
+<path d="M312 113h45l-7 -6m7 6l-7 6" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="360" y="58" width="280" height="111" rx="12" fill="#0e2a40" stroke="#295069" stroke-opacity=".74"/>
+<text x="500" y="92" text-anchor="middle" font-size="22" fill="#f7fbff" font-weight="700">Silver</text>
+<text x="500" y="121" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Validate and deduplicate</text>
+<text x="500" y="145" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Audit clock changes</text>
+<path d="M640 113h45l-7 -6m7 6l-7 6" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="688" y="58" width="280" height="111" rx="12" fill="#0e2a40" stroke="#295069" stroke-opacity=".74"/>
+<text x="828" y="92" text-anchor="middle" font-size="22" fill="#f7fbff" font-weight="700">Hourly Gold</text>
+<text x="828" y="121" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Profile household coverage</text>
+<text x="828" y="145" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Validate hourly totals</text>
+<path d="M828 169v35l-6 -7m6 7l6 -7" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="32" y="207" width="936" height="87" rx="12" fill="#0e2a40" stroke="#57e4d2" stroke-opacity=".74"/>
+<text x="500" y="241" text-anchor="middle" font-size="22" fill="#57e4d2" font-weight="700">Canonical hourly history   ·   19,864 rows</text>
+<text x="500" y="270" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">19,863 observed targets and one hour with no complete homes</text>
+<path d="M258 294v38l-6 -7m6 7l6 -7" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M742 294v38l-6 -7m6 7l6 -7" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="32" y="335" width="452" height="111" rx="12" fill="#0e2a40" stroke="#295069" stroke-opacity=".74"/>
+<text x="258" y="369" text-anchor="middle" font-size="22" fill="#f7fbff" font-weight="700">Retrospective analytics</text>
+<text x="258" y="398" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Join archived ERA5 weather</text>
+<text x="258" y="422" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Keep coverage and observed context</text>
+<rect x="516" y="335" width="452" height="111" rx="12" fill="#0e2a40" stroke="#295069" stroke-opacity=".74"/>
+<text x="742" y="369" text-anchor="middle" font-size="22" fill="#f7fbff" font-weight="700">Midnight feature construction</text>
+<text x="742" y="398" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Use calendar and pre-origin demand</text>
+<text x="742" y="422" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Check availability for every origin</text>
+<path d="M258 446v32l-6 -7m6 7l6 -7" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M742 446v32l-6 -7m6 7l6 -7" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="32" y="481" width="452" height="87" rx="12" fill="#0e2a40" stroke="#ffda88" stroke-opacity=".74"/>
+<text x="258" y="515" text-anchor="middle" font-size="22" fill="#ffda88" font-weight="700">Energy Analytics</text>
+<text x="258" y="544" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Profiles, weather associations and diagnostics</text>
+<rect x="516" y="481" width="452" height="87" rx="12" fill="#0e2a40" stroke="#ffda88" stroke-opacity=".74"/>
+<text x="742" y="515" text-anchor="middle" font-size="22" fill="#ffda88" font-weight="700">Model inputs</text>
+<text x="742" y="544" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">14,568 hourly rows across 607 days</text>
+</g></svg>

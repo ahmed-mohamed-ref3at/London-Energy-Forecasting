@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="532" viewBox="0 0 1000 532" role="img">
+<title>From smart meters to a campaign decision</title>
+<rect width="1000" height="532" fill="#061a2b" rx="18"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#f5fbff">
+<text x="32" y="39" text-anchor="start" font-size="16" fill="#57e4d2" font-weight="700">OFFLINE    /    HISTORICAL DATA AND MODELS</text>
+<rect x="32" y="58" width="280" height="111" rx="12" fill="#0e2a40" stroke="#295069" stroke-opacity=".74"/>
+<text x="172" y="92" text-anchor="middle" font-size="22" fill="#f7fbff" font-weight="700">London trial</text>
+<text x="172" y="121" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Half-hour readings</text>
+<text x="172" y="145" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">5,561 households</text>
+<path d="M312 113h45l-7 -6m7 6l-7 6" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="360" y="58" width="280" height="111" rx="12" fill="#0e2a40" stroke="#295069" stroke-opacity=".74"/>
+<text x="500" y="92" text-anchor="middle" font-size="22" fill="#f7fbff" font-weight="700">Hourly panel</text>
+<text x="500" y="121" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Bronze → Silver → Gold</text>
+<text x="500" y="145" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Coverage and clock checks</text>
+<path d="M640 113h45l-7 -6m7 6l-7 6" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="688" y="58" width="280" height="111" rx="12" fill="#0e2a40" stroke="#295069" stroke-opacity=".74"/>
+<text x="828" y="92" text-anchor="middle" font-size="22" fill="#f7fbff" font-weight="700">Forecast evaluation</text>
+<text x="828" y="121" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Seven methods</text>
+<text x="828" y="145" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Midnight issue time</text>
+<path d="M828 169v42l-6 -7m6 7l6 -7" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500 169v42l-6 -7m6 7l6 -7" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="32" y="214" width="936" height="87" rx="12" fill="#0e2a40" stroke="#57e4d2" stroke-opacity=".74"/>
+<text x="500" y="248" text-anchor="middle" font-size="22" fill="#57e4d2" font-weight="700">Scientific release   ·   43 verified inputs</text>
+<text x="500" y="277" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Hourly history, analytics, forecasts, scores and explanations</text>
+<path d="M172 301v84l-6 -7m6 7l6 -7" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="968" y="352" text-anchor="end" font-size="16" fill="#ffda88" font-weight="700">ONLINE    /    HISTORICAL REPLAY</text>
+<rect x="32" y="388" width="280" height="111" rx="12" fill="#0e2a40" stroke="#295069" stroke-opacity=".74"/>
+<text x="172" y="422" text-anchor="middle" font-size="22" fill="#f7fbff" font-weight="700">Express API</text>
+<text x="172" y="451" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Validate and index</text>
+<text x="172" y="475" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Serve saved forecasts</text>
+<path d="M312 443h45l-7 -6m7 6l-7 6" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="360" y="388" width="280" height="111" rx="12" fill="#0e2a40" stroke="#295069" stroke-opacity=".74"/>
+<text x="500" y="422" text-anchor="middle" font-size="22" fill="#f7fbff" font-weight="700">React planner</text>
+<text x="500" y="451" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Suggest a window</text>
+<text x="500" y="475" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Explain the forecast</text>
+<path d="M640 443h45l-7 -6m7 6l-7 6" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="688" y="388" width="280" height="111" rx="12" fill="#0e2a40" stroke="#ffda88" stroke-opacity=".74"/>
+<text x="828" y="422" text-anchor="middle" font-size="22" fill="#ffda88" font-weight="700">Human decision</text>
+<text x="828" y="451" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Choose hours or skip</text>
+<text x="828" y="475" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Reveal actual demand</text>
+</g></svg>

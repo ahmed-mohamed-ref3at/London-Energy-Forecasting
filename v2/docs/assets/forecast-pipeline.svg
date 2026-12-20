@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="655" viewBox="0 0 1000 655" role="img">
+<title>Selection and evaluation of the seven forecasting methods</title>
+<rect width="1000" height="655" fill="#061a2b" rx="18"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#f5fbff">
+<text x="32" y="39" text-anchor="start" font-size="16" fill="#57e4d2" font-weight="700">CANDIDATE INPUTS    /    KNOWN AT MIDNIGHT</text>
+<rect x="32" y="58" width="452" height="87" rx="12" fill="#0e2a40" stroke="#295069" stroke-opacity=".74"/>
+<text x="258" y="92" text-anchor="middle" font-size="22" fill="#f7fbff" font-weight="700">Consumption history</text>
+<text x="258" y="121" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">24 h, 48 h, 168 h lags and prior summaries</text>
+<rect x="516" y="58" width="452" height="87" rx="12" fill="#0e2a40" stroke="#295069" stroke-opacity=".74"/>
+<text x="742" y="92" text-anchor="middle" font-size="22" fill="#f7fbff" font-weight="700">Known calendar</text>
+<text x="742" y="121" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Hour, weekday, month and weekend effects</text>
+<path d="M258 145v32l-6 -7m6 7l6 -7" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M742 145v32l-6 -7m6 7l6 -7" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="32" y="180" width="936" height="87" rx="12" fill="#0e2a40" stroke="#57e4d2" stroke-opacity=".74"/>
+<text x="500" y="214" text-anchor="middle" font-size="22" fill="#57e4d2" font-weight="700">Five expanding folds   ·   150 scoring days</text>
+<text x="500" y="243" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Fit on earlier days and compare configurations on each subsequent fold</text>
+<path d="M258 267v34l-6 -7m6 7l6 -7" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M742 267v34l-6 -7m6 7l6 -7" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="32" y="304" width="452" height="111" rx="12" fill="#0e2a40" stroke="#295069" stroke-opacity=".74"/>
+<text x="258" y="338" text-anchor="middle" font-size="22" fill="#f7fbff" font-weight="700">Trained models</text>
+<text x="258" y="367" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">ARIMA, SARIMAX, Ridge and XGBoost</text>
+<text x="258" y="391" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Validation leader after tie-break · XGBoost</text>
+<rect x="516" y="304" width="452" height="111" rx="12" fill="#0e2a40" stroke="#295069" stroke-opacity=".74"/>
+<text x="742" y="338" text-anchor="middle" font-size="22" fill="#f7fbff" font-weight="700">Deterministic benchmarks</text>
+<text x="742" y="367" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Yesterday, Weekly and Four-week mean</text>
+<text x="742" y="391" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Validation leader · Weekly Naive</text>
+<path d="M258 415v34l-6 -7m6 7l6 -7" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M742 415v34l-6 -7m6 7l6 -7" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="32" y="452" width="936" height="87" rx="12" fill="#0e2a40" stroke="#ffda88" stroke-opacity=".74"/>
+<text x="500" y="486" text-anchor="middle" font-size="22" fill="#ffda88" font-weight="700">After 62 validation days, freeze both selections</text>
+<text x="500" y="515" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Refit the four models once and replay all seven methods over 180 historical days</text>
+<path d="M258 539v30l-6 -7m6 7l6 -7" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M742 539v30l-6 -7m6 7l6 -7" stroke="#57e4d2" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="258" y="601" text-anchor="middle" font-size="21" fill="#f7fbff" font-weight="700">Prediction and score tables</text>
+<text x="742" y="601" text-anchor="middle" font-size="21" fill="#f7fbff" font-weight="700">Global and local explanations</text>
+<text x="258" y="629" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Forecast accuracy and timing comparisons</text>
+<text x="742" y="629" text-anchor="middle" font-size="18" fill="#bed4e2" font-weight="400">Model summaries and hourly contributions</text>
+</g></svg>
