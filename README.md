@@ -198,7 +198,7 @@ See [reports/TESTING_REPORT.md](reports/TESTING_REPORT.md) and [reports/PERFORMA
 ## Contributors & Acknowledgments
 
 ### Project Contributors
-- **Ahmed Mohamed Refaat** — [GitHub](https://github.com/ahmedmohamedrefaat1) · [LinkedIn](https://www.linkedin.com/in/ahmedmohamedrefaat1/)
+**Ahmed Mohamed Refaat** · [LinkedIn](https://www.linkedin.com/in/ahmedmohamedrefaat1/) · [GitHub](https://github.com/ahmedmohamedrefaat1)
 - **Noura Maher Elamin**
 - **Joyce George**
 - **Bishoy Ashraf**
